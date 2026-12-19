@@ -88,7 +88,7 @@ table.web-table th{background:#ffe0b2;color:#bf360c;font-weight:bold;text-align:
 
     <div class="footer-grid">
       <div>
-        <div>Coordinator Name :- <input type="text" id="coordNameInput" placeholder="COORDINATOR FULL NAME"></div>
+        <div>Name of the Coordinator:- <input type="text" id="coordNameInput" placeholder="COORDINATOR FULL NAME"></div>
         <div style="margin-top:6px;">Mobile Number :- <input type="number" id="coordPhoneInput" placeholder="10 DIGIT MOBILE NO"></div>
       </div>
     </div>
@@ -364,9 +364,9 @@ function generateSixA4Pages(isBlankMode) {
       allPagesHtml +=
         '<div class="a4-group-page">' +
           '<div><div class="p-header"><div class="p-motto">“শরীরমাদ্যং খলু ধর্মসাধনম্”</div><h2 class="p-title">' + sportHeaderData.title + '</h2><p class="p-meta">Organised By: ' + sportHeaderData.organiser + ' | Venue: ' + sportHeaderData.venue + ' | Date: ' + sportHeaderData.date + (sportsId ? ' | ID: ' + sportsId : '') + '</p></div>' +
-          '<div class="p-subbar"><span>Circle / Team Name: ' + teamVal + '</span><span>Group: ' + g.group + '</span></div>' +
+          '<div class="p-subbar"><span>Name of the Circle: ' + teamVal + '</span><span>Group: ' + g.group + '</span></div>' +
           '<table class="print-table"><thead><tr><th style="width:15%;">Events</th><th colspan="2" style="width:60%;">Competitor Details</th><th style="width:8%;">Shoe</th><th style="width:17%;">Passport Picture</th></tr></thead><tbody>' + rowsHtml + '</tbody></table></div>' +
-          '<div class="p-footer"><div><div>Coordinator Name: ' + coordName + '</div><div style="margin-top:4px;">Mobile Number: ' + coordPhone + '</div></div><div class="p-sig">Signature of Coordinator with Seal</div></div>' +
+          '<div class="p-footer"><div><div>Name of the Coordinator: ' + coordName + '</div><div style="margin-top:4px;">Mobile Number: ' + coordPhone + '</div></div><div class="p-sig">Signature of Coordinator with Seal</div></div>' +
         '</div>';
     });
 
