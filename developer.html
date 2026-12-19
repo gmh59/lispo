@@ -1,0 +1,531 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LiSpo - Developer Control Panel</title>
+  
+<style>
+body{font-family:sans-serif;margin:0;background:#f0f4f8;color:#222}
+.dev-header{background:#1a237e;color:#fff;padding:15px;text-align:center}
+.dev-header h2{margin:0;font-size:20px}
+.container{max-width:1100px;margin:15px auto;padding:0 12px}
+.tab-bar{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px}
+.tab-btn{flex:1;min-width:120px;padding:9px;border:1.5px solid #1a237e;background:#fff;color:#1a237e;font-weight:bold;border-radius:5px;cursor:pointer;font-size:12.5px}
+.tab-btn.active{background:#1a237e;color:#fff}
+.btn-refresh{background:#2e7d32;color:#fff;border:none;padding:9px 14px;border-radius:5px;font-weight:bold;cursor:pointer}
+.panel{display:none;background:#fff;padding:15px;border-radius:8px;box-shadow:0 2px 8px rgba(0,0,0,0.08)}
+.panel.active{display:block}
+.table-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;min-width:600px;font-size:13px}
+th,td{border:1px solid #ccc;padding:8px;text-align:left}
+th{background:#f5f7fa;color:#1a237e;text-align:center}
+.btn-sm{border:none;padding:5px 9px;border-radius:4px;cursor:pointer;font-weight:bold;font-size:12px;color:#fff;margin:2px}
+.team-box{margin-top:18px;padding:14px;border:2px solid #1565c0;border-radius:8px;background:#f8fbff;display:none}
+.modal{display:none;position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.6);justify-content:center;align-items:center;z-index:1000}
+.modal-content{background:#fff;padding:18px;border-radius:8px;width:90%;max-width:400px;position:relative;max-height:90vh;overflow-y:auto}
+.form-group{margin-bottom:9px}
+.form-group label{display:block;font-size:12.5px;font-weight:bold;margin-bottom:3px}
+.form-group input{width:100%;padding:8px;border:1px solid #ccc;border-radius:4px;box-sizing:border-box}
+#teamPdfPrintArea{display:none}
+@media print{
+  body *{visibility:hidden}
+  #teamPdfPrintArea,#teamPdfPrintArea *{visibility:visible}
+  #teamPdfPrintArea{display:block!important;position:fixed;left:0;top:0;width:100%;background:#fff;padding:15px}
+  #teamPdfPrintArea table{width:100%;border-collapse:collapse}
+  #teamPdfPrintArea th,#teamPdfPrintArea td{border:1px solid #000;padding:6px}
+}
+</style>
+</head>
+<body>
+
+<div id="devAuthGate" style="position:fixed;top:0;left:0;width:100%;height:100%;background:#1a237e;display:flex;justify-content:center;align-items:center;z-index:9999;padding:15px;box-sizing:border-box;">
+  <div style="background:#fff;padding:22px;border-radius:10px;width:100%;max-width:360px;text-align:center;box-shadow:0 10px 30px rgba(0,0,0,0.3);">
+    <h2 style="margin-top:0;margin-bottom:14px;color:#1a237e;">🔐 Developer Login</h2>
+    
+    <div id="passLoginSection">
+      <input type="text" id="devUserInput" placeholder="User ID" style="width:100%;padding:10px;border:1.5px solid #1a237e;border-radius:5px;margin-bottom:9px;box-sizing:border-box;">
+      <input type="password" id="devPassInput" placeholder="Password" style="width:100%;padding:10px;border:1.5px solid #1a237e;border-radius:5px;margin-bottom:11px;box-sizing:border-box;">
+      <button type="button" id="devUnlockBtn" style="width:100%;background:#1a237e;color:#fff;border:none;padding:10px;border-radius:5px;font-weight:bold;cursor:pointer;">🔓 Login with ID & Password</button>
+    </div>
+
+    <div id="otpLoginSection" style="display:none;">
+      <p style="font-size:12.5px;color:#333;margin-bottom:8px;">Firebase Database (<code>/dev_otp</code>)-এ পাঠানো ৬-সংখ্যার OTP দিন:</p>
+      <input type="number" id="devOtpInput" placeholder="6-Digit OTP" style="width:100%;padding:10px;border:1.5px solid #e65100;border-radius:5px;margin-bottom:10px;box-sizing:border-box;text-align:center;font-size:16px;letter-spacing:3px;">
+      <button type="button" id="verifyOtpBtn" style="width:100%;background:#e65100;color:#fff;border:none;padding:10px;border-radius:5px;font-weight:bold;cursor:pointer;">✅ Verify OTP</button>
+      <button type="button" onclick="toggleOtpView(false)" style="width:100%;background:none;border:none;color:#555;margin-top:6px;cursor:pointer;font-size:12px;">⬅️ ফিরে যান</button>
+    </div>
+
+    <hr style="margin:14px 0;border:0;border-top:1px solid #ddd;">
+
+    <button type="button" id="devBioBtn" style="width:100%;background:#00695c;color:#fff;border:none;padding:10px;border-radius:5px;font-weight:bold;cursor:pointer;margin-bottom:8px;">
+      🧬 Face / Fingerprint Login
+    </button>
+
+    <button type="button" id="sendOtpBtn" style="width:100%;background:#ef6c00;color:#fff;border:none;padding:9px;border-radius:5px;font-weight:bold;cursor:pointer;">
+      📲 Login via Firebase OTP
+    </button>
+
+    <div style="margin-top:12px;"><a href="index.html" style="font-size:13px;color:#1565c0;text-decoration:none;">⬅️ Home Page</a></div>
+  </div>
+</div>
+
+<div class="dev-header">
+  <h2>LiSpo - Developer Control Panel</h2>
+</div>
+
+<div class="container">
+  <div class="tab-bar">
+    <button type="button" class="tab-btn active" data-target="panelTeamControl">📊 Team Data Control</button>
+    <button type="button" class="tab-btn" data-target="panelRequests">📋 Requests (<span id="reqCount">0</span>)</button>
+    <button type="button" class="tab-btn" data-target="panelOngoing">🏆 Ongoing (<span id="ongoingCount">0</span>)</button>
+    <button type="button" class="tab-btn" data-target="panelDeleteReqs" style="border-color:#c62828;color:#c62828;">🗑️ Delete Reqs (<span id="delReqCount">0</span>)</button>
+    <button type="button" id="refreshAllBtn" class="btn-refresh">🔄 Refresh</button>
+  </div>
+
+  <div id="panelTeamControl" class="panel active">
+    <h3>📊 স্পোর্টস অনুযায়ী আপলোডকৃত দলের তালিকা</h3>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>SL No</th><th>Sports Name & ID</th><th>Total No of Team Data Uploaded</th><th>Action</th></tr></thead>
+        <tbody id="sportsTeamSummaryBody"><tr><td colspan="4" style="text-align:center;">লোড হচ্ছে...</td></tr></tbody>
+      </table>
+    </div>
+    <div id="teamBreakdownSection" class="team-box">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+        <h4 id="selectedSportHeading" style="margin:0;color:#0d47a1;">Teams</h4>
+        <button type="button" onclick="document.getElementById('teamBreakdownSection').style.display='none'" class="btn-sm" style="background:#555;">✖ Close</button>
+      </div>
+      <div class="table-wrap">
+        <table style="background:#fff;">
+          <thead><tr><th>SL No</th><th>Team Name</th><th>Head Teacher</th><th>Total Competitor</th><th>Download Team</th><th>Delete Team</th></tr></thead>
+          <tbody id="teamBreakdownBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div id="panelRequests" class="panel">
+    <h3>নতুন স্পোর্টস আবেদনসমূহ</h3>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Sports ID</th><th>Title</th><th>Organiser & Venue</th><th>Date & Time</th><th>Mobile</th><th>Status</th><th>Action</th></tr></thead>
+        <tbody id="requestsTableBody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <div id="panelOngoing" class="panel">
+    <h3>Ongoing Sports(ID ও Password)</h3>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Sports Name</th><th>Organiser</th><th>Sports ID</th><th>Password</th><th>Action</th></tr></thead>
+        <tbody id="ongoingTableBody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <div id="panelDeleteReqs" class="panel">
+    <h3 style="color:#c62828;">🗑️ ডিলিট অনুরোধসমূহ</h3>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Sports ID</th><th>Sports Name</th><th>Time</th><th>Status</th><th>Action</th></tr></thead>
+        <tbody id="deleteReqsTableBody"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<div id="editSportModal" class="modal">
+  <div class="modal-content">
+    <span onclick="document.getElementById('editSportModal').style.display='none'" style="position:absolute;top:10px;right:15px;font-size:22px;cursor:pointer;">&times;</span>
+    <h3 style="margin-top:0;color:#1a237e;">✏️ স্পোর্টস এডিট করুন</h3>
+    <input type="hidden" id="editSportKey">
+    <div class="form-group"><label>Sports Name:</label><input type="text" id="editSportTitle"></div>
+    <div class="form-group"><label>Organiser Name:</label><input type="text" id="editSportOrg"></div>
+    <div class="form-group"><label>Venue:</label><input type="text" id="editSportVenue"></div>
+    <div class="form-group"><label>Date:</label><input type="date" id="editSportDate"></div>
+    <div class="form-group"><label>Time:</label><input type="text" id="editSportTime"></div>
+    <div class="form-group"><label>যুগ্ম আহ্বায়কের স্বাক্ষর:</label><input type="file" id="editSigJointFile" accept="image/*"></div>
+    <div class="form-group"><label>সভাপতির স্বাক্ষর:</label><input type="file" id="editSigPresFile" accept="image/*"></div>
+    <div class="form-group"><label>Admin Password:</label><input type="text" id="editSportPass"></div>
+    <button type="button" id="saveSportEditBtn" class="btn-refresh" style="width:100%;">💾 Save Changes</button>
+  </div>
+</div>
+
+<div id="teamPdfPrintArea"></div>
+  
+<script>
+const DB_URL = "https://lispo-us-default-rtdb.firebaseio.com";
+const VALID_USER_HASH = "b475b3ccf134657e2960abf46da3c03d904cfac361db75ee0af875690694fe55";
+const VALID_PASS_HASH = "55c07f2b005a6ff8269dfa289d336b9c4f01c022a36aeac162d3a0414f102f62";
+
+let wrongDeletePassCount = 0;
+let cachedSports = {};
+let cachedEntries = {};
+
+async function sha256(text) {
+  const encoder = new TextEncoder();
+  const data = encoder.encode(text);
+  const hashBuffer = await crypto.subtle.digest('SHA-256', data);
+  return Array.from(new Uint8Array(hashBuffer)).map(b => b.toString(16).padStart(2, '0')).join('');
+}
+
+async function verifyDevPassword(inputPass) {
+  if (!inputPass) return false;
+  return (await sha256(inputPass.trim())) === VALID_PASS_HASH;
+}
+
+function unlockDevSuccess() {
+  document.getElementById('devAuthGate').style.display = 'none';
+  loadAllDeveloperData();
+  loadDeleteRequests();
+}
+
+function toggleOtpView(showOtp) {
+  document.getElementById('passLoginSection').style.display = showOtp ? 'none' : 'block';
+  document.getElementById('otpLoginSection').style.display = showOtp ? 'block' : 'none';
+}
+
+function devFileToBase64(file) {
+  return new Promise(function(resolve) {
+    if (!file) return resolve(null);
+    const reader = new FileReader();
+    reader.onload = function(e) {
+      const img = new Image();
+      img.onload = function() {
+        const canvas = document.createElement('canvas');
+        const scale = 280 / img.width;
+        canvas.width = 280;
+        canvas.height = img.height * scale;
+        canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
+        resolve(canvas.toDataURL('image/png'));
+      };
+      img.src = e.target.result;
+    };
+    reader.readAsDataURL(file);
+  });
+}
+
+document.addEventListener("DOMContentLoaded", function() {
+  document.getElementById('devUnlockBtn').addEventListener('click', async function() {
+    const uVal = document.getElementById('devUserInput').value.trim();
+    const pVal = document.getElementById('devPassInput').value.trim();
+    if (!uVal || !pVal) return alert("⚠️ User ID এবং Password দুটিই দিন!");
+
+    if ((await sha256(uVal)) === VALID_USER_HASH && (await sha256(pVal)) === VALID_PASS_HASH) {
+      unlockDevSuccess();
+    } else {
+      alert("❌ ভুল User ID অথবা Password!");
+    }
+  });
+
+  document.getElementById('devBioBtn').addEventListener('click', async function() {
+    if (!window.PublicKeyCredential) {
+      return alert("⚠️ আপনার ডিভাইস বা ব্রাউজারে Face/Fingerprint সাপোর্ট নেই।");
+    }
+    try {
+      const savedBioId = localStorage.getItem('lispo_dev_biometric_cred');
+      const challenge = crypto.getRandomValues(new Uint8Array(32));
+
+      if (!savedBioId) {
+        const p = prompt("প্রথমবার Face / Fingerprint সেটআপ করতে Developer Password দিন:");
+        if (!(await verifyDevPassword(p))) {
+          return alert("❌ ভুল পাসওয়ার্ড! বায়োমেট্রিক সেটআপ বাতিল হলো।");
+        }
+        const cred = await navigator.credentials.create({
+          publicKey: {
+            challenge: challenge,
+            rp: { name: "LiSpo Developer" },
+            user: { id: new Uint8Array(16), name: "8609184459", displayName: "LiSpo Admin" },
+            pubKeyCredParams: new Array({ type: "public-key", alg: -7 }, { type: "public-key", alg: -257 }),
+            authenticatorSelection: { authenticatorAttachment: "platform", userVerification: "required" },
+            timeout: 60000
+          }
+        });
+        localStorage.setItem('lispo_dev_biometric_cred', btoa(String.fromCharCode(...new Uint8Array(cred.rawId))));
+        alert("✅ Face / Fingerprint সেটআপ সম্পন্ন হয়েছে!");
+        unlockDevSuccess();
+      } else {
+        const rawId = Uint8Array.from(atob(savedBioId), c => c.charCodeAt(0));
+        await navigator.credentials.get({
+          publicKey: {
+            challenge: challenge,
+            allowCredentials: new Array({ id: rawId, type: "public-key" }),
+            userVerification: "required",
+            timeout: 60000
+          }
+        });
+        unlockDevSuccess();
+      }
+    } catch (e) {
+      alert("❌ Face / Fingerprint যাচাইকরণ ব্যর্থ হয়েছে বা বাতিল করা হয়েছে।");
+    }
+  });
+
+  document.getElementById('sendOtpBtn').addEventListener('click', async function() {
+    const uid = prompt("OTP পাঠাতে আপনার Developer User ID দিন:");
+    if (!uid || (await sha256(uid.trim())) !== VALID_USER_HASH) {
+      return alert("❌ সঠিক Developer User ID নয়!");
+    }
+    const otpCode = Math.floor(100000 + Math.random() * 900000).toString();
+    const expiry = Date.now() + 180000;
+    await fetch(DB_URL + "/dev_otp.json", {
+      method: 'PUT',
+      body: JSON.stringify({ code: otpCode, expiresAt: expiry })
+    });
+    toggleOtpView(true);
+    alert("📲 আপনার Firebase Realtime Database (/dev_otp)-এ ৬-সংখ্যার OTP পাঠানো হয়েছে (মেয়াদ ৩ মিনিট)।");
+  });
+
+  document.getElementById('verifyOtpBtn').addEventListener('click', async function() {
+    const enteredOtp = document.getElementById('devOtpInput').value.trim();
+    if (!enteredOtp) return alert("⚠️ OTP দিন!");
+    const res = await fetch(DB_URL + "/dev_otp.json");
+    const data = await res.json();
+    if (!data || !data.code) return alert("❌ কোনো সক্রিয় OTP পাওয়া যায়নি!");
+    if (Date.now() > data.expiresAt) return alert("⏳ OTP-র মেয়াদ শেষ হয়ে গেছে! আবার চেষ্টা করুন।");
+
+    if (enteredOtp === data.code) {
+      await fetch(DB_URL + "/dev_otp.json", { method: 'DELETE' });
+      document.getElementById('devOtpInput').value = '';
+      toggleOtpView(false);
+      unlockDevSuccess();
+    } else {
+      alert("❌ ভুল OTP!");
+    }
+  });
+  window.addEventListener('pagehide', function() {
+    document.getElementById('devUserInput').value = '';
+    document.getElementById('devPassInput').value = '';
+    document.getElementById('devAuthGate').style.display = 'flex';
+  });
+
+  document.addEventListener('visibilitychange', function() {
+    if (document.visibilityState === 'hidden') {
+      document.getElementById('devUserInput').value = '';
+      document.getElementById('devPassInput').value = '';
+      document.getElementById('devAuthGate').style.display = 'flex';
+    }
+  });
+
+  document.querySelectorAll('.tab-btn').forEach(function(btn) {
+    btn.addEventListener('click', function() {
+      document.querySelectorAll('.tab-btn').forEach(function(b) { b.classList.remove('active'); });
+      document.querySelectorAll('.panel').forEach(function(p) { p.classList.remove('active'); });
+      this.classList.add('active');
+      document.getElementById(this.getAttribute('data-target')).classList.add('active');
+    });
+  });
+
+  document.getElementById('refreshAllBtn').addEventListener('click', function() {
+    loadAllDeveloperData();
+    loadDeleteRequests();
+  });
+});
+
+async function loadAllDeveloperData() {
+  const sumBody = document.getElementById('sportsTeamSummaryBody');
+  const reqBody = document.getElementById('requestsTableBody');
+  const ongBody = document.getElementById('ongoingTableBody');
+
+  try {
+    const [reqRes, entRes] = await Promise.all([
+      fetch(DB_URL + "/sports_requests.json?t=" + Date.now()),
+      fetch(DB_URL + "/entries.json?t=" + Date.now())
+    ]);
+    cachedSports = (await reqRes.json()) || {};
+    cachedEntries = (await entRes.json()) || {};
+
+    sumBody.innerHTML = '';
+    reqBody.innerHTML = '';
+    ongBody.innerHTML = '';
+
+    const keys = Object.keys(cachedSports);
+    let sl = 0, reqCnt = 0, ongCnt = 0;
+
+    keys.forEach(function(key) {
+      const item = cachedSports[key];
+      if (!item) return;
+      sl++;
+      reqCnt++;
+      const sId = item.sportsId || key;
+      const entryList = Object.values(cachedEntries[sId] || {});
+      const teams = new Set();
+      entryList.forEach(function(e) { if (e && e.school) teams.add(e.school.trim()); });
+
+      const trSum = document.createElement('tr');
+      trSum.innerHTML = '<td style="text-align:center;">' + sl + '</td><td><strong>' + (item.title || '') + '</strong><br><small>ID: ' + sId + '</small></td><td style="text-align:center;font-weight:bold;">' + teams.size + ' টি দল</td><td style="text-align:center;"><button type="button" class="btn-sm" style="background:#1565c0;">👥 Show Team</button></td>';
+      trSum.querySelector('button').addEventListener('click', function() { openTeamBreakdown(sId, item.title || sId); });
+      sumBody.appendChild(trSum);
+
+      const trReq = document.createElement('tr');
+      trReq.innerHTML = '<td><strong>' + sId + '</strong></td><td>' + (item.title || '') + '</td><td>' + (item.organiser || '') + ' (' + (item.venue || '') + ')</td><td>' + (item.date || '') + ' ' + (item.time || '') + '</td><td>' + (item.mobile || '') + '</td><td><strong>' + (item.status || 'Pending') + '</strong></td><td><button type="button" class="btn-sm app-btn" style="background:#2e7d32;">Approve</button><button type="button" class="btn-sm del-btn" style="background:#d32f2f;">Decline</button></td>';
+      trReq.querySelector('.app-btn').addEventListener('click', async function() {
+        await fetch(DB_URL + "/sports_requests/" + key + ".json", { method: 'PATCH', body: JSON.stringify({ status: 'Approved' }) });
+        alert("✅ Approved!");
+        loadAllDeveloperData();
+      });
+      trReq.querySelector('.del-btn').addEventListener('click', async function() {
+        if (!confirm("Decline করতে চান?")) return;
+        await fetch(DB_URL + "/sports_requests/" + key + ".json", { method: 'DELETE' });
+        loadAllDeveloperData();
+      });
+      reqBody.appendChild(trReq);
+
+      if (item.status === 'Approved') {
+        ongCnt++;
+        const trOng = document.createElement('tr');
+        trOng.innerHTML = '<td><strong>' + (item.title || '') + '</strong></td><td>' + (item.organiser || '') + '</td><td><strong>' + sId + '</strong></td><td><code>' + (item.adminPass || '') + '</code></td><td><button type="button" class="btn-sm cp-btn" style="background:#1565c0;">📋 Copy</button><button type="button" class="btn-sm ed-btn" style="background:#f57c00;">✏️ Edit</button></td>';
+        trOng.querySelector('.cp-btn').addEventListener('click', function() {
+          navigator.clipboard.writeText("Sports ID: " + sId + "\nPassword: " + (item.adminPass || ''));
+          alert("✅ কপি হয়েছে!");
+        });
+        trOng.querySelector('.ed-btn').addEventListener('click', function() {
+          document.getElementById('editSportKey').value = key;
+          document.getElementById('editSportTitle').value = item.title || '';
+          document.getElementById('editSportOrg').value = item.organiser || '';
+          document.getElementById('editSportVenue').value = item.venue || '';
+          document.getElementById('editSportDate').value = item.date || '';
+          document.getElementById('editSportTime').value = item.time || '';
+          document.getElementById('editSportPass').value = item.adminPass || '';
+          document.getElementById('editSportModal').style.display = 'flex';
+        });
+        ongBody.appendChild(trOng);
+      }
+    });
+    document.getElementById('reqCount').innerText = reqCnt;
+    document.getElementById('ongoingCount').innerText = ongCnt;
+  } catch (e) {
+    sumBody.innerHTML = '<tr><td colspan="4" style="color:red;">Error: ' + e.message + '</td></tr>';
+  }
+}
+function openTeamBreakdown(sId, sportTitle) {
+  const box = document.getElementById('teamBreakdownSection');
+  const tbody = document.getElementById('teamBreakdownBody');
+  document.getElementById('selectedSportHeading').innerText = "🏫 " + sportTitle + " (" + sId + ")";
+  tbody.innerHTML = '';
+
+  const entriesObj = cachedEntries[sId] || {};
+  const teamMap = {};
+  Object.keys(entriesObj).forEach(function(k) {
+    const it = entriesObj[k];
+    if (!it) return;
+    const tName = (it.school || 'Unknown').trim();
+    if (!teamMap[tName]) teamMap[tName] = { teamName: tName, hmName: '', hmPhone: '', members: new Array() };
+    if (it.hmName) teamMap[tName].hmName = it.hmName;
+    if (it.hmPhone) teamMap[tName].hmPhone = it.hmPhone;
+    teamMap[tName].members.push({ key: k, ...it });
+  });
+
+  const teams = Object.values(teamMap);
+  if (teams.length === 0) {
+    tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;">কোনো ডেটা নেই।</td></tr>';
+    box.style.display = 'block';
+    return;
+  }
+
+  teams.forEach(function(tm, idx) {
+    const hm = tm.hmName ? (tm.hmName + " (" + tm.hmPhone + ")") : "N/A";
+    const hideDel = wrongDeletePassCount >= 3 ? 'display:none;' : '';
+    const tr = document.createElement('tr');
+    tr.innerHTML = '<td style="text-align:center;">' + (idx + 1) + '</td><td><strong>' + tm.teamName + '</strong></td><td>' + hm + '</td><td style="text-align:center;"><strong>' + tm.members.length + '</strong></td><td style="text-align:center;"><button type="button" class="btn-sm pdf-b" style="background:#d32f2f;">PDF</button><button type="button" class="btn-sm csv-b" style="background:#1565c0;">CSV</button><button type="button" class="btn-sm xls-b" style="background:#2e7d32;">Excel</button></td><td style="text-align:center;"><button type="button" class="btn-sm btn-del-team" style="background:#b71c1c;' + hideDel + '">🗑️ Delete Team</button></td>';
+
+    tr.querySelector('.pdf-b').addEventListener('click', function() {
+      let rows = '';
+      tm.members.forEach(function(m, i) { rows += '<tr><td>' + (i + 1) + '</td><td>' + (m.section || '') + '</td><td>' + (m.eventName || '') + '</td><td>' + (m.name || '') + '</td><td>' + (m.fatherName || '') + '</td><td>' + (m.dob || '') + '</td><td>' + (m.studentId || '') + '</td></tr>'; });
+      document.getElementById('teamPdfPrintArea').innerHTML = '<h3>' + sportTitle + ' - ' + tm.teamName + '</h3><table><thead><tr><th>SL</th><th>বিভাগ</th><th>ইভেন্ট</th><th>নাম</th><th>পিতার নাম</th><th>জন্মতারিখ</th><th>ID</th></tr></thead><tbody>' + rows + '</tbody></table>';
+      window.print();
+    });
+
+    tr.querySelector('.csv-b').addEventListener('click', function() {
+      let csv = "\uFEFFSL,বিভাগ,ইভেন্ট,নাম,পিতার নাম,জন্মতারিখ,ID,Team\n";
+      tm.members.forEach(function(m, i) { csv += '"' + (i + 1) + '","' + (m.section || '') + '","' + (m.eventName || '') + '","' + (m.name || '') + '","' + (m.fatherName || '') + '","' + (m.dob || '') + '","' + (m.studentId || '') + '","' + tm.teamName + '"\n'; });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob(new Array(csv), { type: 'text/csv;charset=utf-8;' }));
+      a.download = tm.teamName + ".csv";
+      a.click();
+    });
+
+    tr.querySelector('.xls-b').addEventListener('click', function() {
+      let h = '<table><tr><th>SL</th><th>বিভাগ</th><th>ইভেন্ট</th><th>নাম</th><th>পিতার নাম</th><th>জন্মতারিখ</th><th>ID</th></tr>';
+      tm.members.forEach(function(m, i) { h += '<tr><td>' + (i + 1) + '</td><td>' + (m.section || '') + '</td><td>' + (m.eventName || '') + '</td><td>' + (m.name || '') + '</td><td>' + (m.fatherName || '') + '</td><td>' + (m.dob || '') + '</td><td>' + (m.studentId || '') + '</td></tr>'; });
+      h += '</table>';
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob(new Array(h), { type: 'application/vnd.ms-excel' }));
+      a.download = tm.teamName + ".xls";
+      a.click();
+    });
+
+    tr.querySelector('.btn-del-team').addEventListener('click', async function() {
+      if (!confirm("⚠️ CAUTION: আপনি কি '" + tm.teamName + "' দলের সব ডেটা ডিলিট করতে চান?")) return;
+      const p = prompt("🔐 Developer Password দিন (সর্বোচ্চ ৩ বার সুযোগ):");
+      if (p === null) return;
+      if (!(await verifyDevPassword(p))) {
+        wrongDeletePassCount++;
+        if (wrongDeletePassCount >= 3) {
+          document.querySelectorAll('.btn-del-team').forEach(function(b) { b.style.display = 'none'; });
+          alert("🚫 ৩ বার ভুল পাসওয়ার্ড দেওয়ায় Delete Team বাটন গায়েব হয়ে গেছে!");
+        } else {
+          alert("❌ ভুল পাসওয়ার্ড! আর " + (3 - wrongDeletePassCount) + " বার সুযোগ আছে।");
+        }
+        return;
+      }
+      for (let i = 0; i < tm.members.length; i++) {
+        await fetch(DB_URL + "/entries/" + sId + "/" + tm.members[i].key + ".json", { method: 'DELETE' });
+      }
+      alert("✅ ডিলিট সফল!");
+      await loadAllDeveloperData();
+      openTeamBreakdown(sId, sportTitle);
+    });
+    tbody.appendChild(tr);
+  });
+  box.style.display = 'block';
+}
+
+document.getElementById('saveSportEditBtn').addEventListener('click', async function() {
+  const key = document.getElementById('editSportKey').value;
+  const upd = {
+    title: document.getElementById('editSportTitle').value.trim(),
+    organiser: document.getElementById('editSportOrg').value.trim(),
+    venue: document.getElementById('editSportVenue').value.trim(),
+    date: document.getElementById('editSportDate').value,
+    time: document.getElementById('editSportTime').value.trim(),
+    adminPass: document.getElementById('editSportPass').value.trim()
+  };
+  const jB64 = await devFileToBase64(document.getElementById('editSigJointFile').files.item(0));
+  const pB64 = await devFileToBase64(document.getElementById('editSigPresFile').files.item(0));
+  if (jB64) upd.sigJoint = jB64;
+  if (pB64) upd.sigPres = pB64;
+  await fetch(DB_URL + "/sports_requests/" + key + ".json", { method: 'PATCH', body: JSON.stringify(upd) });
+  document.getElementById('editSportModal').style.display = 'none';
+  alert("✅ আপডেট হয়েছে!");
+  loadAllDeveloperData();
+});
+
+async function loadDeleteRequests() {
+  const delBody = document.getElementById('deleteReqsTableBody');
+  const res = await fetch(DB_URL + "/delete_requests.json?t=" + Date.now());
+  const data = (await res.json()) || {};
+  const keys = Object.keys(data);
+  document.getElementById('delReqCount').innerText = keys.length;
+  delBody.innerHTML = '';
+  keys.forEach(function(sId) {
+    const req = data[sId];
+    const tr = document.createElement('tr');
+    tr.innerHTML = '<td><strong>' + sId + '</strong></td><td>' + (req.title || '') + '</td><td>' + (req.requestedAt || '') + '</td><td><strong>' + (req.status || '') + '</strong></td><td><button type="button" class="btn-sm app-d" style="background:#2e7d32;">Approve</button><button type="button" class="btn-sm rej-d" style="background:#d32f2f;">Reject</button></td>';
+    tr.querySelector('.app-d').addEventListener('click', async function() {
+      await fetch(DB_URL + "/delete_requests/" + sId + ".json", { method: 'PATCH', body: JSON.stringify({ status: 'Approved' }) });
+      alert("✅ Approved!");
+      loadDeleteRequests();
+    });
+    tr.querySelector('.rej-d').addEventListener('click', async function() {
+      await fetch(DB_URL + "/delete_requests/" + sId + ".json", { method: 'DELETE' });
+      loadDeleteRequests();
+    });
+    delBody.appendChild(tr);
+  });
+}
+</script>
+</body>
+</html>

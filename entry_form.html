@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Official Sports Entry Form - LiSpo</title>
+<style>
+@page{size:A4 portrait;margin:6mm}
+body{font-family:sans-serif;margin:0;background:#fff8f1;color:#222}
+.top-bar{background:linear-gradient(135deg,#d84315,#ef6c00);color:#fff;padding:12px 18px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px}
+.top-bar a{color:#fff;text-decoration:none;font-weight:bold;background:rgba(255,255,255,0.2);padding:6px 12px;border-radius:4px;font-size:13px}
+.container{max-width:1240px;margin:16px auto;padding:0 10px}
+.form-sheet{background:#fff;border:2px solid #bf360c;padding:16px;border-radius:8px;box-shadow:0 3px 12px rgba(216,67,21,0.12)}
+.official-header{text-align:center;border-bottom:2px solid #bf360c;padding-bottom:8px;margin-bottom:10px}
+.motto{font-size:14.5px;font-weight:bold;color:#bf360c;margin-bottom:3px}
+.official-header h1{margin:0;color:#d84315;font-size:21px;text-transform:uppercase}
+.official-header p{margin:3px 0 0;font-size:13px;font-weight:bold;color:#333}
+.team-input-row{margin-bottom:10px;font-weight:bold;font-size:14.5px;color:#bf360c}
+.team-input-row input{width:65%;max-width:500px;border:none;border-bottom:1.8px dotted #bf360c;padding:4px 6px;font-size:14.5px;font-weight:bold;text-transform:uppercase;outline:none;background:transparent}
+.table-wrap{overflow-x:auto}
+table.web-table{width:100%;border-collapse:collapse;min-width:1080px}
+table.web-table th,table.web-table td{border:1.2px solid #000;padding:4px 5px;font-size:12px;vertical-align:middle}
+table.web-table th{background:#ffe0b2;color:#bf360c;font-weight:bold;text-align:center}
+.grp-cell{text-align:center;font-weight:bold;background:#fff3e0;color:#bf360c;width:85px}
+.ev-cell{font-weight:bold;width:115px;background:#fafafa}
+.cell-in{width:100%;border:none;padding:4px;box-sizing:border-box;font-size:12px;text-transform:uppercase;outline:none;background:transparent}
+.cell-in:focus{background:#fff8e1}
+.pic-btn{background:#e65100;color:#fff;border:none;padding:4px 7px;border-radius:3px;cursor:pointer;font-size:11px;font-weight:bold}
+.thumb-preview{width:34px;height:40px;object-fit:cover;border:1px solid #bf360c;border-radius:2px;display:block;margin:2px auto 0}
+.footer-grid{margin-top:14px;display:flex;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;gap:14px;font-weight:bold;font-size:14px;color:#bf360c}
+.footer-grid input{border:none;border-bottom:1.8px dotted #bf360c;width:230px;padding:3px 5px;font-size:14px;font-weight:bold;text-transform:uppercase;outline:none;background:transparent}
+.action-bar{margin-top:16px;display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+.btn-submit{background:#d84315;color:#fff;border:none;padding:11px 22px;border-radius:5px;font-size:15px;font-weight:bold;cursor:pointer}
+.btn-filled-pdf{background:#ef6c00;color:#fff;border:none;padding:11px 18px;border-radius:5px;font-size:14px;font-weight:bold;cursor:pointer}
+.btn-blank-pdf{background:#424242;color:#fff;border:none;padding:11px 18px;border-radius:5px;font-size:14px;font-weight:bold;cursor:pointer}
+
+#sixPagePrintContainer{display:none}
+@media print{
+  body{background:#fff;margin:0;padding:0}
+  .screen-only{display:none!important}
+  #sixPagePrintContainer{display:block!important}
+  .a4-group-page{page-break-after:always;break-after:page;page-break-inside:avoid;break-inside:avoid;border:2px solid #000;padding:7px 9px;box-sizing:border-box;height:281mm;max-height:281mm;display:flex;flex-direction:column;justify-content:space-between;overflow:hidden}
+  .a4-group-page:last-child{page-break-after:auto;break-after:auto}
+  .p-header{text-align:center;border-bottom:1.5px solid #000;padding-bottom:3px;margin-bottom:4px}
+  .p-motto{font-size:12.5px;font-weight:bold;margin-bottom:1px}
+  .p-title{font-size:15.5px;font-weight:bold;margin:0;text-transform:uppercase}
+  .p-meta{font-size:10.5px;font-weight:bold;margin:2px 0 0}
+  .p-subbar{display:flex;justify-content:space-between;font-size:11.5px;font-weight:bold;margin-bottom:4px;padding:3px 6px;background:#f2f2f2!important;-webkit-print-color-adjust:exact;border:1px solid #000}
+  table.print-table{width:100%;border-collapse:collapse;table-layout:fixed}
+  table.print-table th,table.print-table td{border:1.1px solid #000;padding:1.5px 4px;font-size:9.8px;vertical-align:middle;word-wrap:break-word}
+  table.print-table th{background:#eaeaea!important;-webkit-print-color-adjust:exact;text-align:center;font-weight:bold;height:20px}
+  .sub-cell{height:6.3mm;max-height:6.3mm;overflow:hidden;line-height:1.2}
+  .ev-merged{font-weight:bold;text-align:center;background:#fafafa!important;-webkit-print-color-adjust:exact;font-size:10.5px}
+  .pic-merged{text-align:center;padding:1.5px!important}
+  .passport-slot{width:26mm;height:31mm;border:1px dashed #444;margin:auto;display:flex;align-items:center;justify-content:center;font-size:8.5px;color:#555;text-align:center;line-height:1.15}
+  .passport-slot img{width:100%;height:100%;object-fit:cover}
+  .p-footer{margin-top:4px;display:flex;justify-content:space-between;align-items:flex-end;font-size:11px;font-weight:bold}
+  .p-sig{border-top:1.3px solid #000;width:200px;text-align:center;padding-top:2px;margin-top:16px}
+}
+</style>
+</head>
+<body>
+<div class="top-bar screen-only">
+  <div><strong>🏆 LiSpo Official Entry Portal</strong></div>
+  <div><a href="index.html">🏠 Home</a></div>
+</div>
+
+  <div class="container screen-only">
+  <div class="form-sheet">
+    <div class="official-header">
+      <div class="motto">“শরীরমাদ্যং খলু ধর্মসাধনম্”</div>
+      <h1 id="formSportTitle">ANNUAL SPORTS MEET</h1>
+      <p id="formSportMeta">Organised By: ... | Venue: ... | Date: ...</p>
+    </div>
+    <div class="team-input-row">
+      Circle Name :- <input type="text" id="circleTeamInput" placeholder="ENTER CIRCLE NAME">
+    </div>
+    <input type="file" id="rowPhotoInput" accept="image/*" style="display:none;">
+    <div class="table-wrap">
+      <table class="web-table">
+        <thead>
+          <tr>
+            <th style="width:8%;">Group</th>
+            <th style="width:11%;">Events</th>
+            <th style="width:14%;">Name of the Student</th>
+            <th style="width:13%;">Father's Name</th>
+            <th style="width:15%;">Name of the School</th>
+            <th style="width:9%;">Contact No</th>
+            <th style="width:9%;">Name of the Circle</th>
+            <th style="width:9%;">Date of Birth</th>
+            <th style="width:6%;">Shoe Size</th>
+            <th style="width:7%;">Student Id</th>
+            <th style="width:5%;">Picture</th>
+          </tr>
+        </thead>
+        <tbody id="entryTableBody"></tbody>
+      </table>
+    </div>
+    <div class="footer-grid">
+      <div>
+        <div>Name of the Coordinator  :- <input type="text" id="coordNameInput" placeholder="COORDINATOR FULL NAME"></div>
+        <div style="margin-top:6px;">Mobile Number :- <input type="number" id="coordPhoneInput" placeholder="10 DIGIT MOBILE NO"></div>
+      </div>
+    </div>
+    <div class="action-bar">
+      <button type="button" id="submitFormBtn" class="btn-submit">✅ Submit Online Form</button>
+      <button type="button" id="printFilledBtn" class="btn-filled-pdf">📥 Download Filled Form </button>
+      <button type="button" id="printBlankBtn" class="btn-blank-pdf">📄 Download Blank Offline Form </button>
+    </div>
+  </div>
+</div>
+<div id="sixPagePrintContainer"></div>
+
+<script>
+const DB_URL = "https://lispo-us-default-rtdb.firebaseio.com";
+const sportsId = new URLSearchParams(window.location.search).get('sportsId');
+const groupsData = [
+  { group: "Boys 'A'", events: ["75m Run", "Long Jump", "Shuttle Race", "Yoga"] },
+  { group: "Boys 'B'", events: ["100m Run", "200m Run", "High Jump", "Long Jump", "Yoga", "Gymnastics"] },
+  { group: "Boys 'C'", events: ["100m Run", "200m Run", "High Jump", "Long Jump", "Yoga", "Gymnastics"] },
+  { group: "Girls 'A'", events: ["75m Run", "Long Jump", "Shuttle Race", "Yoga"] },
+  { group: "Girls 'B'", events: ["100m Run", "200m Run", "High Jump", "Long Jump", "Yoga", "Gymnastics"] },
+  { group: "Girls 'C'", events: ["100m Run", "200m Run", "High Jump", "Long Jump", "Yoga", "Gymnastics"] }
+];
+let sportHeaderData = { title: "ANNUAL SPORTS MEET", organiser: "", venue: "", date: "" };
+let activePhotoRow = null;
+
+function buildFormTable() {
+  const tbody = document.getElementById('entryTableBody');
+  tbody.innerHTML = '';
+  groupsData.forEach(function(g) {
+    g.events.forEach(function(ev, idx) {
+      const tr = document.createElement('tr');
+      tr.dataset.group = g.group;
+      tr.dataset.event = ev;
+      tr.dataset.photo = '';
+      if (idx === 0) tr.innerHTML += '<td rowspan="' + g.events.length + '" class="grp-cell">' + g.group + '</td>';
+      tr.innerHTML +=
+        '<td class="ev-cell">' + ev + '</td>' +
+        '<td><input type="text" class="cell-in in-name" placeholder="Type Name Here"></td>' +
+        '<td><input type="text" class="cell-in in-father" placeholder="FATHER\'S NAME"></td>' +
+        '<td><input type="text" class="cell-in in-school" placeholder="SCHOOL"></td>' +
+        '<td><input type="number" class="cell-in in-contact" placeholder="CONTACT"></td>' +
+        '<td><input type="text" class="cell-in in-circle" placeholder="CIRCLE"></td>' +
+        '<td><input type="date" class="cell-in in-dob"></td>' +
+       '<td><input type="text" class="cell-in in-shoe" style="text-align:center;" placeholder="SHOE SIZE"></td>' +
+        '<td><input type="number" class="cell-in in-bsp" placeholder="STUDENT ID"></td>' +
+        '<td style="text-align:center;"><button type="button" class="pic-btn">📷 Photo</button><div class="pic-preview-box"></div></td>';
+      tr.querySelector('.pic-btn').addEventListener('click', function() {
+        activePhotoRow = tr;
+        document.getElementById('rowPhotoInput').value = '';
+        document.getElementById('rowPhotoInput').click();
+      });
+      tbody.appendChild(tr);
+    });
+  });
+  document.querySelectorAll('input[type="text"]').forEach(function(inp) {
+    inp.addEventListener('input', function() {
+      const pos = this.selectionStart;
+      this.value = this.value.toUpperCase();
+      this.setSelectionRange(pos, pos);
+    });
+  });
+}
+document.getElementById('rowPhotoInput').addEventListener('change', function() {
+  const file = this.files[0];
+  if (!file || !activePhotoRow) return;
+  if (file.size > 600 * 1024) return alert("❌ সর্বোচ্চ 600KB-এর মধ্যে পাসপোর্ট সাইজ ছবি দিন!");
+  const reader = new FileReader();
+  reader.onload = function(e) {
+    activePhotoRow.dataset.photo = e.target.result;
+    activePhotoRow.querySelector('.pic-preview-box').innerHTML = '<img src="' + e.target.result + '" class="thumb-preview" alt="Pic">';
+  };
+  reader.readAsDataURL(file);
+});
+
+async function loadSportsHeader() {
+  buildFormTable();
+  if (!sportsId) return;
+  try {
+    const res = await fetch(DB_URL + "/sports_requests/" + sportsId + ".json");
+    const info = await res.json();
+    if (info) {
+      sportHeaderData.title = (info.title || "ANNUAL SPORTS MEET").toUpperCase();
+      sportHeaderData.organiser = info.organiser || info.organizer || '';
+      sportHeaderData.venue = info.venue || '';
+      sportHeaderData.date = info.date || '';
+      document.getElementById('formSportTitle').innerText = sportHeaderData.title;
+      document.getElementById('formSportMeta').innerText = "Organised By: " + sportHeaderData.organiser + " | Venue: " + sportHeaderData.venue + " | Date: " + sportHeaderData.date + " | ID: " + sportsId;
+    }
+  } catch (e) {}
+}
+
+function formatDobPrint(d) {
+  if (!d) return '';
+  const p = d.split('-');
+  return p.length === 3 ? (p[2] + '/' + p[1] + '/' + p[0]) : d;
+}
+
+function generateSixA4Pages(isBlankMode) {
+  const container = document.getElementById('sixPagePrintContainer');
+  container.innerHTML = '';
+  const teamVal = isBlankMode ? "_____________________________________" : (document.getElementById('circleTeamInput').value.trim().toUpperCase() || "_____________________");
+  const coordName = isBlankMode ? "____________________________" : (document.getElementById('coordNameInput').value.trim().toUpperCase() || "_____________________");
+  const coordPhone = isBlankMode ? "______________________" : (document.getElementById('coordPhoneInput').value.trim() || "_____________________");
+  const webRows = Array.from(document.querySelectorAll('#entryTableBody tr'));
+
+  groupsData.forEach(function(g) {
+    let rowsHtml = '';
+    g.events.forEach(function(ev) {
+      const trMatch = webRows.find(function(r) { return r.dataset.group === g.group && r.dataset.event === ev; });
+      const stName = (!isBlankMode && trMatch) ? trMatch.querySelector('.in-name').value.trim().toUpperCase() : '';
+      const fName = (!isBlankMode && trMatch) ? trMatch.querySelector('.in-father').value.trim().toUpperCase() : '';
+      const schName = (!isBlankMode && trMatch) ? trMatch.querySelector('.in-school').value.trim().toUpperCase() : '';
+      const cirName = (!isBlankMode && trMatch) ? trMatch.querySelector('.in-circle').value.trim().toUpperCase() : '';
+      const dobFmt = formatDobPrint((!isBlankMode && trMatch) ? trMatch.querySelector('.in-dob').value : '');
+      const shoeVal = (!isBlankMode && trMatch) ? trMatch.querySelector('.in-shoe').value.trim().toUpperCase() : '';
+
+      const contact = (!isBlankMode && trMatch) ? trMatch.querySelector('.in-contact').value.trim() : '';
+      const bspId = (!isBlankMode && trMatch) ? trMatch.querySelector('.in-bsp').value.trim() : '';
+      const photoData = (!isBlankMode && trMatch) ? trMatch.dataset.photo : '';
+      const picSlotHtml = photoData ? '<div class="passport-slot"><img src="' + photoData + '"></div>' : '<div class="passport-slot">Paste Passport<br>Size Photo</div>';
+
+        rowsHtml +=
+        '<tr><td rowspan="5" class="ev-merged">' + ev + '</td><td colspan="2" class="sub-cell"><strong>NAME OF THE STUDENT:</strong> ' + stName + '</td><td rowspan="5" style="text-align:center;font-weight:bold;font-size:11px;">' + shoeVal + '</td><td rowspan="5" class="pic-merged">' + picSlotHtml + '</td></tr>' +
+        '<tr><td colspan="2" class="sub-cell"><strong>Father\'s Name:</strong> ' + fName + '</td></tr>' +
+        '<tr><td colspan="2" class="sub-cell"><strong>NAME OF THE SCHOOL:</strong> ' + schName + '</td></tr>' +
+        '<tr><td class="sub-cell"><strong>NAME OF THE CIRCLE:</strong> ' + cirName + '</td><td class="sub-cell"><strong>Date of Birth:</strong> ' + dobFmt + '</td></tr>' +
+        '<tr><td class="sub-cell"><strong>CONTACT NUMBER:</strong> ' + contact + '</td><td class="sub-cell"><strong>STUDENT ID:</strong> ' + bspId + '</td></tr>';
+    });
+
+    const pageDiv = document.createElement('div');
+    pageDiv.className = 'a4-group-page';
+    pageDiv.innerHTML =
+      '<div><div class="p-header"><div class="p-motto">“শরীরমাদ্যং খলু ধর্মসাধনম্”</div><h2 class="p-title">' + sportHeaderData.title + '</h2><p class="p-meta">Organised By: ' + sportHeaderData.organiser + ' | Venue: ' + sportHeaderData.venue + ' | Date: ' + sportHeaderData.date + (sportsId ? ' | ID: ' + sportsId : '') + '</p></div>' +
+      '<div class="p-subbar"><span>Circle Name: ' + teamVal + '</span><span>Group: ' + g.group + '</span></div>' +
+      '<table class="print-table"><thead><tr><th style="width:15%;">Events</th><th colspan="2" style="width:60%;">Competitor Details</th><th style="width:8%;">Shoe Size</th><th style="width:17%;">Passport Picture</th></tr></thead><tbody>' + rowsHtml + '</tbody></table></div>' +
+      '<div class="p-footer"><div><div>NAME OF THE COORDINATOR: ' + coordName + '</div><div style="margin-top:4px;">Mobile Number: ' + coordPhone + '</div></div><div class="p-sig">Signature of Coordinator with Seal</div></div>';
+    container.appendChild(pageDiv);
+  });
+  window.print();
+}
+
+document.getElementById('printBlankBtn').addEventListener('click', function() { generateSixA4Pages(true); });
+document.getElementById('printFilledBtn').addEventListener('click', function() { generateSixA4Pages(false); });
+
+document.getElementById('submitFormBtn').addEventListener('click', async function() {
+  if (!sportsId) return alert("❌ ভুল লিংক! Sports ID পাওয়া যায়নি।");
+  const teamVal = document.getElementById('circleTeamInput').value.trim().toUpperCase();
+  const coordName = document.getElementById('coordNameInput').value.trim().toUpperCase();
+  const coordPhone = document.getElementById('coordPhoneInput').value.trim();
+  if (!teamVal) return alert("অনুগ্রহ করে Circle Name লিখুন!");
+  if (!coordName || !coordPhone) return alert("অনুগ্রহ করে Coordinator Name এবং Mobile Number লিখুন!");
+
+  const entriesToSave = [];
+  document.querySelectorAll('#entryTableBody tr').forEach(function(tr) {
+    const stName = tr.querySelector('.in-name').value.trim().toUpperCase();
+    if (stName !== '') {
+      const schVal = tr.querySelector('.in-school').value.trim().toUpperCase();
+      const cirVal = tr.querySelector('.in-circle').value.trim().toUpperCase();
+      entriesToSave.push({
+        school: teamVal, originalSchool: schVal || teamVal, circleName: cirVal || teamVal,
+        hmName: coordName, hmPhone: coordPhone, section: tr.dataset.group, eventName: tr.dataset.event,
+        name: stName, fatherName: tr.querySelector('.in-father').value.trim().toUpperCase(),
+        contactPhone: tr.querySelector('.in-contact').value.trim(),         
+        shoeSize: tr.querySelector('.in-shoe').value.trim().toUpperCase(),
+ dob: tr.querySelector('.in-dob').value,
+        studentId: tr.querySelector('.in-bsp').value.trim(), photo: tr.dataset.photo || ''
+      });
+    }
+  });
+  if (entriesToSave.length === 0) return alert("কমপক্ষে একজন প্রতিযোগীর নাম লিখুন!");
+  this.innerText = "Submitting...";
+  this.disabled = true;
+  try {
+    for (let i = 0; i < entriesToSave.length; i++) {
+      const res = await fetch(DB_URL + "/entries/" + sportsId + ".json", { method: 'POST', body: JSON.stringify(entriesToSave[i]) });
+      if (!res.ok) throw new Error("টুর্নামেন্টটি LOCK করা থাকতে পারে!");
+    }
+    alert("✅ অভিনন্দন! " + entriesToSave.length + " জন প্রতিযোগীর তথ্য সফলভাবে জমা হয়েছে!");
+  } catch (err) {
+    alert("❌ সাবমিট হয়নি: " + err.message);
+  } finally {
+    this.innerText = "✅ Submit Online Form";
+    this.disabled = false;
+  }
+});
+
+document.addEventListener("DOMContentLoaded", loadSportsHeader);
+</script>
+</body>
+</html>

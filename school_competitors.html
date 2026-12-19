@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>School Wise Total Competitor - LiSpo</title>
+<style>
+body{font-family:sans-serif;margin:0;background:#f0f4f8;color:#222}
+.top-bar{background:#e96b0b;color:#fff;padding:12px 20px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px}
+.top-bar a{color:#fff;text-decoration:none;font-weight:bold;background:rgba(255,255,255,0.2);padding:7px 12px;border-radius:4px;font-size:13px}
+.container{max-width:1050px;margin:20px auto;padding:0 12px}
+.card{background:#fff;padding:20px;border-radius:8px;box-shadow:0 2px 10px rgba(0,0,0,0.08);border:2px solid #00695c}
+.controls{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:16px;padding-bottom:12px;border-bottom:1.5px dashed #ccc}
+.controls select{padding:9px 12px;border:1.5px solid #00695c;border-radius:4px;font-weight:bold;font-size:14px;min-width:250px}
+.btn-print{background:#1565c0;color:#fff;border:none;padding:9px 16px;border-radius:4px;font-weight:bold;cursor:pointer;font-size:14px}
+.print-header{text-align:center;margin-bottom:14px}
+.print-header h2{margin:0;color:#004d40;font-size:21px}
+.print-header h4{margin:5px 0;color:#222;font-size:16px}
+.print-header p{margin:3px 0 0;font-size:14px;font-weight:bold;color:#1565c0}
+.table-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;min-width:680px}
+th,td{border:1.5px solid #000;padding:8px 10px;font-size:13.5px;text-align:left}
+th{background:#e0f2f1;color:#004d40;font-weight:bold;text-align:center}
+@media print{
+  .no-print{display:none!important}
+  body{background:#fff}
+  .card{box-shadow:none;border:none;padding:0}
+}
+</style>
+</head>
+<body>
+
+<div class="top-bar no-print">
+  <div><strong>📊 School Wise Total Competitor (Unique List)</strong></div>
+  <div>
+    <a href="admin.html">⬅️ Back to Admin</a>
+  </div>
+</div>
+
+<div class="container">
+  <div class="card">
+    <div class="controls no-print">
+      <div>
+        <label style="font-weight:bold;font-size:14px;display:block;margin-bottom:5px;color:#004d40;">বিদ্যালয় / দল নির্বাচন করুন:</label>
+        <select id="schoolFilterSelect">
+          <option value="">-- বিদ্যালয় / দল লোড হচ্ছে... --</option>
+        </select>
+      </div>
+      <button type="button" onclick="window.print()" class="btn-print" style="margin-top:18px;">🖨️ Print / Download PDF</button>
+    </div>
+
+    <div class="print-header">
+      <h2 id="sportTitleDisplay">Annual Sports Meet</h2>
+      <h4 id="schoolNameDisplay">School / Team Name: সকল বিদ্যালয় (All Teams)</h4>
+      <p id="totalUniqueDisplay">Total Unique Competitors: 0 জন</p>
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th rowspan="2" style="width:55px;">SL NO</th>
+            <th rowspan="2" style="width:110px;">Student ID</th>
+            <th rowspan="2">Name</th>
+            <th rowspan="2">Father Name</th>
+            <th rowspan="2" style="width:110px;">Section (বিভাগ)</th>
+            <th colspan="2">Event Name</th>
+          </tr>
+          <tr>
+            <th>Event 1</th>
+            <th>Event 2</th>
+          </tr>
+        </thead>
+        <tbody id="uniqueListBody">
+          <tr><td colspan="7" style="text-align:center;padding:20px;">তথ্য লোড হচ্ছে...</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+<script>
+const DB_URL = "https://lispo-us-default-rtdb.firebaseio.com";
+
+document.addEventListener("DOMContentLoaded", async function() {
+  let sportsId = new URLSearchParams(window.location.search).get('sportsId');
+  if (!sportsId) {
+    try {
+      const adm = JSON.parse(localStorage.getItem('lispoAdmin'));
+      if (adm && adm.sportsId) sportsId = adm.sportsId;
+    } catch (e) {}
+  }
+
+  const tbody = document.getElementById('uniqueListBody');
+  const schoolSelect = document.getElementById('schoolFilterSelect');
+
+  if (!sportsId) {
+    tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;color:red;">কোনো Sports ID পাওয়া যায়নি! অনুগ্রহ করে Admin Panel থেকে আসুন।</td></tr>';
+    return;
+  }
+
+  let allEntries = [];
+
+  try {
+    // ১. টুর্নামেন্টের নাম আনা
+    const infoRes = await fetch(DB_URL + "/sports_requests/" + sportsId + ".json");
+    const info = await infoRes.json();
+    if (info && info.title) {
+      document.getElementById('sportTitleDisplay').innerText = info.title + " (" + sportsId + ")";
+    }
+
+    // ২. সমস্ত প্রতিযোগীর ডেটা আনা
+    const entRes = await fetch(DB_URL + "/entries/" + sportsId + ".json?t=" + Date.now());
+    const entData = await entRes.json();
+
+    const schoolsSet = new Set();
+    if (entData) {
+      Object.values(entData).forEach(function(item) {
+        if (item) {
+          allEntries.push(item);
+          if (item.school) schoolsSet.add(item.school.trim());
+        }
+      });
+    }
+
+    schoolSelect.innerHTML = '<option value="ALL">-- সকল বিদ্যালয় / দল (All Schools) --</option>';
+    schoolsSet.forEach(function(s) {
+      schoolSelect.innerHTML += '<option value="' + s + '">' + s + '</option>';
+    });
+
+    renderUniqueCompetitors("ALL");
+  } catch (err) {
+    tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;color:red;">এরর: ' + err.message + '</td></tr>';
+  }
+
+  function renderUniqueCompetitors(selectedSchool) {
+    tbody.innerHTML = '';
+
+    if (selectedSchool === "ALL") {
+      document.getElementById('schoolNameDisplay').innerText = "School / Team Name: সকল বিদ্যালয় (All Teams)";
+    } else {
+      document.getElementById('schoolNameDisplay').innerText = "School / Team Name: " + selectedSchool;
+    }
+
+    const filtered = selectedSchool === "ALL"
+      ? allEntries
+      : allEntries.filter(function(e) { return (e.school || '').trim() === selectedSchool.trim(); });
+
+    const uniqueMap = new Map();
+
+    filtered.forEach(function(item) {
+      const sId = (item.studentId || '').trim().toUpperCase();
+      const sch = (item.school || '').trim().toUpperCase();
+      // Student ID থাকলে সেটি দিয়ে ইউনিক কি তৈরি (নাহলে স্কুল+নাম+পিতার নাম দিয়ে)
+      const uniqueKey = sId !== ''
+        ? ("ID_" + sId)
+        : ("NM_" + sch + "_" + (item.name || '').trim().toUpperCase() + "_" + (item.fatherName || '').trim().toUpperCase());
+
+      if (!uniqueMap.has(uniqueKey)) {
+        uniqueMap.set(uniqueKey, {
+          studentId: sId || 'N/A',
+          name: item.name || '',
+          fatherName: item.fatherName || '-',
+          section: item.section || '',
+          events: []
+        });
+      }
+
+      const rec = uniqueMap.get(uniqueKey);
+      if (item.eventName && rec.events.indexOf(item.eventName) === -1) {
+        rec.events.push(item.eventName);
+      }
+    });
+
+    const uniqueList = Array.from(uniqueMap.values());
+    document.getElementById('totalUniqueDisplay').innerText = "Total Unique Competitors: " + uniqueList.length + " জন";
+
+    if (uniqueList.length === 0) {
+      tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;padding:20px;color:#666;">কোনো প্রতিযোগী পাওয়া যায়নি।</td></tr>';
+      return;
+    }
+
+    uniqueList.forEach(function(u, idx) {
+      const ev1 = u.events[0] || '-';
+      const ev2 = u.events[1] || '-';
+      const tr = document.createElement('tr');
+      tr.innerHTML =
+        '<td style="text-align:center;font-weight:bold;">' + (idx + 1) + '</td>' +
+        '<td style="text-align:center;font-weight:bold;color:#1565c0;">' + u.studentId + '</td>' +
+        '<td><strong>' + u.name + '</strong></td>' +
+        '<td>' + u.fatherName + '</td>' +
+        '<td style="text-align:center;">' + u.section + '</td>' +
+        '<td>' + ev1 + '</td>' +
+        '<td>' + ev2 + '</td>';
+      tbody.appendChild(tr);
+    });
+  }
+
+  schoolSelect.addEventListener('change', function() {
+    renderUniqueCompetitors(this.value);
+  });
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Event Management - LiSpo</title>
+<style>
+body{font-family:sans-serif;margin:0;background:#fff8f1;color:#222}
+.top-header{background:linear-gradient(135deg,#d84315,#ef6c00);color:#fff;padding:12px 18px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px}
+.top-header h2{margin:0;font-size:19px}
+.top-header p{margin:3px 0 0;font-size:12px;opacity:0.95}
+.nav-tabs{background:#bf360c;padding:7px 15px;display:flex;gap:8px;flex-wrap:wrap}
+.nav-btn{background:rgba(255,255,255,0.15);color:#fff;text-decoration:none;padding:7px 13px;border-radius:4px;font-weight:bold;font-size:12.5px}
+.nav-btn.active{background:#fff;color:#bf360c}
+.container{max-width:1340px;margin:14px auto;padding:0 10px}
+.card{background:#fff;padding:14px;border-radius:8px;box-shadow:0 2px 10px rgba(216,67,21,0.1);border:1.5px solid #e65100}
+.title-banner{text-align:center;margin-bottom:12px;border-bottom:2px solid #bf360c;padding-bottom:6px}
+.title-banner h3{margin:0;color:#bf360c;font-size:18px;letter-spacing:0.5px}
+.table-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;min-width:1120px;table-layout:fixed}
+th,td{border:1.2px solid #000;padding:3px 5px;font-size:11px;text-align:center;vertical-align:middle;word-wrap:break-word;overflow:hidden}
+th{background:#ffe0b2;color:#bf360c;font-weight:bold;line-height:1.2}
+tbody td{height:54px;max-height:54px}
+.cell-fit{height:48px;max-height:48px;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.18;overflow:hidden}
+.sm-btn{border:none;padding:4px 8px;border-radius:3px;cursor:pointer;font-size:10.5px;font-weight:bold;color:#fff;transition:0.15s}
+.sm-btn:hover{opacity:0.9}
+.btn-check{background:#1565c0}
+.btn-done{background:#2e7d32;margin-top:2px}
+.btn-sub{background:#e65100;margin-left:4px}
+.btn-lock{background:#b71c1c}
+.st-ok{color:#1b5e20;font-weight:bold;font-size:10.5px}
+.st-warn{color:#d84315;font-weight:bold;font-size:10.5px}
+.st-na{color:#666;font-weight:bold;font-size:11px}
+.st-locked{background:#ffebee;color:#b71c1c;font-weight:bold;padding:3px 6px;border-radius:3px;border:1px solid #ef9a9a;font-size:10.5px}
+</style>
+</head>
+<body>
+
+<div class="top-header">
+  <div>
+    <h2 id="sportTitle">Event Management</h2>
+    <p id="sportSub">Loading...</p>
+  </div>
+  <a href="admin.html" style="background:#fff;color:#bf360c;text-decoration:none;padding:7px 13px;border-radius:4px;font-weight:bold;font-size:12.5px;">⬅️ Dashboard</a>
+</div>
+
+<div class="nav-tabs">
+  <a href="admin.html" class="nav-btn">Dashboard</a>
+  <a href="create_events.html" class="nav-btn">Create Events</a>
+  <a href="view_teams.html" class="nav-btn">View Teams</a>
+  <a href="competitor_profile.html" class="nav-btn">Competitor Profile</a>
+  <a href="event_management.html" class="nav-btn active">Event Management</a>
+</div>
+<div class="container">
+  <div class="card">
+    <div class="title-banner">
+      <h3>📋 EVENT MANAGEMENT &amp; LIVE TRACKING SHEET</h3>
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th rowspan="2" style="width:3.5%;">Sl.</th>
+            <th rowspan="2" style="width:7%;">Group</th>
+            <th rowspan="2" style="width:10.5%;">Event</th>
+            <th rowspan="2" style="width:13%;">Data Upload Status</th>
+            <th rowspan="2" style="width:15%;">Event Status</th>
+            <th rowspan="2" style="width:10%;">Result</th>
+            <th colspan="2" style="width:17%;">Result Entry</th>
+            <th rowspan="2" style="width:14%;">Prize Distribution Certificate</th>
+            <th rowspan="2" style="width:10%;">Status (Locked)</th>
+          </tr>
+          <tr>
+            <th style="width:8.5%;font-size:10px;background:#fff3e0;">Online</th>
+            <th style="width:8.5%;font-size:10px;background:#fff3e0;">Offline</th>
+          </tr>
+        </thead>
+        <tbody id="evManageBody">
+          <tr><td colspan="10" style="padding:20px;">তথ্য লোড হচ্ছে...</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<script>
+const DB_URL = "https://lispo-us-default-rtdb.firebaseio.com";
+const adminData = JSON.parse(localStorage.getItem('lispoAdmin') || 'null');
+if (!adminData || !adminData.sportsId) window.location.href = 'index.html';
+
+document.getElementById('sportTitle').innerText = adminData.title || 'Event Management';
+document.getElementById('sportSub').innerText = "Organiser: " + (adminData.organiser || '') + " | ID: " + adminData.sportsId;
+
+const groupsList = [
+  { group: "Boys 'A'", oldGroup: "বালক 'ক'", events: ["75m Run", "Long Jump", "Shuttle Race", "Yoga"], oldEvents: ['৭৫ মিটার দৌড়', 'দীর্ঘ লম্ফন', 'আলু দৌড়', 'যোগা'] },
+  { group: "Boys 'B'", oldGroup: "বালক 'খ'", events: ["100m Run", "200m Run", "High Jump", "Long Jump", "Yoga", "Gymnastics"], oldEvents: ['১০০ মিটার দৌড়', '২০০ মিটার দৌড়', 'উচ্চ লম্ফন', 'দীর্ঘ লম্ফন', 'যোগা', 'জিমন্যাস্টিক'] },
+  { group: "Boys 'C'", oldGroup: "বালক 'গ'", events: ["100m Run", "200m Run", "High Jump", "Long Jump", "Yoga", "Gymnastics"], oldEvents: ['১০০ মিটার দৌড়', '২০০ মিটার দৌড়', 'উচ্চ লম্ফন', 'দীর্ঘ লম্ফন', 'যোগা', 'জিমন্যাস্টিক'] },
+  { group: "Girls 'A'", oldGroup: "বালিকা 'ক'", events: ["75m Run", "Long Jump", "Shuttle Race", "Yoga"], oldEvents: ['৭৫ মিটার দৌড়', 'দীর্ঘ লম্ফন', 'আলু দৌড়', 'যোগা'] },
+  { group: "Girls 'B'", oldGroup: "বালিকা 'খ'", events: ["100m Run", "200m Run", "High Jump", "Long Jump", "Yoga", "Gymnastics"], oldEvents: ['১০০ মিটার দৌড়', '২০০ মিটার দৌড়', 'উচ্চ লম্ফন', 'দীর্ঘ লম্ফন', 'যোগা', 'জিমন্যাস্টিক'] },
+  { group: "Girls 'C'", oldGroup: "বালিকা 'গ'", events: ["100m Run", "200m Run", "High Jump", "Long Jump", "Yoga", "Gymnastics"], oldEvents: ['১০০ মিটার দৌড়', '২০০ মিটার দৌড়', 'উচ্চ লম্ফন', 'দীর্ঘ লম্ফন', 'যোগা', 'জিমন্যাস্টিক'] }
+];
+
+const LOCAL_KEY = "lispo_ev_mg_" + adminData.sportsId;
+let manageState = JSON.parse(localStorage.getItem(LOCAL_KEY) || '{}');
+let allEntries = [];
+
+async function saveEventState(evKey, patchObj) {
+  manageState[evKey] = { ...(manageState[evKey] || {}), ...patchObj };
+  localStorage.setItem(LOCAL_KEY, JSON.stringify(manageState));
+  try {
+    await fetch(DB_URL + "/event_management/" + adminData.sportsId + "/" + evKey + ".json", {
+      method: 'PATCH',
+      body: JSON.stringify(patchObj)
+    });
+  } catch (e) {}
+}
+async function initEventManagement() {
+  const tbody = document.getElementById('evManageBody');
+  try {
+    const [entRes, mgRes] = await Promise.all([
+      fetch(DB_URL + "/entries/" + adminData.sportsId + ".json?t=" + Date.now()),
+      fetch(DB_URL + "/event_management/" + adminData.sportsId + ".json?t=" + Date.now())
+    ]);
+    const entData = (await entRes.json()) || {};
+    allEntries = Object.values(entData).filter(Boolean);
+
+    const dbState = await mgRes.json();
+    if (dbState) {
+      manageState = { ...manageState, ...dbState };
+      localStorage.setItem(LOCAL_KEY, JSON.stringify(manageState));
+    }
+
+    tbody.innerHTML = '';
+    let sl = 0;
+
+    groupsList.forEach(function(g) {
+      g.events.forEach(function(ev, i) {
+        sl++;
+        const oldEv = g.oldEvents[i];
+        const evKey = (g.group + "_" + ev).replace(/[^a-zA-Z0-9_]/g, '');
+        const st = manageState[evKey] || {};
+
+        const matchingComps = allEntries.filter(function(c) {
+          return (c.section === g.group || c.section === g.oldGroup) && (c.eventName === ev || c.eventName === oldEv);
+        });
+        const uniqueTeams = new Set(matchingComps.map(c => (c.school || '').trim()).filter(Boolean));
+        const rankedWinners = matchingComps
+          .filter(c => c.rank == "1" || c.rank == "2" || c.rank == "3")
+          .sort((a, b) => Number(a.rank) - Number(b.rank));
+        const hasRanked = rankedWinners.length > 0;
+
+        const winnersTextHtml = hasRanked
+          ? `<div style="font-size:8.5px;line-height:1.15;text-align:left;color:#1b5e20;font-weight:bold;">` +
+            rankedWinners.map(w => `${w.rank == 1 ? '1st' : w.rank == 2 ? '2nd' : '3rd'}: ${w.name}`).join('<br>') +
+            `</div>`
+          : `<span class="st-na">N/A</span>`;
+
+        const tr = document.createElement('tr');
+
+        const uploadHtml = st.uploadChecked
+          ? `<span class="st-ok">${matchingComps.length} Competitors (${uniqueTeams.size} Teams) Uploaded</span>`
+          : `<button type="button" class="sm-btn btn-check up-chk-btn">Check</button>`;
+
+        let evStatusHtml = `<button type="button" class="sm-btn btn-check ev-chk-btn">Check</button>`;
+        let resHtml = `<span class="st-na">N/A</span>`;
+        if (st.eventChecked) {
+          if (hasRanked) {
+            evStatusHtml = `<span class="st-ok">Position Marked Ready to publish result</span>`;
+            resHtml = winnersTextHtml;
+          } else {
+            evStatusHtml = `<span class="st-warn">Event Not Started Yet</span>`;
+            resHtml = `<span class="st-na">N/A</span>`;
+          }
+        }
+
+        let onlineEntryHtml = hasRanked
+          ? `<button type="button" class="sm-btn btn-check on-ent-btn">Check</button>`
+          : `<span class="st-na" style="font-size:9.5px;">Wait for Result</span>`;
+        let offlineEntryHtml = `<span class="st-na">N/A</span>`;
+
+        if (hasRanked && st.bothRecorded) {
+          onlineEntryHtml = `<span class="st-ok">Published</span>`;
+          offlineEntryHtml = `<span class="st-ok">Online &amp; Offline Both Recorded</span>`;
+        } else if (hasRanked && st.onlineChecked) {
+          onlineEntryHtml = `<span class="st-ok">Published</span>`;
+          offlineEntryHtml = `<div style="font-size:8.5px;line-height:1.1;">Check Offline &amp; Mark<br><button type="button" class="sm-btn btn-done off-done-btn">Done</button></div>`;
+        }
+
+        const prizeHtml = st.prizeDistributed
+          ? `<span class="st-ok">Prize and Certificate Distributed</span>`
+          : `<div style="display:flex;align-items:center;justify-content:center;"><input type="checkbox" class="pz-chk" style="width:15px;height:15px;cursor:pointer;"><button type="button" class="sm-btn btn-sub pz-sub-btn">Submit</button></div>`;
+
+        const lockHtml = st.isEventLocked
+          ? `<span class="st-locked">🔒 Event Locked</span>`
+          : `<button type="button" class="sm-btn btn-lock lk-ev-btn">🔒 Lock Event</button>`;
+
+        tr.innerHTML = `
+          <td><div class="cell-fit"><strong>${sl}</strong></div></td>
+          <td><div class="cell-fit"><strong>${g.group}</strong></div></td>
+          <td><div class="cell-fit"><strong>${ev}</strong></div></td>
+          <td class="td-up"><div class="cell-fit">${uploadHtml}</div></td>
+          <td class="td-ev"><div class="cell-fit">${evStatusHtml}</div></td>
+          <td class="td-res"><div class="cell-fit">${resHtml}</div></td>
+          <td class="td-on"><div class="cell-fit">${onlineEntryHtml}</div></td>
+          <td class="td-off"><div class="cell-fit">${offlineEntryHtml}</div></td>
+          <td class="td-pz"><div class="cell-fit">${prizeHtml}</div></td>
+          <td class="td-lk"><div class="cell-fit">${lockHtml}</div></td>`;
+
+        const upBtn = tr.querySelector('.up-chk-btn');
+        if (upBtn) {
+          upBtn.onclick = async () => {
+            await saveEventState(evKey, { uploadChecked: true });
+            tr.querySelector('.td-up .cell-fit').innerHTML = `<span class="st-ok">${matchingComps.length} Competitors (${uniqueTeams.size} Teams) Uploaded</span>`;
+          };
+        }
+
+        const evBtn = tr.querySelector('.ev-chk-btn');
+        if (evBtn) {
+          evBtn.onclick = async () => {
+            await saveEventState(evKey, { eventChecked: true });
+            if (hasRanked) {
+              tr.querySelector('.td-ev .cell-fit').innerHTML = `<span class="st-ok">Position Marked Ready to publish result</span>`;
+              tr.querySelector('.td-res .cell-fit').innerHTML = winnersTextHtml;
+            } else {
+              tr.querySelector('.td-ev .cell-fit').innerHTML = `<span class="st-warn">Event Not Started Yet</span>`;
+              tr.querySelector('.td-res .cell-fit').innerHTML = `<span class="st-na">N/A</span>`;
+            }
+          };
+        }
+
+        const bindDoneBtn = () => {
+          const dBtn = tr.querySelector('.off-done-btn');
+          if (dBtn) {
+            dBtn.onclick = async () => {
+              await saveEventState(evKey, { onlineChecked: true, bothRecorded: true });
+              tr.querySelector('.td-on .cell-fit').innerHTML = `<span class="st-ok">Published</span>`;
+              tr.querySelector('.td-off .cell-fit').innerHTML = `<span class="st-ok">Online &amp; Offline Both Recorded</span>`;
+            };
+          }
+        };
+        bindDoneBtn();
+
+        const onBtn = tr.querySelector('.on-ent-btn');
+        if (onBtn) {
+          onBtn.onclick = async () => {
+            await saveEventState(evKey, { onlineChecked: true });
+            tr.querySelector('.td-on .cell-fit').innerHTML = `<span class="st-ok">Published</span>`;
+            tr.querySelector('.td-off .cell-fit').innerHTML = `<div style="font-size:8.5px;line-height:1.1;">Check Offline &amp; Mark<br><button type="button" class="sm-btn btn-done off-done-btn">Done</button></div>`;
+            bindDoneBtn();
+          };
+        }
+
+        const pzBtn = tr.querySelector('.pz-sub-btn');
+        if (pzBtn) {
+          pzBtn.onclick = async () => {
+            if (!tr.querySelector('.pz-chk').checked) return alert("আগে পাশের চেকবক্সে টিক (✓) দিন!");
+            await saveEventState(evKey, { prizeDistributed: true });
+            tr.querySelector('.td-pz .cell-fit').innerHTML = `<span class="st-ok">Prize and Certificate Distributed</span>`;
+          };
+        }
+
+        const lkBtn = tr.querySelector('.lk-ev-btn');
+        if (lkBtn) {
+          lkBtn.onclick = async () => {
+            if (!confirm(`⚠️ আপনি কি '${g.group} - ${ev}' ইভেন্টের রেজাল্ট LOCK করতে চান? লক করলে এই ইভেন্টের র‍্যাংক আর বদলানো যাবে না!`)) return;
+            await saveEventState(evKey, { isEventLocked: true });
+            tr.querySelector('.td-lk .cell-fit').innerHTML = `<span class="st-locked">🔒 Event Locked</span>`;
+          };
+        }
+
+        tbody.appendChild(tr);
+      });
+    });
+  } catch (e) {
+    tbody.innerHTML = `<tr><td colspan="10" style="color:red;">Error: ${e.message}</td></tr>`;
+  }
+}
+
+initEventManagement();
+</script>
+</body>
+</html>

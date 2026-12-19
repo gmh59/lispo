@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Create Events & Form Editor - LiSpo</title>
+<style>
+@page{size:A4 portrait;margin:6mm}
+body{font-family:sans-serif;margin:0;background:#fff8f1;color:#222}
+.top-header{background:linear-gradient(135deg,#d84315,#ef6c00);color:#fff;padding:14px 20px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px}
+.nav-tabs{background:#bf360c;padding:8px 15px;display:flex;gap:8px;flex-wrap:wrap}
+.nav-btn{background:rgba(255,255,255,0.15);color:#fff;text-decoration:none;padding:8px 14px;border-radius:4px;font-weight:bold;font-size:13px}
+.nav-btn.active{background:#fff;color:#bf360c}
+.container{max-width:1280px;margin:18px auto;padding:0 12px}
+.card{background:#fff;padding:18px;border-radius:8px;box-shadow:0 2px 8px rgba(0,0,0,0.08)}
+.btn-primary{background:#2e7d32;color:#fff;border:none;padding:9px 16px;border-radius:4px;cursor:pointer;font-weight:bold}
+.btn-blue{background:#1565c0;color:#fff;border:none;padding:9px 16px;border-radius:4px;cursor:pointer;font-weight:bold}
+.btn-saffron{background:#e65100;color:#fff;border:none;padding:10px 16px;border-radius:4px;cursor:pointer;font-weight:bold}
+.btn-dark{background:#424242;color:#fff;border:none;padding:10px 16px;border-radius:4px;cursor:pointer;font-weight:bold}
+.std-input,select{padding:8px;border:1.5px solid #e65100;border-radius:4px;font-size:14px}
+.form-sheet{border:2px solid #bf360c;padding:14px;border-radius:8px;background:#fff}
+.team-row{margin-bottom:10px;font-weight:bold;font-size:14.5px;color:#bf360c}
+.team-row input{width:65%;max-width:480px;border:none;border-bottom:1.8px dotted #bf360c;padding:4px;font-weight:bold;text-transform:uppercase;outline:none;font-size:14.5px}
+.table-wrap{overflow-x:auto}
+table.web-table{width:100%;border-collapse:collapse;min-width:1160px}
+table.web-table th,table.web-table td{border:1.2px solid #000;padding:4px 5px;font-size:12px;vertical-align:middle}
+table.web-table th{background:#ffe0b2;color:#bf360c;text-align:center;font-weight:bold}
+.grp-cell{text-align:center;font-weight:bold;background:#fff3e0;color:#bf360c;width:80px}
+.ev-cell{font-weight:bold;width:110px;background:#fafafa}
+.cell-in{width:100%;border:none;padding:4px;box-sizing:border-box;font-size:12px;text-transform:uppercase;outline:none;background:transparent}
+.cell-in:focus{background:#fff8e1}
+.pic-btn{background:#e65100;color:#fff;border:none;padding:4px 7px;border-radius:3px;cursor:pointer;font-size:11px;font-weight:bold}
+.thumb-preview{width:34px;height:40px;object-fit:cover;border:1px solid #bf360c;border-radius:2px;display:block;margin:2px auto 0}
+.footer-grid{margin-top:14px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px;font-weight:bold;font-size:14px;color:#bf360c}
+.footer-grid input{border:none;border-bottom:1.8px dotted #bf360c;width:220px;padding:3px;text-transform:uppercase;font-weight:bold;outline:none}
+
+#sixPagePrintContainer{display:none}
+@media print{
+  body{background:#fff;margin:0;padding:0}
+  .screen-only{display:none!important}
+  #sixPagePrintContainer{display:block!important}
+  .a4-group-page{page-break-after:always;break-after:page;page-break-inside:avoid;break-inside:avoid;border:2px solid #000;padding:7px 9px;box-sizing:border-box;height:281mm;max-height:281mm;display:flex;flex-direction:column;justify-content:space-between;overflow:hidden}
+  .a4-group-page:last-child{page-break-after:auto;break-after:auto}
+  .p-header{text-align:center;border-bottom:1.5px solid #000;padding-bottom:3px;margin-bottom:4px}
+  .p-motto{font-size:12.5px;font-weight:bold;margin-bottom:1px}
+  .p-title{font-size:15.5px;font-weight:bold;margin:0;text-transform:uppercase}
+  .p-meta{font-size:10.5px;font-weight:bold;margin:2px 0 0}
+  .p-subbar{display:flex;justify-content:space-between;font-size:11.5px;font-weight:bold;margin-bottom:4px;padding:3px 6px;background:#f2f2f2!important;-webkit-print-color-adjust:exact;border:1px solid #000}
+  table.print-table{width:100%;border-collapse:collapse;table-layout:fixed}
+  table.print-table th,table.print-table td{border:1.1px solid #000;padding:1.5px 4px;font-size:9.8px;vertical-align:middle;word-wrap:break-word}
+  table.print-table th{background:#eaeaea!important;-webkit-print-color-adjust:exact;text-align:center;font-weight:bold;height:20px}
+  .sub-cell{height:6.3mm;max-height:6.3mm;overflow:hidden;line-height:1.2}
+  .ev-merged{font-weight:bold;text-align:center;background:#fafafa!important;-webkit-print-color-adjust:exact;font-size:10.5px}
+  .pic-merged{text-align:center;padding:1.5px!important}
+  .passport-slot{width:26mm;height:31mm;border:1px dashed #444;margin:auto;display:flex;align-items:center;justify-content:center;font-size:8.5px;color:#555;text-align:center;line-height:1.15}
+  .passport-slot img{width:100%;height:100%;object-fit:cover}
+  .p-footer{margin-top:4px;display:flex;justify-content:space-between;align-items:flex-end;font-size:11px;font-weight:bold}
+  .p-sig{border-top:1.3px solid #000;width:200px;text-align:center;padding-top:2px;margin-top:16px}
+}
+</style>
+</head>
+<body>
+<div class="top-header screen-only">
+  <div><h2 id="sportTitle" style="margin:0;font-size:20px;">Create Events</h2><p id="sportSub" style="margin:4px 0 0;font-size:12.5px;"></p></div>
+  <a href="admin.html" style="background:#fff;color:#bf360c;text-decoration:none;padding:8px 14px;border-radius:4px;font-weight:bold;font-size:13px;">⬅️ Dashboard</a>
+</div>
+<div class="nav-tabs screen-only">
+  <a href="admin.html" class="nav-btn">Dashboard</a>
+  <a href="create_events.html" class="nav-btn active">Create Events</a>
+  <a href="view_teams.html" class="nav-btn">View Teams</a>
+  <a href="competitor_profile.html" class="nav-btn">Competitor Profile</a>
+</div>
+<div class="container screen-only">
+  <div class="card">
+    <h3 style="margin-top:0;color:#bf360c;">অংশগ্রহণকারী সার্কেলের জন্য অনলাইন ফর্ম লিংক</h3>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:15px;">
+      <input type="text" id="shareFormUrl" readonly class="std-input" style="flex:1;min-width:220px;background:#f9f9f9;">
+      <button type="button" id="copyLinkBtn" class="btn-blue">📋 Copy Link</button>
+      <button type="button" id="openUniqueBtn" class="btn-primary" style="background:#00695c;">📊 School Wise Total Competitor</button>
+    </div>
+
+    <div class="form-sheet">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:12px;">
+        <h4 style="margin:0;color:#bf360c;font-size:16px;">✏️ Entry or Update Form</h4>
+        <select id="teamSelect" style="min-width:250px;font-weight:bold;"><option value="">-- Select Circle --</option></select>
+      </div>
+      <div class="team-row">
+        Circle Name :- <input type="text" id="fTeam" placeholder="ENTER CIRCLE OR TEAM NAME">
+      </div>
+      <input type="file" id="rowPhotoInput" accept="image/*" style="display:none;">
+      <div class="table-wrap">
+        <table class="web-table">
+          <thead>
+            <tr>
+              <th style="width:8%;">Group</th>
+              <th style="width:11%;">Events</th>
+              <th style="width:14%;">Name of the Student</th>
+              <th style="width:13%;">Father's Name</th>
+              <th style="width:15%;">Name of the School</th>
+              <th style="width:9%;">Contact No</th>
+              <th style="width:9%;">Name of the Circle</th>
+              <th style="width:9%;">Date of Birth</th>
+              <th style="width:6%;">Shoe Size</th>
+              <th style="width:7%;">Student Id</th>
+              <th style="width:5%;">Picture</th>
+            </tr>
+          </thead>
+          <tbody id="formBody"></tbody>
+        </table>
+      </div>
+      <div class="footer-grid">
+        <div>
+          <div>Coordinator Name :- <input type="text" id="fCoordName" placeholder="COORDINATOR FULL NAME"></div>
+          <div style="margin-top:6px;">Mobile Number :- <input type="number" id="fCoordPhone" placeholder="10 DIGIT MOBILE NO"></div>
+        </div>
+      </div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:16px;">
+        <button type="button" id="saveBtn" class="btn-primary" style="flex:1;min-width:180px;">💾 Save & Update Form Data</button>
+        <button type="button" id="printFilledBtn" class="btn-saffron" style="flex:1;min-width:180px;">📥 Download Filled Form PDF</button>
+        <button type="button" id="printBlankBtn" class="btn-dark" style="flex:1;min-width:180px;">📄 Download Blank Offline Form</button>
+      </div>
+    </div>
+  </div>
+</div>
+<div id="sixPagePrintContainer"></div>
+
+<script>
+const DB_URL = "https://lispo-us-default-rtdb.firebaseio.com";
+const adminData = JSON.parse(localStorage.getItem('lispoAdmin') || 'null');
+if (!adminData || !adminData.sportsId) window.location.href = 'index.html';
+
+document.getElementById('sportTitle').innerText = adminData.title || 'Create Events';
+document.getElementById('sportSub').innerText = "Organiser: " + (adminData.organiser || '') + " | ID: " + adminData.sportsId;
+const baseUrl = window.location.href.substring(0, window.location.href.lastIndexOf('/'));
+document.getElementById('shareFormUrl').value = baseUrl + "/entry_form.html?sportsId=" + adminData.sportsId;
+
+document.getElementById('copyLinkBtn').onclick = () => { navigator.clipboard.writeText(document.getElementById('shareFormUrl').value); alert("লিংক কপি হয়েছে!"); };
+document.getElementById('openUniqueBtn').onclick = () => { window.open('school_competitors.html?sportsId=' + adminData.sportsId, '_blank'); };
+
+const groupsData = [
+  { group: "Boys 'A'", oldGroup: "বালক 'ক'", events: ["75m Run", "Long Jump", "Shuttle Race", "Yoga"], oldEvents: ['৭৫ মিটার দৌড়', 'দীর্ঘ লম্ফন', 'আলু দৌড়', 'যোগা'] },
+  { group: "Boys 'B'", oldGroup: "বালক 'খ'", events: ["100m Run", "200m Run", "High Jump", "Long Jump", "Yoga", "Gymnastics"], oldEvents: ['১০০ মিটার দৌড়', '২০০ মিটার দৌড়', 'উচ্চ লম্ফন', 'দীর্ঘ লম্ফন', 'যোগা', 'জিমন্যাস্টিক'] },
+  { group: "Boys 'C'", oldGroup: "বালক 'গ'", events: ["100m Run", "200m Run", "High Jump", "Long Jump", "Yoga", "Gymnastics"], oldEvents: ['১০০ মিটার দৌড়', '২০০ মিটার দৌড়', 'উচ্চ লম্ফন', 'দীর্ঘ লম্ফন', 'যোগা', 'জিমন্যাস্টিক'] },
+  { group: "Girls 'A'", oldGroup: "বালিকা 'ক'", events: ["75m Run", "Long Jump", "Shuttle Race", "Yoga"], oldEvents: ['৭৫ মিটার দৌড়', 'দীর্ঘ লম্ফন', 'আলু দৌড়', 'যোগা'] },
+  { group: "Girls 'B'", oldGroup: "বালিকা 'খ'", events: ["100m Run", "200m Run", "High Jump", "Long Jump", "Yoga", "Gymnastics"], oldEvents: ['১০০ মিটার দৌড়', '২০০ মিটার দৌড়', 'উচ্চ লম্ফন', 'দীর্ঘ লম্ফন', 'যোগা', 'জিমন্যাস্টিক'] },
+  { group: "Girls 'C'", oldGroup: "বালিকা 'গ'", events: ["100m Run", "200m Run", "High Jump", "Long Jump", "Yoga", "Gymnastics"], oldEvents: ['১০০ মিটার দৌড়', '২০০ মিটার দৌড়', 'উচ্চ লম্ফন', 'দীর্ঘ লম্ফন', 'যোগা', 'জিমন্যাস্টিক'] }
+];
+
+let allEntries = [];
+let activePhotoRow = null;
+
+function buildRows() {
+  const tb = document.getElementById('formBody');
+  tb.innerHTML = '';
+  groupsData.forEach(function(g) {
+    g.events.forEach(function(ev, i) {
+      const tr = document.createElement('tr');
+      tr.dataset.group = g.group;
+      tr.dataset.oldGroup = g.oldGroup;
+      tr.dataset.event = ev;
+      tr.dataset.oldEvent = g.oldEvents[i];
+      tr.dataset.key = '';
+      tr.dataset.photo = '';
+      if (i === 0) tr.innerHTML += '<td rowspan="' + g.events.length + '" class="grp-cell">' + g.group + '</td>';
+      tr.innerHTML +=
+        '<td class="ev-cell">' + ev + '</td>' +
+        '<td><input type="text" class="cell-in n"></td>' +
+        '<td><input type="text" class="cell-in f"></td>' +
+        '<td><input type="text" class="cell-in s"></td>' +
+        '<td><input type="number" class="cell-in ct"></td>' +
+        '<td><input type="text" class="cell-in cr"></td>' +
+        '<td><input type="date" class="cell-in d"></td>' +
+        '<td><input type="text" class="cell-in sh" style="text-align:center;"></td>' +
+        '<td><input type="number" class="cell-in id"></td>' +
+        '<td style="text-align:center;"><button type="button" class="pic-btn">📷 Photo</button><div class="pic-preview-box"></div></td>';
+      tr.querySelector('.pic-btn').onclick = function() {
+        activePhotoRow = tr;
+        document.getElementById('rowPhotoInput').value = '';
+        document.getElementById('rowPhotoInput').click();
+      };
+      tb.appendChild(tr);
+    });
+  });
+  document.querySelectorAll('input[type="text"]').forEach(function(inp) {
+    inp.addEventListener('input', function() {
+      const pos = this.selectionStart;
+      this.value = this.value.toUpperCase();
+      this.setSelectionRange(pos, pos);
+    });
+  });
+}
+document.getElementById('rowPhotoInput').onchange = function() {
+  const file = this.files[0];
+  if (!file || !activePhotoRow) return;
+  if (file.size > 600 * 1024) return alert("❌ সর্বোচ্চ 600KB-এর মধ্যে পাসপোর্ট সাইজ ছবি দিন!");
+  const reader = new FileReader();
+  reader.onload = function(e) {
+    activePhotoRow.dataset.photo = e.target.result;
+    activePhotoRow.querySelector('.pic-preview-box').innerHTML = '<img src="' + e.target.result + '" class="thumb-preview">';
+  };
+  reader.readAsDataURL(file);
+};
+
+async function loadAll() {
+  buildRows();
+  const res = await fetch(DB_URL + "/entries/" + adminData.sportsId + ".json?t=" + Date.now());
+  const data = (await res.json()) || {};
+  allEntries = Object.keys(data).map(k => ({ key: k, ...data[k] }));
+  const teams = [...new Set(allEntries.map(e => (e.school || '').trim()).filter(Boolean))];
+  const sel = document.getElementById('teamSelect');
+  sel.innerHTML = '<option value="">-- Select Circle Here --</option>' + teams.map(t => '<option value="' + t + '">' + t + '</option>').join('');
+}
+
+document.getElementById('teamSelect').onchange = function() {
+  const tm = this.value;
+  buildRows();
+  document.getElementById('fTeam').value = tm;
+  document.getElementById('fCoordName').value = '';
+  document.getElementById('fCoordPhone').value = '';
+  if (!tm) return;
+  const list = allEntries.filter(e => (e.school || '').trim() === tm);
+  if (list[0]) {
+    document.getElementById('fCoordName').value = list[0].hmName || '';
+    document.getElementById('fCoordPhone').value = list[0].hmPhone || '';
+  }
+  document.querySelectorAll('#formBody tr').forEach(tr => {
+    const m = list.find(e => (e.section === tr.dataset.group || e.section === tr.dataset.oldGroup) && (e.eventName === tr.dataset.event || e.eventName === tr.dataset.oldEvent));
+    if (m) {
+      tr.dataset.key = m.key;
+      tr.dataset.photo = m.photo || '';
+      tr.querySelector('.n').value = m.name || '';
+      tr.querySelector('.f').value = m.fatherName || '';
+      tr.querySelector('.s').value = m.originalSchool || m.school || '';
+      tr.querySelector('.ct').value = m.contactPhone || '';
+      tr.querySelector('.cr').value = m.circleName || '';
+      tr.querySelector('.d').value = m.dob || '';
+      tr.querySelector('.sh').value = m.shoeSize || '';
+      tr.querySelector('.id').value = m.studentId || '';
+      if (m.photo) tr.querySelector('.pic-preview-box').innerHTML = '<img src="' + m.photo + '" class="thumb-preview">';
+    }
+  });
+};
+
+document.getElementById('saveBtn').onclick = async function() {
+  const tm = document.getElementById('fTeam').value.trim().toUpperCase();
+  if (!tm) return alert("Circle Name লিখুন!");
+  const cName = document.getElementById('fCoordName').value.trim().toUpperCase();
+  const cPhone = document.getElementById('fCoordPhone').value.trim();
+  this.innerText = "Saving...";
+  this.disabled = true;
+  try {
+    for (const tr of document.querySelectorAll('#formBody tr')) {
+      const k = tr.dataset.key;
+      const nm = tr.querySelector('.n').value.trim().toUpperCase();
+      if (nm) {
+        const obj = {
+          school: tm, originalSchool: tr.querySelector('.s').value.trim().toUpperCase() || tm,
+          circleName: tr.querySelector('.cr').value.trim().toUpperCase() || tm, hmName: cName, hmPhone: cPhone,
+          section: tr.dataset.group, eventName: tr.dataset.event, name: nm,
+          fatherName: tr.querySelector('.f').value.trim().toUpperCase(), contactPhone: tr.querySelector('.ct').value.trim(),
+          dob: tr.querySelector('.d').value, shoeSize: tr.querySelector('.sh').value.trim().toUpperCase(),
+          studentId: tr.querySelector('.id').value.trim(), photo: tr.dataset.photo || ''
+        };
+        const r = await fetch(DB_URL + "/entries/" + adminData.sportsId + (k ? "/" + k : "") + ".json", { method: k ? 'PATCH' : 'POST', body: JSON.stringify(obj) });
+        if (!r.ok) throw new Error("টুর্নামেন্ট LOCK করা থাকতে পারে!");
+      } else if (k) {
+        await fetch(DB_URL + "/entries/" + adminData.sportsId + "/" + k + ".json", { method: 'DELETE' });
+      }
+    }
+    alert("✅ সমস্ত তথ্য সফলভাবে সেভ ও আপডেট হয়েছে!");
+    await loadAll();
+    document.getElementById('teamSelect').value = tm;
+    document.getElementById('teamSelect').onchange();
+  } catch (err) {
+    alert("❌ সেভ হয়নি: " + err.message);
+  } finally {
+    this.innerText = "💾 Save & Update Form Data";
+    this.disabled = false;
+  }
+};
+
+function formatDobPrint(d) {
+  if (!d) return '';
+  const p = d.split('-');
+  return p.length === 3 ? (p[2] + '/' + p[1] + '/' + p[0]) : d;
+}
+
+function generateSixA4Pages(isBlankMode) {
+  const container = document.getElementById('sixPagePrintContainer');
+  container.innerHTML = '';
+  const teamVal = isBlankMode ? "_____________________________________" : (document.getElementById('fTeam').value.trim().toUpperCase() || "_____________________");
+  const coordName = isBlankMode ? "____________________________" : (document.getElementById('coordNameInput').value.trim().toUpperCase() || "_____________________");
+  const coordPhone = isBlankMode ? "______________________" : (document.getElementById('coordPhoneInput').value.trim() || "_____________________");
+  const webRows = Array.from(document.querySelectorAll('#formBody tr'));
+
+  groupsData.forEach(function(g) {
+    let rowsHtml = '';
+    g.events.forEach(function(ev) {
+      const trMatch = webRows.find(r => r.dataset.group === g.group && r.dataset.event === ev);
+      const stName = (!isBlankMode && trMatch) ? trMatch.querySelector('.n').value.trim().toUpperCase() : '';
+      const fName = (!isBlankMode && trMatch) ? trMatch.querySelector('.f').value.trim().toUpperCase() : '';
+      const schName = (!isBlankMode && trMatch) ? trMatch.querySelector('.s').value.trim().toUpperCase() : '';
+      const cirName = (!isBlankMode && trMatch) ? trMatch.querySelector('.cr').value.trim().toUpperCase() : '';
+      const dobFmt = formatDobPrint((!isBlankMode && trMatch) ? trMatch.querySelector('.d').value : '');
+      const contact = (!isBlankMode && trMatch) ? trMatch.querySelector('.ct').value.trim() : '';
+      const shoeVal = (!isBlankMode && trMatch) ? trMatch.querySelector('.sh').value.trim().toUpperCase() : '';
+      const bspId = (!isBlankMode && trMatch) ? trMatch.querySelector('.id').value.trim() : '';
+      const photoData = (!isBlankMode && trMatch) ? trMatch.dataset.photo : '';
+      const picSlotHtml = photoData ? '<div class="passport-slot"><img src="' + photoData + '"></div>' : '<div class="passport-slot">Paste Passport<br>Size Photo</div>';
+
+      rowsHtml +=
+        '<tr><td rowspan="5" class="ev-merged">' + ev + '</td><td colspan="2" class="sub-cell"><strong>Name of the Student:</strong> ' + stName + '</td><td rowspan="5" style="text-align:center;font-weight:bold;font-size:11px;">' + shoeVal + '</td><td rowspan="5" class="pic-merged">' + picSlotHtml + '</td></tr>' +
+        '<tr><td colspan="2" class="sub-cell"><strong>Father\'s Name:</strong> ' + fName + '</td></tr>' +
+        '<tr><td colspan="2" class="sub-cell"><strong>Name of the School:</strong> ' + schName + '</td></tr>' +
+        '<tr><td class="sub-cell"><strong>Name of the Circle:</strong> ' + cirName + '</td><td class="sub-cell"><strong>Date of Birth:</strong> ' + dobFmt + '</td></tr>' +
+        '<tr><td class="sub-cell"><strong>Contact No:</strong> ' + contact + '</td><td class="sub-cell"><strong>Student Id:</strong> ' + bspId + '</td></tr>';
+    });
+
+    const pageDiv = document.createElement('div');
+    pageDiv.className = 'a4-group-page';
+    pageDiv.innerHTML =
+      '<div><div class="p-header"><div class="p-motto">“শরীরমাদ্যং খলু ধর্মসাধনম্”</div><h2 class="p-title">' + (adminData.title || 'ANNUAL SPORTS MEET').toUpperCase() + '</h2><p class="p-meta">Organised By: ' + (adminData.organiser || '') + ' | Venue: ' + (adminData.venue || '') + ' | Date: ' + (adminData.date || '') + ' | ID: ' + adminData.sportsId + '</p></div>' +
+      '<div class="p-subbar"><span>Circle Name: ' + teamVal + '</span><span>Group: ' + g.group + '</span></div>' +
+      '<table class="print-table"><thead><tr><th style="width:15%;">Events</th><th colspan="2" style="width:60%;">Competitor Details</th><th style="width:8%;">Shoe Size</th><th style="width:17%;">Passport Picture</th></tr></thead><tbody>' + rowsHtml + '</tbody></table></div>' +
+      '<div class="p-footer"><div><div>Name of the Coordinator: ' + coordName + '</div><div style="margin-top:4px;">Mobile Number: ' + coordPhone + '</div></div><div class="p-sig">Signature of Coordinator with Seal</div></div>';
+    container.appendChild(pageDiv);
+  });
+  window.print();
+}
+
+document.getElementById('printFilledBtn').onclick = () => generateSixA4Pages(false);
+document.getElementById('printBlankBtn').onclick = () => generateSixA4Pages(true);
+loadAll();
+</script>
+</body>
+</html>

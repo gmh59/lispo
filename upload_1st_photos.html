@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Upload 1st Winners Photo & Contact - LiSpo</title>
+<style>
+body{font-family:sans-serif;margin:0;background:#fff8f1;color:#222}
+.top-bar{background:linear-gradient(135deg,#d84315,#ef6c00);color:#fff;padding:12px 20px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px}
+.top-bar a{color:#fff;text-decoration:none;font-weight:bold;background:rgba(255,255,255,0.2);padding:7px 12px;border-radius:4px;font-size:13px}
+.container{max-width:1120px;margin:20px auto;padding:0 12px}
+.card{background:#fff;padding:18px;border-radius:8px;box-shadow:0 2px 10px rgba(216,67,21,0.1);border:2px solid #e65100}
+table{width:100%;border-collapse:collapse;min-width:780px;margin-top:12px}
+th,td{border:1.2px solid #000;padding:8px;font-size:13.5px;vertical-align:middle}
+th{background:#ffe0b2;color:#bf360c;text-align:center;font-weight:bold}
+.preview-img{width:52px;height:60px;object-fit:cover;border:1.5px solid #e65100;border-radius:4px;display:block;margin:auto}
+.no-photo-box{width:52px;height:60px;border:1px dashed #999;border-radius:4px;display:flex;align-items:center;justify-content:center;font-size:10px;color:#777;margin:auto;text-align:center}
+.team-circle{display:inline-block;margin-top:5px;padding:3px 11px;border-radius:20px;background:#fff3e0;border:1.5px solid #e65100;color:#bf360c;font-size:11.5px;font-weight:bold}
+.phone-in{width:118px;padding:6px;border:1.5px solid #e65100;border-radius:4px;font-size:13px;font-weight:bold}
+.btn-save-ph{background:#2e7d32;color:#fff;border:none;padding:6px 9px;border-radius:4px;cursor:pointer;font-weight:bold;font-size:12px;margin-left:4px}
+.btn-up{background:#1565c0;color:#fff;border:none;padding:7px 12px;border-radius:4px;cursor:pointer;font-weight:bold;font-size:12.5px}
+</style>
+</head>
+<body>
+
+<div class="top-bar">
+  <div><strong>📷 1st Rank Competitors - Photo & Contact Update</strong></div>
+  <div><a href="mainpage.html">⬅️ Back to Result Page</a></div>
+</div>
+
+<div class="container">
+  <div class="card">
+    <h3 id="sportHeader" style="margin-top:0;color:#bf360c;">১ম স্থানাধিকারীদের তালিকা (Next Level)</h3>
+    <p style="font-size:13px;color:#555;">ছবি আপলোড করলে বামদিকের <strong>Photo</strong> কলামে দেখা যাবে এবং ডানপাশের ঘরে প্রতিযোগীর মোবাইল নম্বর লিখে <strong>Save</strong> করুন।</p>
+
+    <input type="file" id="photoFilePicker" accept="image/*" style="display:none;">
+
+    <div style="overflow-x:auto;">
+      <table>
+        <thead>
+          <tr>
+            <th style="width:42px;">SL</th>
+            <th style="width:74px;">Photo</th>
+            <th style="width:92px;">Student ID</th>
+            <th>বিভাগ ও ইভেন্ট</th>
+            <th>প্রতিযোগীর নাম</th>
+            <th>School Name (Circle: Team)</th>
+            <th style="width:185px;">Contact Number</th>
+            <th style="width:125px;">Upload Photo</th>
+          </tr>
+        </thead>
+        <tbody id="firstListBody">
+          <tr><td colspan="8" style="text-align:center;padding:20px;">লোড হচ্ছে...</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<script>
+const DB_URL = "https://lispo-us-default-rtdb.firebaseio.com";
+let sportsId = new URLSearchParams(window.location.search).get('sportsId');
+if (!sportsId) {
+  try { sportsId = JSON.parse(localStorage.getItem('lispoAdmin')).sportsId; } catch (e) {}
+}
+
+let allEntries = [];
+let selectedComp = null;
+
+async function loadFirstWinners() {
+  const tbody = document.getElementById('firstListBody');
+  if (!sportsId) {
+    tbody.innerHTML = '<tr><td colspan="8" style="text-align:center;color:red;">Sports ID পাওয়া যায়নি!</td></tr>';
+    return;
+  }
+
+  try {
+    const [infoRes, entRes] = await Promise.all([
+      fetch(DB_URL + "/sports_requests/" + sportsId + ".json"),
+      fetch(DB_URL + "/entries/" + sportsId + ".json?t=" + Date.now())
+    ]);
+
+    const info = await infoRes.json();
+    if (info && info.title) {
+      document.getElementById('sportHeader').innerText = "🏆 " + info.title + " - ১ম স্থানাধিকারী";
+    }
+
+    const entData = (await entRes.json()) || {};
+    allEntries = Object.keys(entData).map(k => ({ key: k, ...entData[k] }));
+    const firstList = allEntries.filter(e => e && e.rank == "1");
+
+    tbody.innerHTML = '';
+    if (firstList.length === 0) {
+      tbody.innerHTML = '<tr><td colspan="8" style="text-align:center;padding:20px;color:#666;">এখনো কোনো ইভেন্টে 1st Rank নির্ধারিত হয়নি।</td></tr>';
+      return;
+    }
+
+        firstList.forEach((c, idx) => {
+      const permSchool = c.originalSchool || c.school || '';
+      const teamName = (c.originalSchool && c.originalSchool.trim() !== (c.school || '').trim()) ? c.school.trim() : '';
+      const teamSubHtml = teamName ? `<br><small style="color:#bf360c;font-weight:bold;">দল: ${teamName}</small>` : '';
+      const imgCell = c.photo
+        ? `<img src="${c.photo}" class="preview-img" alt="Photo">`
+        : `<div class="no-photo-box">No<br>Photo</div>`;
+
+      // নম্বর সেভ থাকলে শুধু Plaintext দেখাবে, নাহলে ইনপুট ও Save বাটন দেখাবে
+      const phoneCellHtml = c.contactPhone
+        ? `<strong style="color:#1b5e20;font-size:14px;">📞 ${c.contactPhone}</strong>`
+        : `<input type="number" class="phone-in" placeholder="Mobile No"><button type="button" class="btn-save-ph">Save</button>`;
+
+      const tr = document.createElement('tr');
+      tr.innerHTML = `
+        <td style="text-align:center;font-weight:bold;">${idx + 1}</td>
+        <td>${imgCell}</td>
+        <td style="text-align:center;font-weight:bold;color:#1565c0;">${c.studentId || '-'}</td>
+        <td><strong>${c.section || ''}</strong><br><small>${c.eventName || ''}</small></td>
+        <td><strong>${c.name || ''}</strong><br><small>পিতা: ${c.fatherName || '-'}</small></td>
+        <td><strong>${permSchool}</strong>${teamSubHtml}</td>
+        <td class="phone-td" style="text-align:center;">${phoneCellHtml}</td>
+        <td style="text-align:center;"><button type="button" class="btn-up">📷 Upload</button></td>`;
+
+      // কন্টাক্ট নম্বর সেভ করার পর সাথে সাথে Plaintext-এ রূপান্তর
+      const savePhBtn = tr.querySelector('.btn-save-ph');
+      if (savePhBtn) {
+        savePhBtn.onclick = async function() {
+          const phVal = tr.querySelector('.phone-in').value.trim();
+          if (!phVal) return alert("মোবাইল নম্বর লিখুন!");
+          this.innerText = "...";
+          this.disabled = true;
+
+          const sameEntries = allEntries.filter(x =>
+            (c.studentId && x.studentId === c.studentId) || x.key === c.key
+          );
+          for (const item of sameEntries) {
+            await fetch(DB_URL + "/entries/" + sportsId + "/" + item.key + ".json", {
+              method: 'PATCH',
+              body: JSON.stringify({ contactPhone: phVal })
+            });
+          }
+
+          tr.querySelector('.phone-td').innerHTML = `<strong style="color:#1b5e20;font-size:14px;">📞 ${phVal}</strong>`;
+          alert("✅ Contact Number সেভ হয়েছে!");
+        };
+      }
+
+      tr.querySelector('.btn-up').onclick = () => {
+        selectedComp = c;
+        document.getElementById('photoFilePicker').value = '';
+        document.getElementById('photoFilePicker').click();
+      };
+      tbody.appendChild(tr);
+    });
+
+  } catch (err) {
+    tbody.innerHTML = '<tr><td colspan="8" style="text-align:center;color:red;">এরর: ' + err.message + '</td></tr>';
+  }
+}
+
+document.getElementById('photoFilePicker').onchange = function() {
+  const file = this.files[0];
+  if (!file || !selectedComp) return;
+
+  if (file.size > 600 * 1024) {
+    return alert("❌ ছবির সাইজ অনেক বড়! সর্বোচ্চ 600KB-এর মধ্যে ছবি আপলোড করুন।");
+  }
+
+  const reader = new FileReader();
+  reader.onload = async function(e) {
+    const b64 = e.target.result;
+    const sameStudentEntries = allEntries.filter(x =>
+      (selectedComp.studentId && x.studentId === selectedComp.studentId) || x.key === selectedComp.key
+    );
+
+    for (const item of sameStudentEntries) {
+      const res = await fetch(DB_URL + "/entries/" + sportsId + "/" + item.key + ".json", {
+        method: 'PATCH',
+        body: JSON.stringify({ photo: b64 })
+      });
+      if (!res.ok) return alert("❌ ছবি সেভ হয়নি! টুর্নামেন্ট LOCK করা থাকতে পারে।");
+    }
+
+    alert("✅ ছবি আপলোড সফল হয়েছে!");
+    loadFirstWinners();
+  };
+  reader.readAsDataURL(file);
+};
+
+loadFirstWinners();
+</script>
+</body>
+</html>

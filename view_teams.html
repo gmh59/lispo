@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>View Teams & Medal Tally - LiSpo</title>
+<style>
+body{font-family:sans-serif;margin:0;background:#f0f4f8;color:#222}
+.top-header{background:#e96b0b;color:#fff;padding:14px 20px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px}
+.nav-tabs{background:#f26f12;padding:8px 15px;display:flex;gap:8px;flex-wrap:wrap}
+.nav-btn{background:rgba(255,255,255,0.15);color:#fff;text-decoration:none;padding:8px 14px;border-radius:4px;font-weight:bold;font-size:13px}
+.nav-btn.active{background:#fff;color:#1b5e20}
+.container{max-width:1050px;margin:18px auto;padding:0 12px}
+.card{background:#fff;padding:18px;border-radius:8px;box-shadow:0 2px 8px rgba(0,0,0,0.08)}
+table{width:100%;border-collapse:collapse;margin-top:10px;min-width:520px}
+th,td{border:1px solid #ccc;padding:9px;font-size:14px}
+th{background:#f1f8e9;color:#1b5e20;text-align:center}
+</style>
+</head>
+<body>
+<div class="top-header">
+  <div><h2 id="sportTitle" style="margin:0;font-size:20px;">View Teams</h2><p id="sportSub" style="margin:4px 0 0;font-size:12.5px;"></p></div>
+  <a href="admin.html" style="background:#ff9800;color:#fff;text-decoration:none;padding:8px 14px;border-radius:4px;font-weight:bold;font-size:13px;">⬅️ Dashboard</a>
+</div>
+<div class="nav-tabs">
+  <a href="admin.html" class="nav-btn">Dashboard</a>
+  <a href="create_events.html" class="nav-btn">Create Events</a>
+  <a href="view_teams.html" class="nav-btn active">View Teams</a>
+  <a href="competitor_profile.html" class="nav-btn">Competitor Profile</a>
+</div>
+<div class="container">
+  <div class="card">
+    <h3 style="margin-top:0;color:#1b5e20;">🏆 বিদ্যালয় / দল অনুযায়ী পদক তালিকা (Rank অনুযায়ী)</h3>
+    <div style="overflow-x:auto;">
+      <table>
+        <thead><tr><th style="width:70px;">Rank</th><th style="text-align:left;">দল / বিদ্যালয়ের নাম</th><th style="width:70px;">🥇 1st</th><th style="width:70px;">🥈 2nd</th><th style="width:70px;">🥉 3rd</th><th style="width:80px;">Total</th></tr></thead>
+        <tbody id="teamsBody"><tr><td colspan="6" style="text-align:center;">লোড হচ্ছে...</td></tr></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+<script>
+const DB_URL = "https://lispo-us-default-rtdb.firebaseio.com";
+const adminData = JSON.parse(localStorage.getItem('lispoAdmin') || 'null');
+if (!adminData || !adminData.sportsId) window.location.href = 'index.html';
+
+document.getElementById('sportTitle').innerText = adminData.title || 'View Teams';
+document.getElementById('sportSub').innerText = "Organiser: " + (adminData.organiser || '') + " | ID: " + adminData.sportsId;
+
+(async function() {
+  const res = await fetch(DB_URL + "/entries/" + adminData.sportsId + ".json?t=" + Date.now());
+  const data = await res.json() || {};
+  const entries = Object.values(data);
+  const map = {};
+  entries.forEach(e => {
+    if (!e || !e.school) return;
+    const t = e.school.trim();
+    if (!map[t]) map[t] = { school: t, first: 0, second: 0, third: 0, total: 0 };
+    if (e.rank == "1") { map[t].first++; map[t].total++; }
+    else if (e.rank == "2") { map[t].second++; map[t].total++; }
+    else if (e.rank == "3") { map[t].third++; map[t].total++; }
+  });
+  const list = Object.values(map).sort((a, b) => b.total - a.total || b.first - a.first || b.second - a.second || b.third - a.third);
+  const tb = document.getElementById('teamsBody'); tb.innerHTML = '';
+  let wr = 0;
+  list.forEach(st => {
+    let badge = '-', bg = '';
+    if (st.total > 0) { wr++; badge = wr === 1 ? '🏆 1st' : wr === 2 ? '🥈 2nd' : wr === 3 ? '🥉 3rd' : wr; if (wr === 1) bg = 'background:#fffde7;'; }
+    tb.innerHTML += `<tr style="${bg}"><td style="text-align:center;font-weight:bold;">${badge}</td><td><strong>🏫 ${st.school}</strong></td><td style="text-align:center;font-weight:bold;color:#b8860b;">${st.first}</td><td style="text-align:center;font-weight:bold;">${st.second}</td><td style="text-align:center;font-weight:bold;">${st.third}</td><td style="text-align:center;font-weight:bold;background:#e8f5e9;color:#1b5e20;">${st.total}</td></tr>`;
+  });
+})();
+</script>
+</body>
+</html>

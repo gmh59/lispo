@@ -1,0 +1,565 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LiSpo - Live Sports Management & Results</title>
+<style>
+body{font-family:sans-serif;margin:0;background:#f0f4f8;color:#222;display:flex;flex-direction:column;min-height:100vh}
+.navbar{background:linear-gradient(135deg,#f55810,#e918a0);color:#fff;padding:14px 18px;box-shadow:0 2px 6px rgba(0,0,0,0.15)}
+.nav-top{max-width:1050px;margin:0 auto;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px}
+.navbar h1{margin:0;font-size:23px;letter-spacing:0.5px}
+.navbar span{font-size:12px;opacity:0.9;display:block}
+.top-switch-bar{display:flex;gap:8px;flex-wrap:wrap}
+.main-tab-btn{padding:9px 14px;border:2px solid #fff;background:rgba(255,255,255,0.15);color:#fff;font-weight:bold;border-radius:6px;cursor:pointer;font-size:13px;transition:0.2s}
+.main-tab-btn.active{background:#fff;color:#1b5e20}
+.main-wrap{max-width:1050px;width:100%;margin:16px auto;padding:0 12px;box-sizing:border-box;flex:1}
+.view-section{display:none}
+.view-section.active{display:block}
+.card{background:#fff;padding:18px;border-radius:8px;box-shadow:0 2px 10px rgba(0,0,0,0.08);margin-bottom:18px}
+.card h2{margin-top:0;color:#1b5e20;font-size:18px;border-bottom:2px solid #e8f5e9;padding-bottom:7px;display:flex;align-items:center;gap:6px}
+.live-badge{background:#d32f2f;color:#fff;font-size:11px;padding:3px 8px;border-radius:12px;animation:pulse 1.5s infinite}
+@keyframes pulse{0%{opacity:1}50%{opacity:0.5}100%{opacity:1}}
+.sport-banner{background:linear-gradient(135deg,#e8f5e9,#f1f8e9);border:1.5px solid #2e7d32;padding:14px;border-radius:8px;margin-bottom:15px;text-align:center}
+.sport-banner h3{margin:0 0 5px;color:#1b5e20;font-size:19px}
+.sport-banner p{margin:3px 0;font-size:13.5px;color:#333;font-weight:bold}
+.table-wrap{overflow-x:auto;margin-top:8px}
+.data-table{width:100%;border-collapse:collapse;min-width:520px;font-size:13px}
+.data-table th,.data-table td{border:1px solid #bbb;padding:7px 8px;text-align:left}
+.data-table th{background:#e8f5e9;color:#1b5e20;font-weight:bold;text-align:center}
+.upcoming-item{border:1.5px solid #1565c0;background:#f8fbff;padding:12px 14px;border-radius:6px;margin-bottom:10px;cursor:pointer;transition:0.2s}
+.upcoming-item:hover{background:#e3f2fd}
+.upcoming-title{font-weight:bold;color:#0d47a1;font-size:15.5px;display:flex;justify-content:space-between;align-items:center}
+.coming-soon-box{display:none;margin-top:10px;padding:12px;background:#fff8e1;border:1.5px dashed #ff8f00;border-radius:6px;font-size:13.5px;line-height:1.6}
+.coming-badge{display:inline-block;background:#ff6f00;color:#fff;padding:3px 10px;border-radius:12px;font-weight:bold;font-size:12px;margin-bottom:6px}
+.search-row{display:flex;gap:8px;margin-bottom:12px}
+.search-row input{flex:1;padding:9px;border:1.5px solid #1565c0;border-radius:4px;font-size:14px}
+.btn-sm-blue{background:#1565c0;color:#fff;border:none;padding:9px 16px;border-radius:4px;font-size:13.5px;font-weight:bold;cursor:pointer}
+.btn-sm-green{background:#2e7d32;color:#fff;border:none;padding:9px 16px;border-radius:4px;font-size:13.5px;font-weight:bold;cursor:pointer}
+.menu-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:7px;margin-bottom:16px}
+.menu-btn{padding:9px 8px;border:1.5px solid #1b5e20;background:#fff;color:#1b5e20;font-weight:bold;border-radius:5px;cursor:pointer;font-size:12.5px;text-align:center}
+.menu-btn.active{background:#1b5e20;color:#fff}
+.panel-box{display:none}
+.panel-box.active{display:block}
+.form-group{margin-bottom:11px}
+.form-group label{display:block;font-size:13px;font-weight:bold;margin-bottom:4px;color:#444}
+.form-group input,.std-select{width:100%;padding:9px 10px;border:1px solid #ccc;border-radius:4px;box-sizing:border-box;font-size:14px}
+.footer{background:#144d18;color:#fff;text-align:center;padding:14px 10px;font-size:13px;margin-top:25px}
+.footer a{color:#ffeb3b;text-decoration:none;font-weight:bold;margin-left:6px}
+</style>
+</head>
+<body>
+
+<div class="navbar">
+  <div class="nav-top">
+    <div>
+      <h1>🏆 LiSpo</h1>
+      <span>Live Sports Management & Results Portal</span>
+    </div>
+            <div class="top-switch-bar">
+      <button type="button" class="main-tab-btn active" data-view="viewResults">🔴 Results & Upcoming Sports</button>
+      <a href="livepage.html" target="_blank" class="main-tab-btn" style="text-decoration:none;background:#d32f2f;border-color:#ffeb3b;">📺 Live Screen</a>
+      <button type="button" class="main-tab-btn" data-view="viewAuth">🔐 Register & Login</button>
+    </div>
+
+  </div>
+</div>
+
+  <!-- লাইভ স্পোর্টস ব্রডকাস্ট স্ক্রিন -->
+<div style="width: 100%; max-width: 850px; margin: 15px auto; padding: 0 10px;">
+  <div style="position: relative; width: 100%; aspect-ratio: 16 / 9; border-radius: 14px; overflow: hidden; box-shadow: 0 8px 25px rgba(0,0,0,0.25); border: 2px solid #ffd700; background: #000;">
+    <iframe 
+      src="livepage.html" 
+      style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; border: none;" 
+      title="LiSpo Live Broadcast"
+      loading="lazy">
+    </iframe>
+  </div>
+</div>
+<!-- Live Screen 2 (Director Studio Feed) -->
+<div style="width: 100%; max-width: 850px; margin: 16px auto; padding: 0 10px;">
+  <div style="background: #1a237e; color: #ffd700; padding: 6px 14px; border-radius: 8px 8px 0 0; font-weight: bold; font-size: 14px; display: flex; justify-content: space-between;">
+    <span>📺 LIVE SCREEN 2 (Field Cam & Results)</span>
+    <span style="color: #4ade80;">● LIVE</span>
+  </div>
+  <div style="position: relative; width: 100%; aspect-ratio: 16 / 9; border-radius: 0 0 10px 10px; overflow: hidden; border: 2px solid #1a237e; background: #000;">
+    <iframe 
+      src="director_studio.html?view=screen2" 
+      style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; border: none;" 
+      allow="camera; microphone; autoplay"
+      title="LiSpo Live Screen 2">
+    </iframe>
+  </div>
+</div>
+
+
+<div class="main-wrap">
+  <div id="viewResults" class="view-section active">
+    <div class="card">
+      <h2>🔴 Today's Live Sports <span class="live-badge">LIVE AUTO UPDATE</span></h2>
+      <div id="todayLiveContainer"><p style="color:#666;font-size:13.5px;">আজকের লাইভ স্পোর্টস লোড হচ্ছে...</p></div>
+    </div>
+
+    <div class="card">
+      <h2 style="color:#0d47a1;border-color:#e3f2fd;">📅 Upcoming Sports & Events</h2>
+      <div id="upcomingSportsContainer"><p style="color:#666;font-size:13.5px;">আসন্ন প্রতিযোগিতার তালিকা লোড হচ্ছে...</p></div>
+    </div>
+
+    <div class="card">
+      <h2 style="color:#1b5e20;">🔍 Search Sports Results (By Sports ID)</h2>
+      <div class="search-row">
+        <input type="text" id="recentSearchId" placeholder="Sports ID লিখুন (যেমন: LISPO7192)">
+        <button type="button" id="recentSearchBtn" class="btn-sm-blue">Search</button>
+      </div>
+      <div id="recentMainOutput"></div>
+
+      <div id="moreEventsSection" style="display:none;margin-top:15px;background:#f1f8e9;padding:12px;border-radius:6px;border:1px solid #c5e1a5;">
+        <strong style="display:block;margin-bottom:8px;color:#1b5e20;font-size:14px;">➕ More Events (অন্যান্য ইভেন্ট দেখুন):</strong>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+          <select id="moreBivagSelect" class="std-select">
+            <option value="">Select বিভাগ</option>
+            <option value="বালক 'ক'">বালক 'ক'</option>
+            <option value="বালক 'খ'">বালক 'খ'</option>
+            <option value="বালক 'গ'">বালক 'গ'</option>
+            <option value="বালিকা 'ক'">বালিকা 'ক'</option>
+            <option value="বালিকা 'খ'">বালিকা 'খ'</option>
+            <option value="বালিকা 'গ'">বালিকা 'গ'</option>
+          </select>
+          <select id="moreEventSelect" class="std-select"><option value="">Select Event</option></select>
+        </div>
+        <div id="moreEventsTablesContainer"></div>
+      </div>
+    </div>
+  </div>
+  <div id="viewAuth" class="view-section">
+    <div class="card" style="max-width:650px;margin:0 auto;">
+      <div class="menu-grid">
+        <button type="button" class="menu-btn active" data-panel="panelAdminLogin">🛡️ Admin / Host Login</button>
+        <button type="button" class="menu-btn" data-panel="panelHostNew">➕ Host New Sports</button>
+        <button type="button" class="menu-btn" data-panel="panelRegStatus">📋 Register Status</button>
+        <button type="button" class="menu-btn" data-panel="panelSearchSports">🔍 Search Sports ID</button>
+      </div>
+
+      <div id="panelAdminLogin" class="panel-box active">
+        <h2 style="color:#1565c0;">🛡️ Admin / Host Login</h2>
+        <div class="form-group"><label>Sports ID বা মোবাইল নম্বর:</label><input type="text" id="adminIdInput" placeholder="যেমন: LISPO7192"></div>
+        <div class="form-group"><label>Admin Password:</label><input type="password" id="adminPassInput" placeholder="পাসওয়ার্ড দিন"></div>
+        <button type="button" class="btn-sm-blue" id="adminLoginBtn">Login to Dashboard</button>
+      </div>
+
+      <div id="panelHostNew" class="panel-box">
+        <h2>➕ Host New Sports</h2>
+        <div class="form-group"><label>টুর্নামেন্টের নাম (Sports Title):</label><input type="text" id="hostTitle" placeholder="যেমন: বার্ষিক ক্রীড়া প্রতিযোগিতা – ২০২৬"></div>
+        <div class="form-group"><label>আয়োজক সংস্থা / পঞ্চায়েত (Organiser):</label><input type="text" id="hostOrganiser" placeholder="যেমন: বামনহাট-১নং গ্রাম পঞ্চায়েত"></div>
+        <div class="form-group"><label>স্থান (Venue):</label><input type="text" id="hostVenue" placeholder="খেলার মাঠের নাম"></div>
+        <div class="form-group"><label>তারিখ (Date):</label><input type="date" id="hostDate"></div>
+        <div class="form-group"><label>সময় (Time):</label><input type="text" id="hostTime" placeholder="যেমন: শনিবার সকাল ১০"></div>
+        <div class="form-group"><label>যুগ্ম আহ্বায়কের স্বাক্ষর (ঐচ্ছিক):</label><input type="file" id="hostSigJoint" accept="image/*"></div>
+        <div class="form-group"><label>সভাপতির স্বাক্ষর (ঐচ্ছিক):</label><input type="file" id="hostSigPres" accept="image/*"></div>
+        <div class="form-group"><label>হোস্টের মোবাইল নম্বর:</label><input type="number" id="hostMobile" placeholder="১০ সংখ্যার মোবাইল নম্বর"></div>
+        <div class="form-group"><label>নতুন Admin Password:</label><input type="password" id="hostPass" placeholder="পাসওয়ার্ড দিন"></div>
+        <button type="button" class="btn-sm-green" id="hostSubmitBtn">Submit Request</button>
+        <div id="hostSuccessOutput"></div>
+      </div>
+
+      <div id="panelRegStatus" class="panel-box">
+        <h2>📋 New Sports Register Status</h2>
+        <div class="form-group"><label>মোবাইল নম্বর অথবা Sports ID লিখুন:</label><input type="text" id="statusSearchInput" placeholder="যেমন: 9876543210 বা LISPO7192"></div>
+        <button type="button" class="btn-sm-blue" id="checkStatusBtn">Check Status</button>
+        <div id="statusResultOutput"></div>
+      </div>
+
+      <div id="panelSearchSports" class="panel-box">
+        <h2>🔍 Search Sports With ID</h2>
+        <div class="form-group"><label>Sports ID লিখুন:</label><input type="text" id="searchSportsIdInput" placeholder="যেমন: LISPO7192"></div>
+        <button type="button" class="btn-sm-green" id="searchSportsBtn">Search</button>
+        <div id="searchSportsOutput"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="footer">
+  © 2026 LiSpo Sports Portal. All Rights Reserved. | <a href="developer.html">⚙️ Developer Panel</a>
+</div>
+
+
+  <script>
+const DB_URL = "https://lispo-us-default-rtdb.firebaseio.com";
+let openUpcomingIds = new Set();
+
+function getTodayStr() {
+  const now = new Date();
+  const y = now.getFullYear();
+  const m = String(now.getMonth() + 1).padStart(2, '0');
+  const d = String(now.getDate()).padStart(2, '0');
+  return y + '-' + m + '-' + d;
+}
+    
+document.addEventListener("DOMContentLoaded", function() {
+  document.querySelectorAll('.main-tab-btn').forEach(function(btn) {
+    btn.addEventListener('click', function() {
+      document.querySelectorAll('.main-tab-btn').forEach(function(b) { b.classList.remove('active'); });
+      document.querySelectorAll('.view-section').forEach(function(v) { v.classList.remove('active'); });
+      this.classList.add('active');
+      document.getElementById(this.getAttribute('data-view')).classList.add('active');
+    });
+  });
+
+  document.querySelectorAll('.menu-btn').forEach(function(btn) {
+    btn.addEventListener('click', function() {
+      document.querySelectorAll('.menu-btn').forEach(function(b) { b.classList.remove('active'); });
+      document.querySelectorAll('.panel-box').forEach(function(p) { p.classList.remove('active'); });
+      this.classList.add('active');
+      document.getElementById(this.getAttribute('data-panel')).classList.add('active');
+    });
+  });
+
+  async function loadLiveAndUpcoming() {
+    const todayContainer = document.getElementById('todayLiveContainer');
+    const upContainer = document.getElementById('upcomingSportsContainer');
+    const today = getTodayStr();
+
+    try {
+      const [reqRes, entRes] = await Promise.all([
+        fetch(DB_URL + "/sports_requests.json?t=" + Date.now()),
+        fetch(DB_URL + "/entries.json?t=" + Date.now())
+      ]);
+
+      const allSports = (await reqRes.json()) || {};
+      const allEntries = (await entRes.json()) || {};
+      const todayList = [];
+      const upcomingList = [];
+
+      Object.keys(allSports).forEach(function(k) {
+        const sp = allSports[k];
+        if (!sp) return;
+        const sId = sp.sportsId || k;
+        if (sp.date === today) todayList.push({ sId: sId, ...sp });
+        else if (sp.date > today) upcomingList.push({ sId: sId, ...sp });
+      });
+
+      if (todayList.length === 0) {
+        todayContainer.innerHTML = '<p style="color:#666;font-size:14px;text-align:center;padding:12px;">আজ (' + today + ') কোনো নির্ধারিত লাইভ স্পোর্টস নেই। নিচে Upcoming Sports অথবা Search Sports দেখুন।</p>';
+      } else {
+        let liveHtml = '';
+        todayList.forEach(function(sp) {
+          const entries = Object.values(allEntries[sp.sId] || {});
+          const teamMap = {};
+          entries.forEach(function(e) {
+            if (!e || !e.school) return;
+            const tName = e.school.trim();
+            if (!teamMap[tName]) teamMap[tName] = { school: tName, first: 0, second: 0, third: 0, total: 0 };
+            if (e.rank == "1") { teamMap[tName].first++; teamMap[tName].total++; }
+            else if (e.rank == "2") { teamMap[tName].second++; teamMap[tName].total++; }
+            else if (e.rank == "3") { teamMap[tName].third++; teamMap[tName].total++; }
+          });
+
+          const teamArr = Object.values(teamMap);
+          teamArr.sort(function(a, b) {
+            if (b.total !== a.total) return b.total - a.total;
+            if (b.first !== a.first) return b.first - a.first;
+            if (b.second !== a.second) return b.second - a.second;
+            return b.third - a.third;
+          });
+
+          let rankRows = '';
+          let winRank = 0;
+          if (teamArr.length === 0) {
+            rankRows = '<tr><td colspan="6" style="text-align:center;color:#666;">এখনো কোনো দলের ডেটা যুক্ত হয়নি।</td></tr>';
+          } else {
+            teamArr.forEach(function(tm) {
+              let rBadge = '-', bg = '';
+              if (tm.total > 0) {
+                winRank++;
+                rBadge = winRank === 1 ? '🏆 1st' : winRank === 2 ? '🥈 2nd' : winRank === 3 ? '🥉 3rd' : winRank;
+                if (winRank === 1) bg = 'background:#fffde7;';
+              }
+              rankRows += '<tr style="' + bg + '"><td style="text-align:center;font-weight:bold;">' + rBadge + '</td><td><strong>' + tm.school + '</strong></td><td style="text-align:center;font-weight:bold;color:#b8860b;">' + tm.first + '</td><td style="text-align:center;font-weight:bold;">' + tm.second + '</td><td style="text-align:center;font-weight:bold;">' + tm.third + '</td><td style="text-align:center;font-weight:bold;background:#e8f5e9;color:#1b5e20;">' + tm.total + '</td></tr>';
+            });
+          }
+          const winners = entries.filter(function(e) { return e && (e.rank == "1" || e.rank == "2" || e.rank == "3"); });
+          const secOrder = ["বালক 'ক'", "বালক 'খ'", "বালক 'গ'", "বালিকা 'ক'", "বালিকা 'খ'", "বালিকা 'গ'"];
+          winners.sort(function(a, b) {
+            const sd = secOrder.indexOf(a.section) - secOrder.indexOf(b.section);
+            if (sd !== 0) return sd;
+            if (a.eventName !== b.eventName) return (a.eventName || '').localeCompare(b.eventName || '');
+            return Number(a.rank) - Number(b.rank);
+          });
+
+          let recentRows = '';
+          if (winners.length === 0) {
+            recentRows = '<tr><td colspan="7" style="text-align:center;color:#666;">খেলা চলছে — ইভেন্ট শেষ হওয়ার সাথে সাথে এখানে ফলাফল যুক্ত হবে...</td></tr>';
+          } else {
+            winners.forEach(function(w) {
+              const m = w.rank == 1 ? '🥇 1st' : w.rank == 2 ? '🥈 2nd' : '🥉 3rd';
+              recentRows += '<tr><td style="text-align:center;font-weight:bold;">' + (w.section || '') + '</td><td><strong>' + (w.eventName || '') + '</strong></td><td style="text-align:center;font-weight:bold;">' + m + '</td><td><strong>' + (w.name || '') + '</strong></td><td>' + (w.school || '') + '</td><td>' + (w.fatherName || '-') + '</td><td>' + (w.studentId || '-') + '</td></tr>';
+            });
+          }
+
+          liveHtml += '<div class="sport-banner">' +
+            '<h3>🏆 ' + (sp.title || 'Live Sports') + '</h3>' +
+            '<p>Organised By: ' + (sp.organiser || '') + '</p>' +
+            '<p style="font-size:12.5px;color:#1565c0;">Venue: ' + (sp.venue || '') + ' | Date: ' + sp.date + ' | ID: ' + sp.sId + '</p>' +
+            '<a href="livepage.html" target="_blank" style="display:inline-block;margin-top:8px;background:#d32f2f;color:#fff;padding:7px 16px;border-radius:20px;text-decoration:none;font-size:13px;font-weight:bold;">📺 Watch Live Update Breaking Results</a>' +
+
+          '</div>' +
+          '<h4 style="margin:10px 0 5px;color:#1b5e20;">🏅 School-wise Ranking Table</h4>' +
+          '<div class="table-wrap"><table class="data-table"><thead><tr><th style="width:60px;">Rank</th><th>School / Team Name</th><th style="width:55px;">1st</th><th style="width:55px;">2nd</th><th style="width:55px;">3rd</th><th style="width:65px;">Total</th></tr></thead><tbody>' + rankRows + '</tbody></table></div>' +
+          '<h4 style="margin:18px 0 5px;color:#1565c0;">📋 Recent Completed Events Results (Auto Updating)</h4>' +
+          '<div class="table-wrap"><table class="data-table" style="min-width:650px;"><thead><tr><th>বিভাগ</th><th>ইভেন্ট</th><th>Rank</th><th>Name</th><th>School Name</th><th>Father Name</th><th>ID</th></tr></thead><tbody>' + recentRows + '</tbody></table></div>';
+        });
+        todayContainer.innerHTML = liveHtml;
+      }
+
+      upcomingList.sort(function(a, b) { return (a.date || '').localeCompare(b.date || ''); });
+      if (upcomingList.length === 0) {
+        upContainer.innerHTML = '<p style="color:#666;font-size:13.5px;">বর্তমানে কোনো আসন্ন (Upcoming) স্পোর্টস তালিকাভুক্ত নেই।</p>';
+      } else {
+        upContainer.innerHTML = '';
+        upcomingList.forEach(function(up) {
+          const isOpen = openUpcomingIds.has(up.sId);
+          const div = document.createElement('div');
+          div.className = 'upcoming-item';
+          div.innerHTML = '<div class="upcoming-title"><span>🏆 ' + (up.title || 'Upcoming Sports') + '</span><span style="font-size:12px;color:#1565c0;">▼ বিস্তারিত দেখুন</span></div>' +
+            '<div class="coming-soon-box" style="display:' + (isOpen ? 'block' : 'none') + ';">' +
+              '<span class="coming-badge">⏳ Coming Soon</span><br>' +
+              '<strong>Organised By:</strong> ' + (up.organiser || 'N/A') + '<br>' +
+              '<strong>📅 Date:</strong> ' + (up.date || 'TBA') + ' | <strong>⏰ Time:</strong> ' + (up.time || 'সকাল ১০ ঘটিকা') + '<br>' +
+              '<strong>📍 Venue:</strong> ' + (up.venue || 'TBA') + ' | <strong>Sports ID:</strong> ' + up.sId +
+            '</div>';
+
+          div.addEventListener('click', function() {
+            const box = div.querySelector('.coming-soon-box');
+            if (box.style.display === 'none') {
+              box.style.display = 'block';
+              openUpcomingIds.add(up.sId);
+            } else {
+              box.style.display = 'none';
+              openUpcomingIds.delete(up.sId);
+            }
+          });
+          upContainer.appendChild(div);
+        });
+      }
+    } catch (err) {
+      todayContainer.innerHTML = '<p style="color:red;font-size:13px;">তথ্য লোড করতে সমস্যা হয়েছে: ' + err.message + '</p>';
+    }
+  }
+
+  loadLiveAndUpcoming();
+  setInterval(loadLiveAndUpcoming, 10000);
+
+  const sections = [
+    {name: "বালক 'ক'", events: ['৭৫ মিটার দৌড়', 'দীর্ঘ লম্ফন', 'আলু দৌড়', 'যোগা']},
+    {name: "বালক 'খ'", events: ['১০০ মিটার দৌড়', '২০০ মিটার দৌড়', 'উচ্চ লম্ফন', 'দীর্ঘ লম্ফন', 'যোগা', 'জিমন্যাস্টিক']},
+    {name: "বালক 'গ'", events: ['১০০ মিটার দৌড়', '২০০ মিটার দৌড়', 'উচ্চ লম্ফন', 'দীর্ঘ লম্ফন', 'যোগা', 'জিমন্যাস্টিক']},
+    {name: "বালিকা 'ক'", events: ['৭৫ মিটার দৌড়', 'দীর্ঘ লম্ফন', 'আলু দৌড়', 'যোগা']},
+    {name: "বালিকা 'খ'", events: ['১০০ মিটার দৌড়', '২০০ মিটার দৌড়', 'উচ্চ লম্ফন', 'দীর্ঘ লম্ফন', 'যোগা', 'জিমন্যাস্টিক']},
+    {name: "বালিকা 'গ'", events: ['১০০ মিটার দৌড়', '২০০ মিটার দৌড়', 'উচ্চ লম্ফন', 'দীর্ঘ লম্ফন', 'যোগা', 'জিমন্যাস্টিক']}
+  ];
+
+  function buildEventTableHtml(sportInfo, bivag, evName, winnersList) {
+    let rowsHtml = '';
+    if (winnersList.length === 0) {
+      rowsHtml = '<tr><td colspan="5" style="text-align:center;color:#666;">এই ইভেন্টের ফলাফল এখনো প্রকাশিত হয়নি।</td></tr>';
+    } else {
+      winnersList.forEach(function(w) {
+        const medal = w.rank == 1 ? '🥇 1st' : w.rank == 2 ? '🥈 2nd' : '🥉 3rd';
+        rowsHtml += '<tr><td style="text-align:center;font-weight:bold;">' + medal + '</td><td><strong>' + (w.name || '') + '</strong></td><td>' + (w.school || '') + '</td><td>' + (w.fatherName || '-') + '</td><td>' + (w.studentId || '-') + '</td></tr>';
+      });
+    }
+    return '<div style="border:1.5px solid #1b5e20;border-radius:6px;padding:12px;margin-top:12px;background:#fff;">' +
+      '<div style="text-align:center;border-bottom:1.5px solid #000;padding-bottom:6px;margin-bottom:8px;">' +
+        '<h3 style="margin:0;color:#1b5e20;font-size:16px;">' + (sportInfo.title || 'Sports') + '</h3>' +
+        '<p style="margin:2px 0;font-size:13px;font-weight:bold;">Organized by - ' + (sportInfo.organiser || '') + '</p>' +
+        '<div style="font-size:12.5px;font-weight:bold;color:#1565c0;">বিভাগ: ' + bivag + ' | ইভেন্ট: ' + evName + '</div>' +
+      '</div>' +
+      '<div class="table-wrap"><table class="data-table"><thead><tr><th>Rank</th><th>Name</th><th>School Name</th><th>Father Name</th><th>ID</th></tr></thead><tbody>' + rowsHtml + '</tbody></table></div>' +
+    '</div>';
+  }
+
+  let searchedSportInfo = null;
+  let searchedSportEntries = [];
+
+  document.getElementById('recentSearchBtn').addEventListener('click', async function() {
+    const sId = document.getElementById('recentSearchId').value.trim().toUpperCase();
+    const out = document.getElementById('recentMainOutput');
+    const moreSec = document.getElementById('moreEventsSection');
+    const moreTables = document.getElementById('moreEventsTablesContainer');
+
+    if (!sId) return alert("Sports ID লিখুন!");
+    out.innerHTML = '<p style="font-size:13px;color:#666;">খোঁজা হচ্ছে...</p>';
+    moreSec.style.display = 'none';
+    moreTables.innerHTML = '';
+
+    try {
+      const reqRes = await fetch(DB_URL + "/sports_requests/" + sId + ".json");
+      const info = await reqRes.json();
+      if (!info) {
+        out.innerHTML = '<p style="color:#c62828;font-size:13.5px;font-weight:bold;">এই Sports ID-তে কোনো টুর্নামেন্ট পাওয়া যায়নি!</p>';
+        return;
+      }
+      searchedSportInfo = info;
+      const entRes = await fetch(DB_URL + "/entries/" + sId + ".json?t=" + Date.now());
+      const entData = await entRes.json();
+      searchedSportEntries = entData ? Object.values(entData).filter(Boolean) : [];
+
+      const ranked = searchedSportEntries.filter(function(e) { return e.rank == 1 || e.rank == 2 || e.rank == 3; });
+      if (ranked.length === 0) {
+        out.innerHTML = '<div style="border:1px solid #ccc;padding:12px;border-radius:6px;text-align:center;"><strong>' + info.title + '</strong><br><small>কোনো ইভেন্টের ফলাফল এখনো প্রকাশিত হয়নি।</small></div>';
+      } else {
+        const firstEv = ranked[0];
+        const firstWinners = ranked.filter(function(e) { return e.section === firstEv.section && e.eventName === firstEv.eventName; });
+        firstWinners.sort(function(a, b) { return Number(a.rank) - Number(b.rank); });
+        out.innerHTML = buildEventTableHtml(info, firstEv.section, firstEv.eventName, firstWinners);
+      }
+      moreSec.style.display = 'block';
+    } catch (e) {
+      out.innerHTML = '<p style="color:red;">সমস্যা হয়েছে: ' + e.message + '</p>';
+    }
+  });
+  document.getElementById('moreBivagSelect').addEventListener('change', function() {
+    const sec = this.value;
+    const evSel = document.getElementById('moreEventSelect');
+    evSel.innerHTML = '<option value="">Select Event</option>';
+    const found = sections.find(function(s) { return s.name === sec; });
+    if (found) found.events.forEach(function(ev) { evSel.innerHTML += '<option value="' + ev + '">' + ev + '</option>'; });
+  });
+
+  document.getElementById('moreEventSelect').addEventListener('change', function() {
+    const sec = document.getElementById('moreBivagSelect').value;
+    const evName = this.value;
+    if (!sec || !evName || !searchedSportInfo) return;
+    const winners = searchedSportEntries.filter(function(e) { return e.section === sec && e.eventName === evName && (e.rank == 1 || e.rank == 2 || e.rank == 3); });
+    winners.sort(function(a, b) { return Number(a.rank) - Number(b.rank); });
+    const div = document.createElement('div');
+    div.innerHTML = buildEventTableHtml(searchedSportInfo, sec, evName, winners);
+    document.getElementById('moreEventsTablesContainer').appendChild(div);
+  });
+
+  document.getElementById('adminLoginBtn').addEventListener('click', async function() {
+    const idInput = document.getElementById('adminIdInput').value.trim();
+    const passInput = document.getElementById('adminPassInput').value;
+    if (!idInput || !passInput) return alert("Sports ID ও পাসওয়ার্ড দিন!");
+    this.innerText = "Checking...";
+    this.disabled = true;
+
+    try {
+      const res = await fetch(DB_URL + "/sports_requests.json");
+      const all = await res.json();
+      let found = null;
+      if (all) {
+        Object.values(all).forEach(function(d) {
+          if ((d.sportsId === idInput || d.mobile === idInput) && d.adminPass === passInput) found = d;
+        });
+      }
+      if (found) {
+        if (found.status && found.status !== 'Approved') {
+          alert("আপনার টুর্নামেন্টটি এখনো Approved হয়নি!");
+        } else {
+          localStorage.setItem('lispoAdmin', JSON.stringify(found));
+          window.location.href = 'admin.html';
+        }
+      } else {
+        alert("ভুল Sports ID বা পাসওয়ার্ড!");
+      }
+    } catch (e) {
+      alert("এরর: " + e.message);
+    } finally {
+      this.innerText = "Login to Dashboard";
+      this.disabled = false;
+    }
+  });
+
+  function fileToBase64(file) {
+    return new Promise(function(resolve) {
+      if (!file) return resolve("");
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        const img = new Image();
+        img.onload = function() {
+          const canvas = document.createElement('canvas');
+          const scale = 280 / img.width;
+          canvas.width = 280;
+          canvas.height = img.height * scale;
+          canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
+          resolve(canvas.toDataURL('image/png'));
+        };
+        img.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+    });
+  }
+
+  document.getElementById('hostSubmitBtn').addEventListener('click', async function() {
+    const title = document.getElementById('hostTitle').value.trim();
+    const organiser = document.getElementById('hostOrganiser').value.trim();
+    const venue = document.getElementById('hostVenue').value.trim();
+    const date = document.getElementById('hostDate').value;
+    const time = document.getElementById('hostTime').value.trim();
+    const mobile = document.getElementById('hostMobile').value.trim();
+    const adminPass = document.getElementById('hostPass').value;
+
+    if (!title || !organiser || !venue || !date || !mobile || !adminPass) return alert("সবগুলো ঘর পূরণ করুন!");
+
+    this.innerText = "Submitting...";
+    this.disabled = true;
+
+    const sigJoint = await fileToBase64(document.getElementById('hostSigJoint').files[0]);
+    const sigPres = await fileToBase64(document.getElementById('hostSigPres').files[0]);
+    const newSportsId = "LISPO" + Math.floor(1000 + Math.random() * 9000);
+
+    const reqObj = {
+      sportsId: newSportsId, title: title, organiser: organiser, venue: venue,
+      date: date, time: time || "সকাল ১০", sigJoint: sigJoint, sigPres: sigPres,
+      mobile: mobile, adminPass: adminPass, status: "Pending"
+    };
+
+    try {
+      await fetch(DB_URL + "/sports_requests/" + newSportsId + ".json", { method: 'PUT', body: JSON.stringify(reqObj) });
+      document.getElementById('hostSuccessOutput').innerHTML = '<div style="background:#e8f5e9;padding:10px;border-radius:4px;margin-top:10px;font-size:13px;">✅ আবেদন জমা হয়েছে! আপনার Sports ID: <strong>' + newSportsId + '</strong> (Status: Pending)</div>';
+    } catch (e) {
+      alert("সমস্যা হয়েছে: " + e.message);
+    } finally {
+      this.innerText = "Submit Request";
+      this.disabled = false;
+    }
+  });
+
+  document.getElementById('checkStatusBtn').addEventListener('click', async function() {
+    const query = document.getElementById('statusSearchInput').value.trim();
+    const out = document.getElementById('statusResultOutput');
+    if (!query) return alert("মোবাইল নম্বর অথবা Sports ID দিন!");
+    out.innerHTML = '<p style="font-size:12px;">খোঁজা হচ্ছে...</p>';
+    const res = await fetch(DB_URL + "/sports_requests.json");
+    const all = await res.json();
+    out.innerHTML = '';
+    let count = 0;
+    if (all) {
+      Object.values(all).forEach(function(m) {
+        if (m.sportsId === query || m.mobile === query) {
+          count++;
+          out.innerHTML += '<div style="background:#f1f8e9;padding:10px;border-radius:4px;margin-top:8px;font-size:13px;"><strong>' + m.title + '</strong> (' + m.sportsId + ')<br>Status: <strong>' + (m.status || 'Pending') + '</strong></div>';
+        }
+      });
+    }
+    if (count === 0) out.innerHTML = '<p style="color:red;font-size:13px;">কোনো আবেদন পাওয়া যায়নি!</p>';
+  });
+
+  document.getElementById('searchSportsBtn').addEventListener('click', async function() {
+    const sId = document.getElementById('searchSportsIdInput').value.trim().toUpperCase();
+    const out = document.getElementById('searchSportsOutput');
+    if (!sId) return alert("Sports ID লিখুন!");
+    const res = await fetch(DB_URL + "/sports_requests/" + sId + ".json");
+    const info = await res.json();
+    if (!info) {
+      out.innerHTML = '<p style="color:red;font-size:13px;">কোনো টুর্নামেন্ট পাওয়া যায়নি।</p>';
+      return;
+    }
+    out.innerHTML = '<div style="background:#f1f8e9;padding:10px;border-radius:4px;margin-top:8px;font-size:13px;"><strong>🏆 ' + info.title + '</strong><br>Organised By: ' + info.organiser + '<br>Venue: ' + info.venue + ' | Date: ' + info.date + '<br>Status: ' + info.status + '</div>';
+  });
+});
+</script>
+</body>
+</html>

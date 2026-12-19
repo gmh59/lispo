@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Competitor Profile - LiSpo</title>
+<style>
+body{font-family:sans-serif;margin:0;background:#f0f4f8;color:#222}
+.top-header{background:#1b5e20;color:#fff;padding:14px 20px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px}
+.nav-tabs{background:#2e7d32;padding:8px 15px;display:flex;gap:8px;flex-wrap:wrap}
+.nav-btn{background:rgba(255,255,255,0.15);color:#fff;text-decoration:none;padding:8px 14px;border-radius:4px;font-weight:bold;font-size:13px}
+.nav-btn.active{background:#fff;color:#1b5e20}
+.container{max-width:1120px;margin:18px auto;padding:0 12px}
+.card{background:#fff;padding:18px;border-radius:8px;box-shadow:0 2px 8px rgba(0,0,0,0.08)}
+select,.std-input{padding:8px 10px;border:1.5px solid #1b5e20;border-radius:4px;font-size:14px;font-weight:bold}
+.form-table{width:100%;border-collapse:collapse;margin-top:14px;min-width:780px;background:#fff}
+.form-table th,.form-table td{border:1.2px solid #000;padding:7px 8px;font-size:13px;vertical-align:middle}
+.form-table th{background:#e8e8e8;color:#000;text-align:center;font-weight:bold}
+.passport-thumb{width:46px;height:54px;object-fit:cover;border:1px solid #333;border-radius:3px;display:block;margin:auto}
+.no-photo{width:46px;height:54px;border:1px dashed #888;display:flex;align-items:center;justify-content:center;font-size:10px;color:#777;margin:auto;text-align:center}
+.act-btn{border:none;padding:5px 8px;border-radius:4px;cursor:pointer;font-size:11.5px;font-weight:bold;color:#fff;margin:2px;display:inline-block}
+.act-btn:disabled{opacity:0.45;cursor:not-allowed}
+.modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.65);justify-content:center;align-items:center;z-index:1000;padding:12px}
+.modal-content{background:#fff;padding:20px;border-radius:10px;width:100%;max-width:520px;position:relative;max-height:90vh;overflow-y:auto;box-shadow:0 6px 25px rgba(0,0,0,0.3)}
+.prof-header{display:flex;gap:15px;align-items:center;background:linear-gradient(135deg,#e8f5e9,#f1f8e9);padding:14px;border-radius:8px;border:1.5px solid #2e7d32;margin-bottom:14px}
+.prof-big-pic{width:88px;height:105px;object-fit:cover;border:2px solid #1b5e20;border-radius:6px;background:#fff;flex-shrink:0}
+.rec-table{width:100%;border-collapse:collapse;font-size:12.5px;margin-top:8px}
+.rec-table th,.rec-table td{border:1px solid #999;padding:6px;text-align:left}
+.rec-table th{background:#e8f5e9;color:#1b5e20;text-align:center}
+</style>
+</head>
+<body>
+
+<div class="top-header">
+  <div>
+    <h2 id="sportTitle" style="margin:0;font-size:20px;">Competitor Profile</h2>
+    <p id="sportSub" style="margin:4px 0 0;font-size:12.5px;"></p>
+  </div>
+  <a href="admin.html" style="background:#ff9800;color:#fff;text-decoration:none;padding:8px 14px;border-radius:4px;font-weight:bold;font-size:13px;">⬅️ Dashboard</a>
+</div>
+
+<div class="nav-tabs">
+  <a href="admin.html" class="nav-btn">Dashboard</a>
+  <a href="create_events.html" class="nav-btn">Create Events</a>
+  <a href="view_teams.html" class="nav-btn">View Teams</a>
+  <a href="competitor_profile.html" class="nav-btn active">Competitor Profile</a>
+</div>
+
+<div class="container">
+  <div class="card">
+    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
+      <h3 style="margin:0;color:#1b5e20;">👤 প্রতিযোগীদের প্রোফাইল তালিকা</h3>
+      <select id="teamFilter" style="width:100%;max-width:360px;">
+        <option value="">-- দল / বিদ্যালয় নির্বাচন করুন --</option>
+      </select>
+    </div>
+
+    <input type="file" id="hiddenPhotoInput" accept="image/*" style="display:none;">
+
+    <div style="overflow-x:auto;">
+      <table class="form-table">
+        <thead>
+          <tr>
+            <th style="width:62px;">Photo</th>
+            <th style="width:95px;">Student ID</th>
+            <th>Name</th>
+            <th>Father Name</th>
+            <th>School Name</th>
+            <th>Team Name</th>
+            <th style="width:130px;">বিভাগ ও ইভেন্ট</th>
+            <th style="width:210px;">Action</th>
+          </tr>
+        </thead>
+        <tbody id="compBody">
+          <tr><td colspan="8" style="text-align:center;padding:18px;color:#666;">উপরে দল / বিদ্যালয় নির্বাচন করুন</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+<!-- View Details পপআপ -->
+<div id="detailModal" class="modal">
+  <div class="modal-content">
+    <span onclick="document.getElementById('detailModal').style.display='none'" style="position:absolute;top:10px;right:15px;font-size:24px;cursor:pointer;font-weight:bold;">&times;</span>
+    <h3 style="margin-top:0;color:#1b5e20;border-bottom:1.5px solid #ccc;padding-bottom:6px;">🪪 Competitor Full Profile & History</h3>
+    <div id="detailContent"></div>
+  </div>
+</div>
+
+<!-- Edit Details পপআপ -->
+<div id="editModal" class="modal">
+  <div class="modal-content" style="max-width:400px;">
+    <span onclick="document.getElementById('editModal').style.display='none'" style="position:absolute;top:10px;right:15px;font-size:24px;cursor:pointer;font-weight:bold;">&times;</span>
+    <h3 style="margin-top:0;color:#1b5e20;">✏️ Edit Competitor Details</h3>
+    <input type="hidden" id="eKey">
+    <div style="display:grid;gap:8px;font-size:13.5px;">
+      <label><strong>Name:</strong></label>
+      <input type="text" id="eName" class="std-input" style="text-transform:uppercase;">
+      <label><strong>Father Name:</strong></label>
+      <input type="text" id="eFather" class="std-input" style="text-transform:uppercase;">
+      <label><strong>Date of Birth:</strong></label>
+      <input type="date" id="eDob" class="std-input">
+      <label><strong>Student ID:</strong></label>
+      <input type="text" id="eId" class="std-input" style="text-transform:uppercase;">
+      <button type="button" id="saveEditBtn" style="background:#2e7d32;color:#fff;border:none;padding:10px;border-radius:4px;font-weight:bold;cursor:pointer;margin-top:6px;">💾 Save Changes</button>
+    </div>
+  </div>
+</div>
+<script>
+const DB_URL = "https://lispo-us-default-rtdb.firebaseio.com";
+const adminData = JSON.parse(localStorage.getItem('lispoAdmin') || 'null');
+if (!adminData || !adminData.sportsId) window.location.href = 'index.html';
+
+document.getElementById('sportTitle').innerText = adminData.title || 'Competitor Profile';
+document.getElementById('sportSub').innerText = "Organiser: " + (adminData.organiser || '') + " | ID: " + adminData.sportsId;
+
+let isLocked = false;
+let allEntries = [];
+let targetUploadComp = null;
+
+async function checkLock() {
+  try {
+    const res = await fetch(DB_URL + "/sports_requests/" + adminData.sportsId + "/isLocked.json?t=" + Date.now());
+    if ((await res.json()) === true) {
+      isLocked = true;
+      document.getElementById('sportSub').innerHTML += ' <span style="background:#d32f2f;padding:2px 8px;border-radius:4px;margin-left:6px;">🔒 LOCKED</span>';
+    }
+  } catch (e) {}
+}
+
+async function loadComps() {
+  await checkLock();
+  const res = await fetch(DB_URL + "/entries/" + adminData.sportsId + ".json?t=" + Date.now());
+  const data = (await res.json()) || {};
+  allEntries = Object.keys(data).map(k => ({ key: k, ...data[k] }));
+  const teams = [...new Set(allEntries.map(e => (e.school || '').trim()).filter(Boolean))];
+  const sel = document.getElementById('teamFilter'), cur = sel.value;
+  sel.innerHTML = '<option value="">-- দল / বিদ্যালয় নির্বাচন করুন --</option>' + teams.map(t => `<option value="${t}" ${t === cur ? 'selected' : ''}>${t}</option>`).join('');
+  renderList();
+}
+
+function renderList() {
+  const t = document.getElementById('teamFilter').value;
+  const tb = document.getElementById('compBody');
+  tb.innerHTML = '';
+  if (!t) {
+    tb.innerHTML = '<tr><td colspan="8" style="text-align:center;padding:18px;color:#666;">উপরে দল / বিদ্যালয় নির্বাচন করুন</td></tr>';
+    return;
+  }
+
+  const disAttr = isLocked ? 'disabled' : '';
+
+  allEntries.filter(e => (e.school || '').trim() === t).forEach(c => {
+    // ১ম লেভেলে শুধু School Name থাকলে Team Name ফাঁকা থাকবে
+    const schoolName = (c.originalSchool || c.school || '').trim();
+    const teamName = (c.originalSchool && c.originalSchool.trim() !== (c.school || '').trim()) ? c.school.trim() : '';
+    const photoHtml = c.photo
+      ? `<img src="${c.photo}" class="passport-thumb" alt="Photo">`
+      : `<div class="no-photo">No Photo</div>`;
+
+    const tr = document.createElement('tr');
+    tr.innerHTML = `
+      <td>${photoHtml}</td>
+      <td style="text-align:center;font-weight:bold;color:#1565c0;">${c.studentId || '-'}</td>
+      <td><strong>${c.name || ''}</strong></td>
+      <td>${c.fatherName || '-'}</td>
+      <td>${schoolName}</td>
+      <td><strong>${teamName}</strong></td>
+      <td style="font-size:12px;">${c.section || ''}<br><span style="color:#555;">${c.eventName || ''}</span></td>
+      <td style="text-align:center;">
+        <button type="button" class="act-btn up-btn" style="background:#00695c;" ${disAttr}>📷 Upload Image</button>
+        <button type="button" class="act-btn ed-btn" style="background:#f57c00;" ${disAttr}>✏️ Edit Details</button>
+        <button type="button" class="act-btn vw-btn" style="background:#1565c0;">🪪 View Details</button>
+        <button type="button" class="act-btn dl-btn" style="background:#d32f2f;" ${disAttr}>🗑️ Delete Competitor</button>
+      </td>`;
+
+    // ১. Upload Image (Max 600KB)
+    tr.querySelector('.up-btn').onclick = () => {
+      if (isLocked) return alert("🔒 স্পোর্টস লক করা আছে!");
+      targetUploadComp = c;
+      document.getElementById('hiddenPhotoInput').value = '';
+      document.getElementById('hiddenPhotoInput').click();
+    };
+
+    // ২. Edit Details
+    tr.querySelector('.ed-btn').onclick = () => {
+      if (isLocked) return alert("🔒 স্পোর্টস লক করা আছে!");
+      document.getElementById('eKey').value = c.key;
+      document.getElementById('eName').value = c.name || '';
+      document.getElementById('eFather').value = c.fatherName || '';
+      document.getElementById('eDob').value = c.dob || '';
+      document.getElementById('eId').value = c.studentId || '';
+      document.getElementById('editModal').style.display = 'flex';
+    };
+
+    // ৩. View Details (ছবি সহ প্রোফাইল ও পূর্ববর্তী সমস্ত রেকর্ড)
+    tr.querySelector('.vw-btn').onclick = async () => {
+      const box = document.getElementById('detailContent');
+      const picSrc = c.photo || 'data:image/svg+xml;utf8,<svg xmlns="http://w3.org" width="90" height="105"><rect width="100%" height="100%" fill="%23e0e0e0"/><text x="50%" y="55%" font-size="12" text-anchor="middle" fill="%23555">No Photo</text></svg>';
+
+      box.innerHTML = `
+        <div class="prof-header">
+          <img src="${picSrc}" class="prof-big-pic">
+          <div style="font-size:13.5px;line-height:1.6;">
+            <div style="font-size:17px;font-weight:bold;color:#1b5e20;">${c.name || ''}</div>
+            <div><strong>Father Name:</strong> ${c.fatherName || '-'}</div>
+            <div><strong>Date of Birth:</strong> ${c.dob || '-'} | <strong>Student ID:</strong> ${c.studentId || '-'}</div>
+            <div><strong>School Name:</strong> ${schoolName}</div>
+            ${teamName ? `<div><strong>Current Team:</strong> ${teamName}</div>` : ''}
+          </div>
+        </div>
+        <h4 style="margin:8px 0 4px;color:#0d47a1;">📜 Previous & All Event Records:</h4>
+        <div id="historyBox" style="font-size:13px;color:#555;">রেকর্ড খোঁজা হচ্ছে...</div>`;
+      document.getElementById('detailModal').style.display = 'flex';
+
+      // ডাটাবেস থেকে সব স্পোর্টসের রেকর্ড খুঁজে বের করা
+      try {
+        const [allEntRes, allSpRes] = await Promise.all([
+          fetch(DB_URL + "/entries.json?t=" + Date.now()),
+          fetch(DB_URL + "/sports_requests.json")
+        ]);
+        const allEntData = (await allEntRes.json()) || {};
+        const allSpData = (await allSpRes.json()) || {};
+        const records = [];
+
+        Object.keys(allEntData).forEach(sId => {
+          const spTitle = (allSpData[sId] && allSpData[sId].title) ? allSpData[sId].title : sId;
+          Object.values(allEntData[sId] || {}).forEach(item => {
+            if (!item) return;
+            const sameId = c.studentId && item.studentId && c.studentId.trim().toUpperCase() === item.studentId.trim().toUpperCase();
+            const sameName = (c.name || '').trim().toUpperCase() === (item.name || '').trim().toUpperCase() && (c.fatherName || '').trim().toUpperCase() === (item.fatherName || '').trim().toUpperCase();
+            if (sameId || sameName) {
+              const rk = item.rank == 1 ? '🥇 1st' : item.rank == 2 ? '🥈 2nd' : item.rank == 3 ? '🥉 3rd' : 'Participated';
+              records.push({ sport: spTitle, sec: item.section || '', ev: item.eventName || '', rank: rk });
+            }
+          });
+        });
+
+        if (records.length === 0) {
+          document.getElementById('historyBox').innerHTML = 'কোনো রেকর্ড পাওয়া যায়নি।';
+        } else {
+          let rows = records.map(r => `<tr><td>${r.sport}</td><td>${r.sec}</td><td>${r.ev}</td><td style="text-align:center;font-weight:bold;">${r.rank}</td></tr>`).join('');
+          document.getElementById('historyBox').innerHTML = `<table class="rec-table"><thead><tr><th>Tournament</th><th>বিভাগ</th><th>Event</th><th>Result</th></tr></thead><tbody>${rows}</tbody></table>`;
+        }
+      } catch (err) {
+        document.getElementById('historyBox').innerHTML = 'রেকর্ড লোড করা যায়নি।';
+      }
+    };
+
+    // ৪. Delete Competitor
+    tr.querySelector('.dl-btn').onclick = async () => {
+      if (isLocked) return alert("🔒 স্পোর্টস লক করা আছে!");
+      if (!confirm(c.name + "-এর তথ্য স্থায়ীভাবে ডিলিট করতে চান?")) return;
+      const dRes = await fetch(DB_URL + "/entries/" + adminData.sportsId + "/" + c.key + ".json", { method: 'DELETE' });
+      if (!dRes.ok) return alert("🔒 ডাটাবেস লক করা আছে!");
+      alert("✅ ডিলিট হয়েছে!");
+      loadComps();
+    };
+
+    tb.appendChild(tr);
+  });
+}
+
+// ফটো ফাইল সিলেক্ট ও 600KB যাচাই করে সেভ
+document.getElementById('hiddenPhotoInput').onchange = function() {
+  const file = this.files[0];
+  if (!file || !targetUploadComp) return;
+  if (file.size > 600 * 1024) {
+    return alert("❌ ছবির সাইজ অনেক বড়! অনুগ্রহ করে সর্বোচ্চ 600KB-এর মধ্যে পাসপোর্ট সাইজ ছবি আপলোড করুন।");
+  }
+
+  const reader = new FileReader();
+  reader.onload = async function(e) {
+    const b64 = e.target.result;
+    // একই স্টুডেন্টের সব এন্ট্রিতে ছবিটি সেভ করা
+    const matching = allEntries.filter(x =>
+      (targetUploadComp.studentId && x.studentId === targetUploadComp.studentId) || x.key === targetUploadComp.key
+    );
+    for (const item of matching) {
+      await fetch(DB_URL + "/entries/" + adminData.sportsId + "/" + item.key + ".json", {
+        method: 'PATCH',
+        body: JSON.stringify({ photo: b64 })
+      });
+    }
+    alert("✅ পাসপোর্ট সাইজ ছবি আপলোড সফল হয়েছে!");
+    loadComps();
+  };
+  reader.readAsDataURL(file);
+};
+
+document.getElementById('teamFilter').onchange = renderList;
+
+document.getElementById('saveEditBtn').onclick = async () => {
+  if (isLocked) return alert("🔒 স্পোর্টস লক করা আছে!");
+  const k = document.getElementById('eKey').value;
+  const pRes = await fetch(DB_URL + "/entries/" + adminData.sportsId + "/" + k + ".json", {
+    method: 'PATCH',
+    body: JSON.stringify({
+      name: document.getElementById('eName').value.trim().toUpperCase(),
+      fatherName: document.getElementById('eFather').value.trim().toUpperCase(),
+      dob: document.getElementById('eDob').value,
+      studentId: document.getElementById('eId').value.trim().toUpperCase()
+    })
+  });
+  if (!pRes.ok) return alert("🔒 ডাটাবেস লক করা আছে!");
+  document.getElementById('editModal').style.display = 'none';
+  alert("✅ তথ্য আপডেট হয়েছে!");
+  loadComps();
+};
+
+loadComps();
+</script>
+</body>
+</html>

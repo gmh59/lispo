@@ -1,0 +1,870 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LiSpo Live Broadcast</title>
+<link rel="preconnect" href="https://googleapis.com">
+<link rel="preconnect" href="https://gstatic.com" crossorigin>
+<link href="https://googleapis.com" rel="stylesheet">
+<link href="https://maateen.me" rel="stylesheet">
+
+<style>
+  @font-face {
+    font-family: 'Sonar Bangla';
+    src: local('Sonar Bangla'), local('SolaimanLipi'), local('Kalpurush'), local('Hind Siliguri');
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: #0a0a0a;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+    padding: 4px;
+    font-family: 'Kalpurush', 'Hind Siliguri', sans-serif;
+    overflow: hidden;
+  }
+  .broadcast-frame {
+    width: 100%;
+    max-width: 980px;
+    aspect-ratio: 16 / 9;
+    max-height: 96vh;
+    background: radial-gradient(circle at 50% 45%, #ff8c00 0%, #e65100 48%, #7f1d00 100%);
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    border-radius: 12px;
+    box-shadow: 0 10px 35px rgba(255, 111, 0, 0.55);
+    border: 2.5px solid #ffd700;
+  }
+  .bg-grid {
+    position: absolute; inset: 0;
+    background-image: 
+      linear-gradient(rgba(255, 215, 0, 0.08) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255, 215, 0, 0.08) 1px, transparent 1px);
+    background-size: 40px 40px;
+    transform: perspective(500px) rotateX(25deg) scale(1.2);
+    animation: gridMove 12s linear infinite;
+    pointer-events: none;
+  }
+  @keyframes gridMove { 100% { background-position: 0 40px; } }
+  .bg-spotlight {
+    position: absolute; top: -30%; left: 50%;
+    width: 140%; height: 140%;
+    transform: translateX(-50%);
+    background: conic-gradient(from 160deg at 50% 0%, transparent 0deg, rgba(255, 240, 150, 0.16) 20deg, transparent 40deg, rgba(255, 255, 255, 0.12) 60deg, transparent 80deg);
+    animation: beamSweep 8s ease-in-out infinite alternate;
+    pointer-events: none;
+  }
+  @keyframes beamSweep {
+    0% { transform: translateX(-50%) rotate(-12deg); }
+    100% { transform: translateX(-50%) rotate(12deg); }
+  }
+  .top-header {
+    position: relative; z-index: 10;
+    background: linear-gradient(90deg, #4a0000 0%, #991b00 50%, #4a0000 100%);
+    border-bottom: 2px solid #ffd700;
+    padding: 3px 10px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-shrink: 0;
+  }
+  .monolipi {
+    font-family: 'Galada', cursive;
+    font-size: clamp(0.85rem, 2.1vw, 1.7rem);
+    color: #fff200;
+    text-shadow: 1px 1px 3px #000, 0 0 10px #ffaa00;
+    flex: 1;
+    text-align: center;
+    animation: pulseMonolipi 3s infinite ease-in-out;
+  }
+  @keyframes pulseMonolipi {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.03); text-shadow: 1px 1px 5px #000, 0 0 18px #fff; }
+  }
+  .live-badge {
+    background: #d90429; color: #fff;
+    font-weight: 700; font-size: clamp(0.55rem, 1vw, 0.8rem);
+    padding: 2px 8px; border-radius: 20px;
+    border: 1.5px solid #fff;
+    display: flex; align-items: center; gap: 4px;
+    flex-shrink: 0;
+  }
+  .live-dot {
+    width: 6px; height: 6px; background: #fff; border-radius: 50%;
+    animation: blink 1s infinite;
+  }
+  @keyframes blink { 50% { opacity: 0; } }
+  .stage {
+    position: relative; z-index: 5;
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    padding: 4px 10px;
+    overflow: hidden;
+  }
+
+  /* ব্যানার ও Upcoming Sports (বড় ফন্ট) */
+  .sports-title {
+    font-family: 'Galada', cursive;
+    font-size: 38px;
+    color: #fff;
+    text-align: center;
+    line-height: 1.25;
+    text-shadow: 0 3px 0 #7a1c00, 0 5px 15px rgba(0,0,0,0.75), 0 0 25px #ffe600;
+    animation: zoomIn 0.6s ease-out;
+  }
+  .sub-label {
+    background: linear-gradient(90deg, #ffe600, #ffaa00);
+    color: #4a0000;
+    font-weight: 700;
+    font-size: 18px;
+    padding: 4px 20px;
+    border-radius: 20px;
+    margin-bottom: 10px;
+    border: 1.5px solid #fff;
+  }
+  .sonar-bold {
+    font-family: 'Sonar Bangla', 'Kalpurush', sans-serif;
+    font-weight: 700;
+    font-size: 32px;
+    color: #fff;
+    text-align: center;
+    text-shadow: 2px 3px 8px rgba(0,0,0,0.85);
+  }
+
+  /* ব্লুপ্রিন্ট ১ ও ২: টপ হেডার ব্যানার (বড় সাইজ) */
+  .bp-top-banner {
+    background: linear-gradient(90deg, #7f1d00, #b91c1c, #7f1d00);
+    color: #fff200;
+    border: 2px solid #ffd700;
+    border-radius: 8px;
+    padding: 4px 26px;
+    font-weight: 700;
+    font-size: 20px;
+    margin-bottom: 5px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.45);
+    animation: pulseBanner 1.4s infinite alternate;
+  }
+  .bp-event-banner {
+    background: #fff;
+    color: #b91c1c;
+    border: 2.5px double #7f1d00;
+    border-radius: 8px;
+    padding: 4px 24px;
+    font-weight: 700;
+    font-size: 19px;
+    margin-bottom: 8px;
+    animation: slideInOut 13s ease-in-out forwards;
+  }
+
+  /* ব্লুপ্রিন্ট ১: ৩টি বড় ও চওড়া রেজাল্ট রো */
+  .bp1-list {
+    width: 98%;
+    max-width: 960px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .bp1-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: linear-gradient(90deg, #ffffff 0%, #fff8eb 100%);
+    border: 2.5px solid #ffd700;
+    border-radius: 10px;
+    padding: 8px 14px;
+    box-shadow: 0 5px 12px rgba(0,0,0,0.5);
+    opacity: 0;
+    transform: translateX(-40px);
+    transition: all 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .bp1-row.show { opacity: 1; transform: translateX(0); }
+  .bp1-pic {
+    width: 54px;
+    height: 54px;
+    border-radius: 8px;
+    border: 2px solid #ff8c00;
+    object-fit: cover;
+    background: #ffe4c4;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 26px;
+    flex-shrink: 0;
+  }
+  .bp1-info {
+    flex: 1;
+    padding: 0 14px;
+    text-align: left;
+    overflow: hidden;
+  }
+  .bp1-name {
+    font-family: 'Kalpurush', 'Hind Siliguri', sans-serif;
+    font-weight: 700;
+    font-size: 22px;
+    color: #111827;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    line-height: 1.2;
+  }
+  .bp1-school {
+    font-family: 'Kalpurush', 'Hind Siliguri', sans-serif;
+    font-weight: 700;
+    font-size: 17px;
+    color: #b91c1c;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    line-height: 1.2;
+    margin-top: 2px;
+  }
+  .bp1-pos {
+    padding: 8px 16px;
+    border-radius: 8px;
+    font-weight: 700;
+    font-size: 20px;
+    text-align: center;
+    min-width: 110px;
+    flex-shrink: 0;
+    border: 2px solid #333;
+  }
+
+  /* ব্লুপ্রিন্ট ২: ব্রেকিং আপডেট সিঙ্গেল বড় কার্ড */
+  .bp2-card {
+    width: 96%;
+    max-width: 900px;
+    background: linear-gradient(145deg, #ffffff 0%, #fff4e0 100%);
+    border: 3.5px solid #ffd700;
+    border-radius: 16px;
+    padding: 18px 26px;
+    text-align: center;
+    box-shadow: 0 12px 30px rgba(0,0,0,0.65);
+    animation: zoomIn 0.45s ease-out;
+  }
+  .bp2-pos {
+    display: inline-block;
+    padding: 6px 28px;
+    border-radius: 30px;
+    font-weight: 700;
+    font-size: 24px;
+    margin-bottom: 10px;
+  }
+  .bp2-name {
+    font-family: 'Kalpurush', 'Hind Siliguri', sans-serif;
+    font-weight: 700;
+    font-size: 32px;
+    color: #111827;
+    line-height: 1.25;
+  }
+  .bp2-school {
+    font-family: 'Kalpurush', 'Hind Siliguri', sans-serif;
+    font-weight: 700;
+    font-size: 22px;
+    color: #b91c1c;
+    margin-top: 6px;
+  }
+
+  /* বটম র‍্যাংক মার্কুই ও ফুটার */
+  .rank-marquee-bar {
+    position: relative; z-index: 10;
+    background: linear-gradient(90deg, #1a0300, #3d0a00, #1a0300);
+    border-top: 2px solid #ffd700;
+    padding: 6px 0;
+    display: flex;
+    align-items: center;
+    overflow: hidden;
+    flex-shrink: 0;
+  }
+  .marquee-title {
+    background: #84cc16;
+    color: #1a2e05;
+    font-weight: 700;
+    font-size: clamp(0.85rem, 1.7vw, 1.3rem);
+    padding: 4px 14px;
+    white-space: nowrap;
+    z-index: 2;
+  }
+  .marquee-track {
+    display: flex;
+    width: max-content;
+    animation: scrollMarquee 60s linear infinite;
+  }
+  @keyframes scrollMarquee { 100% { transform: translateX(-50%); } }
+  .rank-cell {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    background: rgba(255, 255, 255, 0.14);
+    border: 1.5px solid rgba(255, 215, 0, 0.6);
+    border-radius: 7px;
+    padding: 4px 14px;
+    margin: 0 10px;
+    color: #fff;
+    font-size: clamp(0.9rem, 1.8vw, 1.35rem);
+    white-space: nowrap;
+  }
+  .rc-pos { background: #ffd700; color: #3d1c00; font-weight: 700; padding: 1px 8px; border-radius: 4px; }
+  .bottom-bar {
+    position: relative; z-index: 10;
+    background: rgba(45, 6, 0, 0.95);
+    border-top: 1.5px solid #ffd700;
+    color: #fde68a;
+    padding: 4px 12px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: clamp(0.65rem, 1.2vw, 0.9rem);
+    font-weight: 600;
+    flex-shrink: 0;
+  }
+  select {
+    background: #ffd700; color: #4a0000; font-weight: 700;
+    border: none; padding: 2px 6px; border-radius: 4px; cursor: pointer;
+  }
+</style>
+</head>
+  
+<body>
+
+<div class="broadcast-frame">
+  <div class="bg-grid"></div>
+  <div class="bg-spotlight"></div>
+
+  <div class="top-header">
+    <div class="monolipi">শরীরমাদ্যং খলু ধর্মসাধনম্</div>
+    <div class="live-badge"><span class="live-dot"></span> LIVE</div>
+  </div>
+
+  <div class="stage" id="stage">
+    <div class="sonar-bold">LiSpo লাইভ ব্রডকাস্ট লোড হচ্ছে...</div>
+  </div>
+
+  <div class="rank-marquee-bar">
+    <div class="marquee-title">🏆 TEAM RANKING</div>
+    <div style="overflow:hidden; flex:1;">
+      <div class="marquee-track" id="rankMarqueeTrack">
+        <div class="rank-cell">পদক তালিকা লোড হচ্ছে...</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="bottom-bar">
+    <div>Lispo Live Broadcast</div>
+    <div style="display:flex; align-items:center; gap:8px;">
+      <button id="soundToggleBtn" onclick="toggleAudio()" style="background:#16a34a; color:#fff; border:1px solid #fff; padding:2px 8px; border-radius:4px; font-weight:700; cursor:pointer;">🔊 Sound ON</button>
+      <div id="sportSelectorBox" style="display:none;">
+        স্পোর্টস: <select id="sportSelect" onchange="switchSport(this.value)"></select>
+      </div>
+    </div>
+  </div>
+</div>
+
+  
+<script>
+const DB_URL = "https://lispo-us-default-rtdb.firebaseio.com";
+let liveSports = new Array();
+let upcomingSports = new Array();
+let pastSports = new Array();
+let pastEventsPool = new Array(); // পুরনো স্পোর্টসের রেজাল্ট তালিকা
+
+let currentSportId = null;
+let completedEvents = new Array();
+let eventSignatures = {};
+let pendingBreakingMap = {};
+let liveUpdateQueue = new Array();
+let activeRunId = 0;
+
+function getTodayStr() {
+  const d = new Date();
+  const offset = d.getTimezoneOffset() * 60000;
+  return new Date(d.getTime() - offset).toISOString().split('T')[0];
+}
+
+async function initLive() {
+  try {
+    const [reqRes, entRes] = await Promise.all([
+      fetch(`${DB_URL}/sports_requests.json`),
+      fetch(`${DB_URL}/entries.json`)
+    ]);
+    const sportsData = await reqRes.json();
+    const allEntries = (await entRes.json()) || {};
+    if (!sportsData) return;
+
+    const today = getTodayStr();
+    const allApproved = Object.entries(sportsData)
+      .filter(pair => pair[1] && pair[1].status === 'Approved')
+      .map(pair => ({ id: pair[1].sportsId || pair[0], ...pair[1] }));
+
+    liveSports = allApproved.filter(s => s.date === today);
+    upcomingSports = allApproved.filter(s => s.date && s.date > today);
+    pastSports = allApproved.filter(s => s.date && s.date < today);
+
+    // আজকের লাইভ স্পোর্টস না থাকলে সর্বশেষ Approved স্পোর্টসটিকে লাইভ ধরা হবে
+    if (liveSports.length === 0 && allApproved.length > 0) {
+      liveSports = new Array(allApproved[allApproved.length - 1]);
+      pastSports = allApproved.slice(0, -1);
+    }
+
+    // পুরনো স্পোর্টসগুলোর রেজাল্ট সংগ্রহ করা (ব্লুপ্রিন্ট ১ অনুযায়ী দেখানোর জন্য)
+    pastEventsPool = new Array();
+    pastSports.forEach(ps => {
+      const evs = groupEntriesToEvents(allEntries[ps.id], ps.title);
+      pastEventsPool.push(...evs);
+    });
+
+    if (liveSports.length === 0) {
+      document.getElementById('stage').innerHTML = `<div class="sonar-bold">বর্তমানে কোনো স্পোর্টস ডাটা নেই</div>`;
+      return;
+    }
+
+    if (liveSports.length > 1) {
+      const selBox = document.getElementById('sportSelectorBox');
+      const sel = document.getElementById('sportSelect');
+      selBox.style.display = 'block';
+      sel.innerHTML = liveSports.map(s => `<option value="${s.id}">${s.title}</option>`).join('');
+    }
+
+    switchSport(liveSports[0].id);
+  } catch (e) {
+    console.error(e);
+  }
+}
+
+function groupEntriesToEvents(entriesObj, sportTitle = "") {
+  if (!entriesObj) return new Array();
+  const grouped = {};
+  Object.values(entriesObj).forEach(item => {
+    const r = String(item.rank || "").trim();
+    if (r === "1" || r === "2" || r === "3") {
+      const key = `${item.section}__${item.eventName}`;
+      if (!grouped[key]) grouped[key] = { key, sportTitle, section: item.section, eventName: item.eventName };
+      if (r === "1") grouped[key].first = item;
+      if (r === "2") grouped[key].second = item;
+      if (r === "3") grouped[key].third = item;
+    }
+  });
+  return Object.values(grouped).filter(ev => ev.first || ev.second || ev.third);
+}
+async function switchSport(sportId) {
+  activeRunId++;
+  currentSportId = sportId;
+  completedEvents = new Array();
+  eventSignatures = {};
+  pendingBreakingMap = {};
+  liveUpdateQueue = new Array();
+
+  await fetchEntries(true);
+  startBroadcastLoop(activeRunId);
+}
+
+async function fetchEntries(firstLoad = false) {
+  if (!currentSportId) return;
+  try {
+    const res = await fetch(`${DB_URL}/entries/${currentSportId}.json`);
+    const entries = await res.json();
+    if (!entries) return;
+
+    updateTeamRankingMarquee(entries);
+    const validList = groupEntriesToEvents(entries);
+
+    validList.forEach(ev => {
+      const sig = `${ev.first?.name || ''}|${ev.second?.name || ''}|${ev.third?.name || ''}`;
+      const oldSig = eventSignatures[ev.key];
+
+      const existingIdx = completedEvents.findIndex(x => x.key === ev.key);
+      if (existingIdx !== -1) completedEvents[existingIdx] = ev;
+      else completedEvents.push(ev);
+
+      if (oldSig !== sig) {
+        eventSignatures[ev.key] = sig;
+        if (!firstLoad) {
+          if (pendingBreakingMap[ev.key]) clearTimeout(pendingBreakingMap[ev.key]);
+          pendingBreakingMap[ev.key] = setTimeout(() => {
+            const latestEv = completedEvents.find(x => x.key === ev.key);
+            if (latestEv) liveUpdateQueue.push(latestEv);
+            delete pendingBreakingMap[ev.key];
+          }, 8000);
+        }
+      }
+    });
+  } catch (e) { console.error(e); }
+}
+
+setInterval(() => fetchEntries(false), 3000);
+
+function wait(ms, runId) {
+  return new Promise(resolve => setTimeout(() => resolve(runId === activeRunId), ms));
+}
+
+function createLetterAnimHTML(text) {
+  let segments;
+  if (typeof Intl !== 'undefined' && Intl.Segmenter) {
+    const segmenter = new Intl.Segmenter('bn', { granularity: 'grapheme' });
+    segments = Array.from(segmenter.segment(text), s => s.segment);
+  } else {
+    segments = Array.from(text);
+  }
+  return segments.map((ch, i) => 
+    `<span class="char-anim" style="animation-delay:${i * 0.03}s">${ch === ' ' ? '&nbsp;' : ch}</span>`
+  ).join('');
+}
+
+// ব্যানার দেখানো (Live Sport অথবা Upcoming Sport)
+async function showSportBanner(sportObj, runId, labelPrefix = "") {
+  if (!sportObj || runId !== activeRunId) return;
+  const stage = document.getElementById('stage');
+
+  playSoundEffect('banner');
+  stage.innerHTML = `
+    ${labelPrefix ? `<div class="sub-label">${labelPrefix}</div>` : ''}
+    <div class="sports-title">${sportObj.title}</div>`;
+  if (!(await wait(3000, runId))) return;
+
+  playSoundEffect('banner');
+  stage.innerHTML = `
+    <div class="sub-label">${labelPrefix ? labelPrefix + ' — ' : ''}আয়োজক</div>
+    <div class="sonar-bold">${createLetterAnimHTML(sportObj.organiser || '')}</div>`;
+  if (!(await wait(3000, runId))) return;
+
+  playSoundEffect('banner');
+  stage.innerHTML = `
+    <div class="sub-label">${labelPrefix ? labelPrefix + ' — ' : ''}স্থান ${sportObj.date ? '(' + sportObj.date + ')' : ''}</div>
+    <div class="sonar-bold" style="animation:zoomIn 0.5s ease-out;">${sportObj.venue || ''}</div>`;
+  await wait(3000, runId);
+}
+
+// ছবি থাকলে ছবি, না থাকলে ডিফল্ট অ্যাথলেট আইকন
+function getAvatarHTML(person) {
+  if (person && (person.photo || person.image)) {
+    return `<img src="${person.photo || person.image}" class="bp1-pic" alt="Pic">`;
+  }
+  return `<div class="bp1-pic">🏃</div>`;
+}
+
+// ব্লুপ্রিন্ট ১ (ছবি ১): Live Results & Update (মোট ১৪ সেকেন্ড, 1st->12s, 2nd->7s, 3rd->3s)
+async function showBlueprint1Result(ev, runId, bannerTitle = "Live Results & Update") {
+  if (!ev || runId !== activeRunId) return;
+  const stage = document.getElementById('stage');
+
+  stage.innerHTML = `
+    <div class="bp-top-banner">${bannerTitle}</div>
+    <div class="bp-event-banner">${ev.section} — ${ev.eventName}</div>
+    <div class="bp1-list">
+      ${ev.first ? `
+      <div class="bp1-row" id="rowPos1">
+        ${getAvatarHTML(ev.first)}
+        <div class="bp1-info">
+          <div class="bp1-name">${ev.first.name}</div>
+          <div class="bp1-school">${ev.first.school}</div>
+        </div>
+        <div class="bp1-pos pos-1">🥇 1st</div>
+      </div>` : ''}
+      ${ev.second ? `
+      <div class="bp1-row" id="rowPos2">
+        ${getAvatarHTML(ev.second)}
+        <div class="bp1-info">
+          <div class="bp1-name">${ev.second.name}</div>
+          <div class="bp1-school">${ev.second.school}</div>
+        </div>
+        <div class="bp1-pos pos-2">🥈 2nd</div>
+      </div>` : ''}
+      ${ev.third ? `
+      <div class="bp1-row" id="rowPos3">
+        ${getAvatarHTML(ev.third)}
+        <div class="bp1-info">
+          <div class="bp1-name">${ev.third.name}</div>
+          <div class="bp1-school">${ev.third.school}</div>
+        </div>
+        <div class="bp1-pos pos-3">🥉 3rd</div>
+      </div>` : ''}
+    </div>
+  `;
+
+  // t = 1s: 1st Position আসবে (থাকবে ১২ সেকেন্ড -> t=13s পর্যন্ত)
+  if (!(await wait(1000, runId))) return;
+  const r1 = document.getElementById('rowPos1');
+  if (r1) { r1.classList.add('show'); playSoundEffect('first'); }
+
+  // ৫ সেকেন্ড পর (t = 6s): 2nd Position আসবে (থাকবে ৭ সেকেন্ড -> t=13s পর্যন্ত)
+  if (!(await wait(5000, runId))) return;
+  const r2 = document.getElementById('rowPos2');
+  if (r2) { r2.classList.add('show'); playSoundEffect('second'); }
+
+  // 1st আসার ৯ সেকেন্ড পর (t = 10s): 3rd Position আসবে (থাকবে ৩ সেকেন্ড -> t=13s পর্যন্ত)
+  if (!(await wait(4000, runId))) return;
+  const r3 = document.getElementById('rowPos3');
+  if (r3) { r3.classList.add('show'); playSoundEffect('third'); }
+
+  // t = 13s: ৩টি রো একসাথে আউট হবে এবং t = 14s এ ব্যানার শেষ হবে
+  if (!(await wait(3000, runId))) return;
+  if (r1) r1.classList.remove('show');
+  if (r2) r2.classList.remove('show');
+  if (r3) r3.classList.remove('show');
+
+  await wait(1000, runId);
+}
+// ব্লুপ্রিন্ট ২ (ছবি ২): Breaking Updates (একের পর এক 1st -> 2nd -> 3rd বড় কার্ডে)
+async function showBlueprint2Breaking(ev, runId) {
+  if (!ev || runId !== activeRunId) return;
+  const stage = document.getElementById('stage');
+  const ranks = new Array(
+    { label: "🥇 1st Position", cls: "pos-1", data: ev.first, time: 4500, snd: 'breaking' },
+    { label: "🥈 2nd Position", cls: "pos-2", data: ev.second, time: 3500, snd: 'second' },
+    { label: "🥉 3rd Position", cls: "pos-3", data: ev.third, time: 3500, snd: 'third' }
+  ).filter(r => r.data);
+
+  for (const r of ranks) {
+    if (runId !== activeRunId) return;
+    playSoundEffect(r.snd);
+    stage.innerHTML = `
+      <div class="bp-top-banner">⚡ Breaking Updates ⚡</div>
+      <div class="bp-event-banner">${ev.section} — ${ev.eventName}</div>
+      <div class="bp2-card">
+        <div class="bp2-pos ${r.cls}">${r.label}</div>
+        <div class="bp2-name">${r.data.name}</div>
+        <div class="bp2-school">${r.data.school}</div>
+      </div>
+    `;
+    if (!(await wait(r.time, runId))) return;
+  }
+}
+
+// মূল ব্রডকাস্ট লুপ (Live Results + Breaking 6-3-2-2 + Upcoming Sports + Past Sports Results)
+async function startBroadcastLoop(runId) {
+  let liveEvIdx = 0;
+  let upIdx = 0;
+  let pastEvIdx = 0;
+
+  while (runId === activeRunId) {
+    // ১. লাইভ ব্রেকিং আপডেট এলে ব্লুপ্রিন্ট ২ অনুযায়ী ৬ -> ৩ -> ২ -> ২ চক্র চলবে
+    if (liveUpdateQueue.length > 0) {
+      let currentBreaking = liveUpdateQueue.shift();
+      const pattern = new Array(6, 3, 2, 2);
+      let step = 0;
+
+      while (step < pattern.length && runId === activeRunId) {
+        if (step > 0) {
+          const curSport = liveSports.find(s => s.id === currentSportId);
+          await showSportBanner(curSport, runId);
+          if (runId !== activeRunId) return;
+          if (liveUpdateQueue.length > 0) {
+            currentBreaking = liveUpdateQueue.shift();
+            step = 0; continue;
+          }
+        }
+        let interrupted = false;
+        for (let r = 0; r < pattern[step]; r++) {
+          if (runId !== activeRunId) return;
+          if (liveUpdateQueue.length > 0) {
+            currentBreaking = liveUpdateQueue.shift();
+            step = 0; interrupted = true; break;
+          }
+          await showBlueprint2Breaking(currentBreaking, runId);
+        }
+        if (!interrupted) step++;
+      }
+      continue;
+    }
+
+    // ২. চলমান স্পোর্টসের ব্যানার
+    const curSport = liveSports.find(s => s.id === currentSportId);
+    await showSportBanner(curSport, runId);
+    if (liveUpdateQueue.length > 0 || runId !== activeRunId) continue;
+
+    // ৩. চলমান স্পোর্টসের রেজাল্ট (ব্লুপ্রিন্ট ১ অনুযায়ী)
+    if (completedEvents.length > 0) {
+      if (liveEvIdx >= completedEvents.length) liveEvIdx = 0;
+      await showBlueprint1Result(completedEvents[liveEvIdx], runId, "Live Results & Update");
+      liveEvIdx++;
+      if (liveUpdateQueue.length > 0 || runId !== activeRunId) continue;
+    }
+
+    // ৪. Upcoming Sports দেখানো (Name, Organiser, Venue)
+    if (upcomingSports.length > 0) {
+      if (upIdx >= upcomingSports.length) upIdx = 0;
+      await showSportBanner(upcomingSports[upIdx], runId, "📅 UPCOMING SPORTS");
+      upIdx++;
+      if (liveUpdateQueue.length > 0 || runId !== activeRunId) continue;
+    }
+
+        // ৩. চলমান আজকের লাইভ স্পোর্টসের রেজাল্ট দেখানো (এটিকে সর্বোচ্চ গুরুত্ব দেওয়া হবে)
+    if (completedEvents.length > 0) {
+      if (liveEvIdx >= completedEvents.length) liveEvIdx = 0;
+      await showBlueprint1Result(completedEvents[liveEvIdx], runId, "Live Results & Update");
+      liveEvIdx++;
+      if (liveUpdateQueue.length > 0 || runId !== activeRunId) continue;
+    }
+
+    // ৪. Upcoming Sports দেখানো (যদি থাকে)
+    if (upcomingSports.length > 0) {
+      if (upIdx >= upcomingSports.length) upIdx = 0;
+      await showSportBanner(upcomingSports[upIdx], runId, "📅 UPCOMING SPORTS");
+      upIdx++;
+      if (liveUpdateQueue.length > 0 || runId !== activeRunId) continue;
+    }
+
+    // ৫. পুরনো স্পোর্টসের রেজাল্ট শুধুমাত্র তখনই দেখাবে যখন আজকের লাইভ স্পোর্টসের কোনো রেজাল্ট এখনো তৈরি হয়নি
+    if (completedEvents.length === 0 && pastEventsPool.length > 0) {
+      if (pastEvIdx >= pastEventsPool.length) pastEvIdx = 0;
+      const pEv = pastEventsPool[pastEvIdx];
+      await showBlueprint1Result(pEv, runId, `🏆 ${pEv.sportTitle} (Results)`);
+      pastEvIdx++;
+    }
+
+  }
+}
+let lastMarqueeSignature = "";
+
+function updateTeamRankingMarquee(entries) {
+  const track = document.getElementById('rankMarqueeTrack');
+  if (!track || !entries) return;
+
+  const stats = {};
+  Object.values(entries).forEach(item => {
+    const team = (item.school || '').trim();
+    if (!team) return;
+    if (!stats[team]) stats[team] = { name: team, m1: 0, m2: 0, m3: 0 };
+    const r = String(item.rank || '').trim();
+    if (r === '1') stats[team].m1++;
+    else if (r === '2') stats[team].m2++;
+    else if (r === '3') stats[team].m3++;
+  });
+
+  const ranked = Object.values(stats)
+    .filter(t => t.m1 + t.m2 + t.m3 > 0)
+    .sort((a, b) => (b.m1 - a.m1) || (b.m2 - a.m2) || (b.m3 - a.m3));
+
+  if (ranked.length === 0) {
+    if (lastMarqueeSignature !== "EMPTY") {
+      lastMarqueeSignature = "EMPTY";
+      track.innerHTML = `<div class="rank-cell">এখনো কোনো দলের পদক তালিকা তৈরি হয়নি</div>`;
+    }
+    return;
+  }
+
+  const currentSig = JSON.stringify(ranked);
+  if (currentSig === lastMarqueeSignature) return;
+  lastMarqueeSignature = currentSig;
+
+  const cellsHTML = ranked.map((t, idx) => `
+    <div class="rank-cell">
+      <span class="rc-pos">#${idx + 1}</span>
+      <strong>${t.name}</strong>
+      <span>|</span>
+      <span style="color:#ffd700;font-weight:700;">🥇 1st: ${t.m1}</span>
+      <span style="color:#e2e8f0;font-weight:700;">🥈 2nd: ${t.m2}</span>
+      <span style="color:#f59e0b;font-weight:700;">🥉 3rd: ${t.m3}</span>
+    </div>
+  `).join('');
+
+  const durationSec = Math.max(45, ranked.length * 6);
+  track.style.animationDuration = `${durationSec}s`;
+  track.innerHTML = cellsHTML + cellsHTML;
+}
+
+// === সাউন্ড সিস্টেম ===
+let audioCtx = null;
+let isSoundOn = true;
+let bgBeatTimer = null;
+
+function initAudioSystem() {
+  if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  if (audioCtx.state === 'suspended') audioCtx.resume().then(updateSoundBtnUI);
+  else updateSoundBtnUI();
+  startBgPulse();
+}
+
+function updateSoundBtnUI() {
+  const btn = document.getElementById('soundToggleBtn');
+  if (!btn) return;
+  if (isSoundOn && audioCtx && audioCtx.state === 'running') {
+    btn.innerHTML = '🔊 Sound ON'; btn.style.background = '#16a34a';
+  } else if (isSoundOn) {
+    btn.innerHTML = '🔈 Tap Sound'; btn.style.background = '#d97706';
+  } else {
+    btn.innerHTML = '🔇 Sound OFF'; btn.style.background = '#ff3b30';
+  }
+}
+
+function toggleAudio() {
+  if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  if (audioCtx.state === 'suspended') { audioCtx.resume(); isSoundOn = true; }
+  else isSoundOn = !isSoundOn;
+  updateSoundBtnUI();
+  if (isSoundOn) startBgPulse();
+  else if (bgBeatTimer) clearInterval(bgBeatTimer);
+}
+
+window.addEventListener('load', initAudioSystem);
+document.addEventListener('click', () => {
+  if (isSoundOn && audioCtx && audioCtx.state === 'suspended') audioCtx.resume().then(updateSoundBtnUI);
+});
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) {
+    if (audioCtx && audioCtx.state === 'running') audioCtx.suspend();
+    if (bgBeatTimer) clearInterval(bgBeatTimer);
+  } else if (isSoundOn && audioCtx) {
+    audioCtx.resume().then(() => { updateSoundBtnUI(); startBgPulse(); });
+  }
+});
+window.addEventListener('pagehide', () => {
+  if (bgBeatTimer) clearInterval(bgBeatTimer);
+  if (audioCtx) audioCtx.close();
+});
+
+function startBgPulse() {
+  if (bgBeatTimer) clearInterval(bgBeatTimer);
+  let step = 0;
+  const bassNotes = new Array(110.00, 110.00, 130.81, 146.83, 110.00, 110.00, 164.81, 146.83);
+  bgBeatTimer = setInterval(() => {
+    if (!isSoundOn || !audioCtx || audioCtx.state !== 'running' || document.hidden) return;
+    const now = audioCtx.currentTime;
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.type = 'triangle';
+    osc.frequency.setValueAtTime(bassNotes[step % bassNotes.length], now);
+    gain.gain.setValueAtTime(0.04, now);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.35);
+    osc.connect(gain); gain.connect(audioCtx.destination);
+    osc.start(now); osc.stop(now + 0.35);
+    step++;
+  }, 450);
+}
+
+function playSoundEffect(type) {
+  if (!isSoundOn || !audioCtx || audioCtx.state !== 'running') return;
+  const now = audioCtx.currentTime;
+  const patterns = {
+    breaking: { freqs: new Array(587.33, 880, 587.33, 880, 1174.66), gap: 0.08, dur: 0.35, wave: 'sawtooth', vol: 0.09 },
+    first:    { freqs: new Array(523.25, 659.25, 783.99, 1046.50), gap: 0.10, dur: 0.45, wave: 'triangle', vol: 0.10 },
+    second:   { freqs: new Array(440.00, 554.37, 659.25), gap: 0.11, dur: 0.35, wave: 'sine', vol: 0.08 },
+    third:    { freqs: new Array(392.00, 493.88, 587.33), gap: 0.11, dur: 0.35, wave: 'sine', vol: 0.07 },
+    banner:   { freqs: new Array(329.63, 440.00), gap: 0.07, dur: 0.25, wave: 'sine', vol: 0.04 }
+  };
+  const p = patterns[type] || patterns.banner;
+  p.freqs.forEach((f, idx) => {
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.type = p.wave;
+    const t = now + (idx * p.gap);
+    osc.frequency.setValueAtTime(f, t);
+    gain.gain.setValueAtTime(p.vol, t);
+    gain.gain.exponentialRampToValueAtTime(0.001, t + p.dur);
+    osc.connect(gain); gain.connect(audioCtx.destination);
+    osc.start(t); osc.stop(t + p.dur);
+  });
+}
+
+initLive();
+</script>
+</body>
+</html>
