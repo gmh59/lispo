@@ -5,13 +5,13 @@ import { getDatabase } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-
 
 // আপনার LiSpo প্রজেক্টের কনফিগারেশন (apiKey-এর শেষের অংশটি আপনার Firebase Console থেকে মিলিয়ে নেবেন)
 const firebaseConfig = {
-  apiKey: "AIzaSyCwqyyj3qm0lr0jPD-Cb-_uDuguQ1vs16c",
-  authDomain: "lispo-us.firebaseapp.com",
-  projectId: "lispo-us",
-  storageBucket: "lispo-us.firebasestorage.app",
-  messagingSenderId: "1041884930018",
-  appId: "1:1041884930018:web:c5635fb323273d4c4be3bb",
-  measurementId: "G-K5VXRH42M8"
+  apiKey: "AIzaSyDtv4xG3Ok-oyqwNf-AJF2oBV6oeMy9rbU",
+  authDomain: "lispo-2.firebaseapp.com",
+  projectId: "lispo-2",
+  storageBucket: "lispo-2.firebasestorage.app",
+  messagingSenderId: "523396272822",
+  appId: "1:523396272822:web:9fc91b9508fd8df96bcc17",
+  measurementId: "G-XKLK3FLFDV"
 };
 
 // Initialize Firebase
