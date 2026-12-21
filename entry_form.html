@@ -238,15 +238,26 @@ document.getElementById('loadByRefBtn').onclick = async function() {
 document.getElementById('rowPhotoInput').addEventListener('change', function() {
   const file = this.files[0];
   if (!file || !activePhotoRow) return;
-  if (file.size > 600 * 1024) return alert("❌ সর্বোচ্চ 600KB-এর মধ্যে পাসপোর্ট সাইজ ছবি দিন!");
   const reader = new FileReader();
   reader.onload = function(e) {
-    activePhotoRow.dataset.photo = e.target.result;
-    activePhotoRow.querySelector('.pic-preview-box').innerHTML = '<img src="' + e.target.result + '" class="thumb-preview" alt="Pic">';
-    activePhotoRow.querySelector('.pic-btn').style.display = 'none';
+    const img = new Image();
+    img.onload = function() {
+      const canvas = document.createElement('canvas');
+      const maxW = 180;
+      const scale = maxW / img.width;
+      canvas.width = maxW;
+      canvas.height = img.height * scale;
+      canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
+      const compressedBase64 = canvas.toDataURL('image/jpeg', 0.65);
+      activePhotoRow.dataset.photo = compressedBase64;
+      activePhotoRow.querySelector('.pic-preview-box').innerHTML = '<img src="' + compressedBase64 + '" class="thumb-preview" alt="Pic">';
+      activePhotoRow.querySelector('.pic-btn').style.display = 'none';
+    };
+    img.src = e.target.result;
   };
   reader.readAsDataURL(file);
 });
+
 
 async function loadSportsHeader() {
   buildFormTable();
