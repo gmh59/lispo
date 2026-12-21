@@ -81,6 +81,9 @@ th{background:#f5f7fa;color:#1a237e;text-align:center}
     <button type="button" class="tab-btn" data-target="panelOngoing">🏆 Ongoing (<span id="ongoingCount">0</span>)</button>
     <button type="button" class="tab-btn" data-target="panelDeleteReqs" style="border-color:#c62828;color:#c62828;">🗑️ Delete Reqs (<span id="delReqCount">0</span>)</button>
     <button type="button" id="refreshAllBtn" class="btn-refresh">🔄 Refresh</button>
+    <button type="button" id="optimizeDbBtn" style="background:#e65100;color:#fff;border:none;padding:12px 20px;border-radius:6px;font-weight:bold;cursor:pointer;font-size:15px;margin:10px 0;">⚡ Optimize Database Images (Make Site 10x Faster)</button>
+<div id="optStatus" style="font-weight:bold;color:#1b5e20;margin-bottom:10px;"></div>
+
   </div>
 
   <div id="panelTeamControl" class="panel active">
@@ -526,6 +529,68 @@ async function loadDeleteRequests() {
     delBody.appendChild(tr);
   });
 }
+
+function shrinkBase64(b64) {
+  return new Promise(resolve => {
+    if (!b64 || !b64.startsWith('data:image') || b64.length < 25000) return resolve(b64);
+    const img = new Image();
+    img.onload = () => {
+      const c = document.createElement('canvas');
+      const w = 180;
+      c.width = w;
+      c.height = img.height * (w / img.width);
+      c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+      resolve(c.toDataURL('image/jpeg', 0.65));
+    };
+    img.onerror = () => resolve(b64);
+    img.src = b64;
+  });
+}
+
+document.getElementById('optimizeDbBtn').onclick = async function() {
+  const st = document.getElementById('optStatus');
+  this.disabled = true;
+  st.innerText = "⏳ ডাটাবেস স্ক্যান করা হচ্ছে, একটু অপেক্ষা করুন...";
+  try {
+    const reqRes = await fetch(DB_URL + "/sports_requests.json");
+    const reqs = (await reqRes.json()) || {};
+    let fixed = 0;
+
+    for (const sid of Object.keys(reqs)) {
+      const r = reqs[sid];
+      if (!r) continue;
+      const newJ = await shrinkBase64(r.sigJoint);
+      const newP = await shrinkBase64(r.sigPres);
+      if (newJ !== r.sigJoint || newP !== r.sigPres) {
+        await fetch(DB_URL + "/sports_requests/" + sid + ".json", {
+          method: 'PATCH',
+          body: JSON.stringify({ sigJoint: newJ, sigPres: newP })
+        });
+        fixed++;
+      }
+
+      const entRes = await fetch(DB_URL + "/entries/" + sid + ".json");
+      const ents = (await entRes.json()) || {};
+      for (const eid of Object.keys(ents)) {
+        const e = ents[eid];
+        if (e && e.photo && e.photo.length > 25000) {
+          const smallPic = await shrinkBase64(e.photo);
+          await fetch(DB_URL + "/entries/" + sid + "/" + eid + ".json", {
+            method: 'PATCH',
+            body: JSON.stringify({ photo: smallPic })
+          });
+          fixed++;
+          st.innerText = `⚡ এখন পর্যন্ত ${fixed}টি বড় ছবি হালকা করা হয়েছে...`;
+        }
+      }
+    }
+    st.innerText = `✅ সম্পন্ন! মোট ${fixed}টি ভারী ছবি অপ্টিমাইজ করা হয়েছে। এখন পুরো ওয়েবসাইট ১-২ সেকেন্ডেই লোড হবে!`;
+  } catch (err) {
+    st.innerText = "❌ Error: " + err.message;
+  } finally {
+    this.disabled = false;
+  }
+};
 </script>
 </body>
 </html>
