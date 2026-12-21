@@ -70,14 +70,15 @@ table.web-table th{background:#ffe0b2;color:#bf360c;text-align:center;font-weigh
   <a href="view_teams.html" class="nav-btn">View Teams</a>
   <a href="competitor_profile.html" class="nav-btn">Competitor Profile</a>
 </div>
-
-  <div class="container screen-only">
+<div class="container screen-only">
   <div class="card">
     <h3 style="margin-top:0;color:#bf360c;">অংশগ্রহণকারী সার্কেলের জন্য অনলাইন ফর্ম লিংক</h3>
     <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;">
       <input type="text" id="shareFormUrl" readonly class="std-input" style="flex:1;min-width:220px;background:#f9f9f9;">
       <button type="button" id="copyLinkBtn" class="btn-blue">📋 Copy Link</button>
-      <button type="button" id="openUniqueBtn" class="btn-primary" style="background:#00695c;">📊 School Wise Total Competitor</button>
+      <button type="button" id="openUniqueBtn" class="btn-primary" style="background:#00695c;">📊 Total Competitor</button>
+      <button type="button" id="toggleFormLockBtn" class="btn-saffron">🔓 Form Edit: UNLOCKED</button>
+
     </div>
 
     <div style="background:#fff3e0;border:1.5px dashed #e65100;padding:10px 14px;border-radius:6px;margin-bottom:15px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
@@ -95,7 +96,7 @@ table.web-table th{background:#ffe0b2;color:#bf360c;text-align:center;font-weigh
         <select id="teamSelect" style="min-width:250px;font-weight:bold;"><option value="">-- Select Circle Here --</option></select>
       </div>
       <div class="team-row">
-        Name of the Circle:- <input type="text" id="fTeam" placeholder="ENTER CIRCLE NAME">
+        Circle Name :- <input type="text" id="fTeam" placeholder="ENTER CIRCLE OR TEAM NAME">
       </div>
       <input type="file" id="rowPhotoInput" accept="image/*" style="display:none;">
       <div class="table-wrap">
@@ -119,7 +120,7 @@ table.web-table th{background:#ffe0b2;color:#bf360c;text-align:center;font-weigh
       </div>
       <div class="footer-grid">
         <div>
-          <div>Name of the Coordinator:- <input type="text" id="fCoordName" placeholder="COORDINATOR FULL NAME"></div>
+          <div>Coordinator Name :- <input type="text" id="fCoordName" placeholder="COORDINATOR FULL NAME"></div>
           <div style="margin-top:6px;">Mobile Number :- <input type="number" id="fCoordPhone" placeholder="10 DIGIT MOBILE NO"></div>
         </div>
       </div>
@@ -410,9 +411,9 @@ function generateSixA4Pages(isBlankMode) {
       allPagesHtml +=
         '<div class="a4-group-page">' +
           '<div><div class="p-header"><div class="p-motto">“শরীরমাদ্যং খলু ধর্মসাধনম্”</div><h2 class="p-title">' + (adminData.title || 'ANNUAL SPORTS MEET').toUpperCase() + '</h2><p class="p-meta">Organised By: ' + (adminData.organiser || '') + ' | Venue: ' + (adminData.venue || '') + ' | Date: ' + (adminData.date || '') + ' | ID: ' + adminData.sportsId + '</p></div>' +
-          '<div class="p-subbar"><span>Name of the Circle: ' + teamVal + '</span><span>Group: ' + g.group + '</span></div>' +
+          '<div class="p-subbar"><span>Circle / Team Name: ' + teamVal + '</span><span>Group: ' + g.group + '</span></div>' +
           '<table class="print-table"><thead><tr><th style="width:15%;">Events</th><th colspan="2" style="width:60%;">Competitor Details</th><th style="width:8%;">Shoe</th><th style="width:17%;">Passport Picture</th></tr></thead><tbody>' + rowsHtml + '</tbody></table></div>' +
-          '<div class="p-footer"><div><div>Name of the Coordinator: ' + coordName + '</div><div style="margin-top:4px;">Mobile Number: ' + coordPhone + '</div></div><div class="p-sig">Signature of Coordinator with Seal</div></div>' +
+          '<div class="p-footer"><div><div>Coordinator Name: ' + coordName + '</div><div style="margin-top:4px;">Mobile Number: ' + coordPhone + '</div></div><div class="p-sig">Signature of Coordinator with Seal</div></div>' +
         '</div>';
     });
 
@@ -438,6 +439,42 @@ function generateSixA4Pages(isBlankMode) {
 
 document.getElementById('printFilledBtn').onclick = () => generateSixA4Pages(false);
 document.getElementById('printBlankBtn').onclick = () => generateSixA4Pages(true);
+
+const lockToggleBtn = document.getElementById('toggleFormLockBtn');
+let isFormLockedAdmin = false;
+
+async function syncFormLockStatus() {
+  try {
+    const r = await fetch(DB_URL + "/sports_requests/" + adminData.sportsId + "/isFormLocked.json?t=" + Date.now());
+    isFormLockedAdmin = (await r.json()) === true;
+    if (isFormLockedAdmin) {
+      lockToggleBtn.innerText = "🔒 Form Edit: LOCKED (Click to Unlock)";
+      lockToggleBtn.style.background = "#b71c1c";
+    } else {
+      lockToggleBtn.innerText = "🔓 Form Edit: UNLOCKED (Click to Lock)";
+      lockToggleBtn.style.background = "#2e7d32";
+    }
+  } catch (e) {}
+}
+syncFormLockStatus();
+
+lockToggleBtn.onclick = async function() {
+  const nextState = !isFormLockedAdmin;
+  const msg = nextState
+    ? "⚠️ আপনি কি অংশগ্রহণকারীদের জন্য ফর্ম এডিট LOCK করতে চান? লক করলে কেউ Reference Number দিয়ে আর এডিট করতে পারবে না।"
+    : "✅ আপনি কি আবার ফর্ম এডিট UNLOCK করতে চান?";
+  if (!confirm(msg)) return;
+
+  this.innerText = "Updating...";
+  await fetch(DB_URL + "/sports_requests/" + adminData.sportsId + ".json", {
+    method: 'PATCH',
+    body: JSON.stringify({ isFormLocked: nextState })
+  });
+  await syncFormLockStatus();
+  alert(nextState ? "🔒 ফর্ম এডিট LOCK করা হয়েছে!" : "🔓 ফর্ম এডিট UNLOCK করা হয়েছে!");
+};
+
+  
 loadAll();
 </script>
 </body>
