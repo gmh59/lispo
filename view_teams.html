@@ -1,74 +1,328 @@
 <!DOCTYPE html>
-<html lang="bn">
+<html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>View Teams & Medal Tally - LiSpo</title>
+<title>Overall Score Sheet & Team Ranking - LiSpo</title>
 <style>
-body{font-family:sans-serif;margin:0;background:#f0f4f8;color:#222}
-.top-header{background:#e96b0b;color:#fff;padding:14px 20px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px}
-.nav-tabs{background:#f26f12;padding:8px 15px;display:flex;gap:8px;flex-wrap:wrap}
-.nav-btn{background:rgba(255,255,255,0.15);color:#fff;text-decoration:none;padding:8px 14px;border-radius:4px;font-weight:bold;font-size:13px}
-.nav-btn.active{background:#fff;color:#1b5e20}
-.container{max-width:1050px;margin:18px auto;padding:0 12px}
-.card{background:#fff;padding:18px;border-radius:8px;box-shadow:0 2px 8px rgba(0,0,0,0.08)}
-table{width:100%;border-collapse:collapse;margin-top:10px;min-width:520px}
-th,td{border:1px solid #ccc;padding:9px;font-size:14px}
-th{background:#f1f8e9;color:#1b5e20;text-align:center}
+@page{size:A4 landscape;margin:4mm}
+body{font-family:sans-serif;margin:0;background:#fff8f1;color:#222}
+.top-header{background:linear-gradient(135deg,#d84315,#ef6c00);color:#fff;padding:12px 18px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px}
+.top-header h2{margin:0;font-size:19px}
+.top-header p{margin:3px 0 0;font-size:12px;opacity:0.95}
+.nav-tabs{background:#bf360c;padding:7px 15px;display:flex;gap:8px;flex-wrap:wrap}
+.nav-btn{background:rgba(255,255,255,0.15);color:#fff;text-decoration:none;padding:7px 13px;border-radius:4px;font-weight:bold;font-size:12.5px}
+.nav-btn.active{background:#fff;color:#bf360c}
+.container{max-width:1420px;margin:14px auto;padding:0 10px}
+.card{background:#fff;padding:14px;border-radius:8px;box-shadow:0 2px 10px rgba(216,67,21,0.1);border:1.5px solid #e65100}
+.action-bar{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:12px}
+.btn-saffron{background:#e65100;color:#fff;border:none;padding:8px 14px;border-radius:4px;cursor:pointer;font-weight:bold;font-size:12.5px}
+.btn-green{background:#2e7d32;color:#fff;border:none;padding:8px 14px;border-radius:4px;cursor:pointer;font-weight:bold;font-size:12.5px}
+.btn-blue{background:#1565c0;color:#fff;border:none;padding:8px 14px;border-radius:4px;cursor:pointer;font-weight:bold;font-size:12.5px}
+.sheet-header{text-align:center;margin-bottom:8px;border-bottom:1.5px solid #000;padding-bottom:5px}
+.sheet-header h3{margin:0;font-size:17px;color:#bf360c;text-transform:uppercase}
+.sheet-header p{margin:2px 0 0;font-size:12.5px;font-weight:bold;color:#333}
+.table-wrap{overflow-x:auto}
+table.score-table{width:100%;border-collapse:collapse;min-width:1180px}
+table.score-table th,table.score-table td{border:1px solid #000;padding:2px;font-size:10px;text-align:center;vertical-align:middle}
+table.score-table th{background:#ffe0b2;color:#000;font-weight:bold}
+.grp-hd{background:#ef6c00!important;color:#fff!important;font-size:11px!important}
+.gen-hd{background:#fff3e0!important;font-size:10px!important}
+.ev-vert{writing-mode:vertical-rl;transform:rotate(180deg);height:78px;white-space:nowrap;font-size:9px;padding:3px 1px;margin:auto}
+.sum-hd{background:#e8f5e9!important;color:#1b5e20!important}
+
+/* ক্যামেরার ছবির মতো সরু প্রস্থ ও লম্বা উচ্চতায় উপর-নিচ দলের নাম */
+.team-col{width:30px!important;min-width:30px!important;max-width:30px!important;padding:3px 1px!important;text-align:center!important;background:#fafafa;vertical-align:middle!important}
+.team-rot{writing-mode:vertical-rl;transform:rotate(180deg);height:115px;max-height:115px;white-space:normal;word-break:break-word;font-size:9.5px;font-weight:bold;margin:auto;display:flex;align-items:center;justify-content:center;line-height:1.1;text-align:center}
+.pt-cell{font-weight:bold;font-size:11px;height:115px}
+
+.tot-ath{background:#e3f2fd;font-weight:bold;color:#0d47a1}
+.tot-yg{background:#f3e5f5;font-weight:bold;color:#4a148c}
+.tot-rel{background:#fff3e0;font-weight:bold;color:#e65100}
+.tot-grand{background:#e8f5e9;font-weight:900;color:#1b5e20;font-size:11.5px!important}
+.rk-badge{font-weight:900;color:#b71c1c}
+.sig-row{display:none;justify-content:space-between;margin-top:28px;padding:0 20px;font-weight:bold;font-size:12px}
+
+@media print{
+  .no-print{display:none!important}
+  body{background:#fff}
+  .container{max-width:100%;margin:0;padding:0}
+  .card{box-shadow:none;border:none;padding:0}
+  table.score-table{min-width:100%;table-layout:fixed}
+  table.score-table th,table.score-table td{font-size:7.5px;padding:1px;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .ev-vert{height:58px;font-size:7px}
+  .team-col{width:22px!important;min-width:22px!important;max-width:22px!important;padding:2px 0!important}
+  .team-rot{height:95px;max-height:95px;font-size:8px;line-height:1.05}
+  .pt-cell{height:95px;font-size:8.5px}
+  .sig-row{display:flex!important}
+}
 </style>
 </head>
 <body>
-<div class="top-header">
-  <div><h2 id="sportTitle" style="margin:0;font-size:20px;">View Teams</h2><p id="sportSub" style="margin:4px 0 0;font-size:12.5px;"></p></div>
-  <a href="admin.html" style="background:#ff9800;color:#fff;text-decoration:none;padding:8px 14px;border-radius:4px;font-weight:bold;font-size:13px;">⬅️ Dashboard</a>
+
+<div class="top-header no-print">
+  <div>
+    <h2 id="sportTitle">Overall Score Sheet</h2>
+    <p id="sportSub">Loading...</p>
+  </div>
+  <a href="admin.html" style="background:#fff;color:#bf360c;text-decoration:none;padding:7px 13px;border-radius:4px;font-weight:bold;font-size:12.5px;">⬅️ Dashboard</a>
 </div>
-<div class="nav-tabs">
+
+<div class="nav-tabs no-print">
   <a href="admin.html" class="nav-btn">Dashboard</a>
   <a href="create_events.html" class="nav-btn">Create Events</a>
   <a href="view_teams.html" class="nav-btn active">View Teams</a>
   <a href="competitor_profile.html" class="nav-btn">Competitor Profile</a>
+  <a href="event_management.html" class="nav-btn">Event Management</a>
 </div>
 <div class="container">
   <div class="card">
-    <h3 style="margin-top:0;color:#1b5e20;">🏆 বিদ্যালয় / দল অনুযায়ী পদক তালিকা (Rank অনুযায়ী)</h3>
-    <div style="overflow-x:auto;">
-      <table>
-        <thead><tr><th style="width:70px;">Rank</th><th style="text-align:left;">দল / বিদ্যালয়ের নাম</th><th style="width:70px;">🥇 1st</th><th style="width:70px;">🥈 2nd</th><th style="width:70px;">🥉 3rd</th><th style="width:80px;">Total</th></tr></thead>
-        <tbody id="teamsBody"><tr><td colspan="6" style="text-align:center;">লোড হচ্ছে...</td></tr></tbody>
+    <div class="action-bar no-print">
+      <div style="font-weight:bold;color:#bf360c;font-size:14px;">🏆 LIVE OVERALL SCORE SHEET &amp; TEAM RANKING</div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <button type="button" id="refreshBtn" class="btn-blue">🔄 Refresh Points</button>
+        <button type="button" id="dlExcelBtn" class="btn-green">📊 Download Excel (CSV)</button>
+        <button type="button" id="dlPdfBtn" class="btn-saffron">📥 Download Score Sheet PDF (A4)</button>
+      </div>
+    </div>
+
+    <div class="sheet-header">
+      <h3 id="sheetSportName">ANNUAL SPORTS MEET</h3>
+      <p id="sheetSubTitle">SCORE SHEET (OVERALL) — Organised By: ...</p>
+    </div>
+
+    <div class="table-wrap">
+      <table class="score-table" id="overallScoreTable">
+        <thead id="scoreThead"></thead>
+        <tbody id="scoreTbody">
+          <tr><td colspan="39" style="padding:20px;">স্কোর শিট লোড হচ্ছে...</td></tr>
+        </tbody>
       </table>
+    </div>
+
+    <div class="sig-row">
+      <div>Signature of Scorer / Tabulator</div>
+      <div>Signature of Coordinator</div>
+      <div>Signature of President</div>
     </div>
   </div>
 </div>
+
 <script>
-const DB_URL = "https://live-sports-49b3c-default-rtdb.firebaseio.com";
+const DB_URL = "https://lispo8609-default-rtdb.firebaseio.com";
 const adminData = JSON.parse(localStorage.getItem('lispoAdmin') || 'null');
 if (!adminData || !adminData.sportsId) window.location.href = 'index.html';
 
-document.getElementById('sportTitle').innerText = adminData.title || 'View Teams';
+document.getElementById('sportTitle').innerText = adminData.title || 'Overall Score Sheet';
 document.getElementById('sportSub').innerText = "Organiser: " + (adminData.organiser || '') + " | ID: " + adminData.sportsId;
+document.getElementById('sheetSportName').innerText = adminData.title || 'ANNUAL SPORTS MEET';
+document.getElementById('sheetSubTitle').innerText = "SCORE SHEET (OVERALL) | Organised By: " + (adminData.organiser || '') + " | Venue: " + (adminData.venue || '');
 
-(async function() {
-  const res = await fetch(DB_URL + "/entries/" + adminData.sportsId + ".json?t=" + Date.now());
-  const data = await res.json() || {};
-  const entries = Object.values(data);
-  const map = {};
-  entries.forEach(e => {
-    if (!e || !e.school) return;
-    const t = e.school.trim();
-    if (!map[t]) map[t] = { school: t, first: 0, second: 0, third: 0, total: 0 };
-    if (e.rank == "1") { map[t].first++; map[t].total++; }
-    else if (e.rank == "2") { map[t].second++; map[t].total++; }
-    else if (e.rank == "3") { map[t].third++; map[t].total++; }
+const scoreColumns = [
+  // GROUP A - BOYS
+  { grp: "GROUP - A", gen: "BOYS", sec: "Boys 'A'", oldSec: "বালক 'ক'", ev: "75m Run", oldEv: "৭৫ মিটার দৌড়", label: "75m Run", cat: "ATH" },
+  { grp: "GROUP - A", gen: "BOYS", sec: "Boys 'A'", oldSec: "বালক 'ক'", ev: "Long Jump", oldEv: "দীর্ঘ লম্ফন", label: "Long Jump", cat: "ATH" },
+  { grp: "GROUP - A", gen: "BOYS", sec: "Boys 'A'", oldSec: "বালক 'ক'", ev: "Shuttle Race", oldEv: "আলু দৌড়", label: "Shuttle Race", cat: "ATH" },
+  { grp: "GROUP - A", gen: "BOYS", sec: "Boys 'A'", oldSec: "বালক 'ক'", ev: "Yoga", oldEv: "যোগা", label: "Yoga", cat: "YG" },
+  // GROUP A - GIRLS
+  { grp: "GROUP - A", gen: "GIRLS", sec: "Girls 'A'", oldSec: "বালিকা 'ক'", ev: "75m Run", oldEv: "৭৫ মিটার দৌড়", label: "75m Run", cat: "ATH" },
+  { grp: "GROUP - A", gen: "GIRLS", sec: "Girls 'A'", oldSec: "বালিকা 'ক'", ev: "Long Jump", oldEv: "দীর্ঘ লম্ফন", label: "Long Jump", cat: "ATH" },
+  { grp: "GROUP - A", gen: "GIRLS", sec: "Girls 'A'", oldSec: "বালিকা 'ক'", ev: "Shuttle Race", oldEv: "আলু দৌড়", label: "Shuttle Race", cat: "ATH" },
+  { grp: "GROUP - A", gen: "GIRLS", sec: "Girls 'A'", oldSec: "বালিকা 'ক'", ev: "Yoga", oldEv: "যোগা", label: "Yoga", cat: "YG" },
+
+  // GROUP B - BOYS
+  { grp: "GROUP - B", gen: "BOYS", sec: "Boys 'B'", oldSec: "বালক 'খ'", ev: "100m Run", oldEv: "১০০ মিটার দৌড়", label: "100m Run", cat: "ATH" },
+  { grp: "GROUP - B", gen: "BOYS", sec: "Boys 'B'", oldSec: "বালক 'খ'", ev: "200m Run", oldEv: "২০০ মিটার দৌড়", label: "200m Run", cat: "ATH" },
+  { grp: "GROUP - B", gen: "BOYS", sec: "Boys 'B'", oldSec: "বালক 'খ'", ev: "High Jump", oldEv: "উচ্চ লম্ফন", label: "High Jump", cat: "ATH" },
+  { grp: "GROUP - B", gen: "BOYS", sec: "Boys 'B'", oldSec: "বালক 'খ'", ev: "Long Jump", oldEv: "দীর্ঘ লম্ফন", label: "Long Jump", cat: "ATH" },
+  { grp: "GROUP - B", gen: "BOYS", sec: "Boys 'B'", oldSec: "বালক 'খ'", ev: "Yoga", oldEv: "যোগা", label: "Yoga", cat: "YG" },
+  { grp: "GROUP - B", gen: "BOYS", sec: "Boys 'B'", oldSec: "বালক 'খ'", ev: "Gymnastics", oldEv: "জিমন্যাস্টিক", label: "Gymnastics", cat: "YG" },
+  // GROUP B - GIRLS
+  { grp: "GROUP - B", gen: "GIRLS", sec: "Girls 'B'", oldSec: "বালিকা 'খ'", ev: "100m Run", oldEv: "১০০ মিটার দৌড়", label: "100m Run", cat: "ATH" },
+  { grp: "GROUP - B", gen: "GIRLS", sec: "Girls 'B'", oldSec: "বালিকা 'খ'", ev: "200m Run", oldEv: "২০০ মিটার দৌড়", label: "200m Run", cat: "ATH" },
+  { grp: "GROUP - B", gen: "GIRLS", sec: "Girls 'B'", oldSec: "বালিকা 'খ'", ev: "High Jump", oldEv: "উচ্চ লম্ফন", label: "High Jump", cat: "ATH" },
+  { grp: "GROUP - B", gen: "GIRLS", sec: "Girls 'B'", oldSec: "বালিকা 'খ'", ev: "Long Jump", oldEv: "দীর্ঘ লম্ফন", label: "Long Jump", cat: "ATH" },
+  { grp: "GROUP - B", gen: "GIRLS", sec: "Girls 'B'", oldSec: "বালিকা 'খ'", ev: "Yoga", oldEv: "যোগা", label: "Yoga", cat: "YG" },
+  { grp: "GROUP - B", gen: "GIRLS", sec: "Girls 'B'", oldSec: "বালিকা 'খ'", ev: "Gymnastics", oldEv: "জিমন্যাস্টিক", label: "Gymnastics", cat: "YG" },
+
+  // GROUP C - BOYS
+  { grp: "GROUP - C", gen: "BOYS", sec: "Boys 'C'", oldSec: "বালক 'গ'", ev: "100m Run", oldEv: "১০০ মিটার দৌড়", label: "100m Run", cat: "ATH" },
+  { grp: "GROUP - C", gen: "BOYS", sec: "Boys 'C'", oldSec: "বালক 'গ'", ev: "200m Run", oldEv: "২০০ মিটার দৌড়", label: "200m Run", cat: "ATH" },
+  { grp: "GROUP - C", gen: "BOYS", sec: "Boys 'C'", oldSec: "বালক 'গ'", ev: "High Jump", oldEv: "উচ্চ লম্ফন", label: "High Jump", cat: "ATH" },
+  { grp: "GROUP - C", gen: "BOYS", sec: "Boys 'C'", oldSec: "বালক 'গ'", ev: "Long Jump", oldEv: "দীর্ঘ লম্ফন", label: "Long Jump", cat: "ATH" },
+  { grp: "GROUP - C", gen: "BOYS", sec: "Boys 'C'", oldSec: "বালক 'গ'", ev: "Yoga", oldEv: "যোগা", label: "Yoga", cat: "YG" },
+  { grp: "GROUP - C", gen: "BOYS", sec: "Boys 'C'", oldSec: "বালক 'গ'", ev: "Gymnastics", oldEv: "জিমন্যাস্টিক", label: "Gymnastics", cat: "YG" },
+  // GROUP C - GIRLS
+  { grp: "GROUP - C", gen: "GIRLS", sec: "Girls 'C'", oldSec: "বালিকা 'গ'", ev: "100m Run", oldEv: "১০০ মিটার দৌড়", label: "100m Run", cat: "ATH" },
+  { grp: "GROUP - C", gen: "GIRLS", sec: "Girls 'C'", oldSec: "বালিকা 'গ'", ev: "200m Run", oldEv: "২০০ মিটার দৌড়", label: "200m Run", cat: "ATH" },
+  { grp: "GROUP - C", gen: "GIRLS", sec: "Girls 'C'", oldSec: "বালিকা 'গ'", ev: "High Jump", oldEv: "উচ্চ লম্ফন", label: "High Jump", cat: "ATH" },
+  { grp: "GROUP - C", gen: "GIRLS", sec: "Girls 'C'", oldSec: "বালিকা 'গ'", ev: "Long Jump", oldEv: "দীর্ঘ লম্ফন", label: "Long Jump", cat: "ATH" },
+  { grp: "GROUP - C", gen: "GIRLS", sec: "Girls 'C'", oldSec: "বালিকা 'গ'", ev: "Yoga", oldEv: "যোগা", label: "Yoga", cat: "YG" },
+  { grp: "GROUP - C", gen: "GIRLS", sec: "Girls 'C'", oldSec: "বালিকা 'গ'", ev: "Gymnastics", oldEv: "জিমন্যাস্টিক", label: "Gymnastics", cat: "YG" },
+
+  // RELAY (B & C)
+  { grp: "RELAY", gen: "OPEN", sec: "Boys", oldSec: "বালক", ev: "Relay Race Boys", oldEv: "রিলে দৌড় বালক", label: "Relay Boys", cat: "REL" },
+  { grp: "RELAY", gen: "OPEN", sec: "Girls", oldSec: "বালিকা", ev: "Relay Race Girls", oldEv: "রিলে দৌড় বালিকা", label: "Relay Girls", cat: "REL" }
+];
+function buildTableHeader() {
+  const thead = document.getElementById('scoreThead');
+  thead.innerHTML = `
+    <tr>
+      <th rowspan="3" style="width:20px;">SL</th>
+      <th rowspan="3" class="team-col"><div class="team-rot" style="height:78px;">SUB-DIVISION</div></th>
+      <th colspan="8" class="grp-hd">GROUP - A</th>
+      <th colspan="12" class="grp-hd">GROUP - B</th>
+      <th colspan="12" class="grp-hd">GROUP - C</th>
+      <th colspan="2" class="grp-hd">RELAY</th>
+      <th rowspan="3" class="sum-hd" style="width:32px;"><div class="ev-vert">Athletics Total</div></th>
+      <th rowspan="3" class="sum-hd" style="width:32px;"><div class="ev-vert">Yoga &amp; Gym Total</div></th>
+      <th rowspan="3" class="sum-hd" style="width:28px;"><div class="ev-vert">Relay Total</div></th>
+      <th rowspan="3" class="sum-hd" style="width:34px;"><div class="ev-vert">GRAND TOTAL</div></th>
+      <th rowspan="3" class="sum-hd" style="width:32px;">RANK</th>
+    </tr>
+    <tr>
+      <th colspan="4" class="gen-hd">BOYS</th>
+      <th colspan="4" class="gen-hd">GIRLS</th>
+      <th colspan="6" class="gen-hd">BOYS</th>
+      <th colspan="6" class="gen-hd">GIRLS</th>
+      <th colspan="6" class="gen-hd">BOYS</th>
+      <th colspan="6" class="gen-hd">GIRLS</th>
+      <th colspan="2" class="gen-hd">B &amp; C</th>
+    </tr>
+    <tr>
+      ${scoreColumns.map(c => `<th><div class="ev-vert">${c.label}</div></th>`).join('')}
+    </tr>`;
+}
+
+let latestTeamRows = [];
+
+function getPoints(rank, cat) {
+  const r = Number(rank);
+  if (cat === 'REL') {
+    return r === 1 ? 8 : (r === 2 ? 5 : (r === 3 ? 3 : 0));
+  }
+  return r === 1 ? 5 : (r === 2 ? 3 : (r === 3 ? 2 : 0));
+}
+
+async function loadScoreSheet() {
+  buildTableHeader();
+  const tbody = document.getElementById('scoreTbody');
+  try {
+    const res = await fetch(DB_URL + "/entries/" + adminData.sportsId + ".json?t=" + Date.now());
+    const data = (await res.json()) || {};
+    const entries = Object.values(data).filter(Boolean);
+
+    const teamMap = {};
+    entries.forEach(e => {
+      if (!e.school) return;
+      const tName = e.school.trim().toUpperCase();
+      if (!teamMap[tName]) {
+        teamMap[tName] = {
+          team: tName,
+          colPts: new Array(scoreColumns.length).fill(0),
+          athTotal: 0,
+          ygTotal: 0,
+          relTotal: 0,
+          grandTotal: 0
+        };
+      }
+    });
+
+    entries.forEach(e => {
+      if (!e.school) return;
+      const r = Number(e.rank);
+      if (r !== 1 && r !== 2 && r !== 3) return;
+
+      const tName = e.school.trim().toUpperCase();
+      const sec = (e.section || '').trim();
+      const ev = (e.eventName || '').trim();
+
+      let colIdx = -1;
+      if (ev.toLowerCase().includes('relay') || ev.includes('রিলে')) {
+        const isGirl = sec.toLowerCase().includes('girl') || sec.includes('বালিকা') || ev.toLowerCase().includes('girl');
+        colIdx = scoreColumns.findIndex(c => c.cat === 'REL' && (isGirl ? c.sec === 'Girls' : c.sec === 'Boys'));
+      } else {
+        colIdx = scoreColumns.findIndex(c =>
+          (c.sec === sec || c.oldSec === sec) && (c.ev === ev || c.oldEv === ev)
+        );
+      }
+
+      if (colIdx !== -1 && teamMap[tName]) {
+        const pts = getPoints(r, scoreColumns[colIdx].cat);
+        teamMap[tName].colPts[colIdx] += pts;
+        if (scoreColumns[colIdx].cat === 'ATH') teamMap[tName].athTotal += pts;
+        else if (scoreColumns[colIdx].cat === 'YG') teamMap[tName].ygTotal += pts;
+        else if (scoreColumns[colIdx].cat === 'REL') teamMap[tName].relTotal += pts;
+        teamMap[tName].grandTotal += pts;
+      }
+    });
+
+    const sortedTeams = Object.values(teamMap).sort((a, b) =>
+      b.grandTotal - a.grandTotal || b.athTotal - a.athTotal || b.ygTotal - a.ygTotal
+    );
+    latestTeamRows = sortedTeams;
+
+    tbody.innerHTML = '';
+    if (sortedTeams.length === 0) {
+      tbody.innerHTML = '<tr><td colspan="39" style="padding:20px;">কোনো দলের তথ্য পাওয়া যায়নি।</td></tr>';
+      return;
+    }
+
+    let rankCounter = 0;
+    sortedTeams.forEach((row, idx) => {
+      let rkDisplay = '-';
+      let rowBg = '';
+      if (row.grandTotal > 0) {
+        rankCounter++;
+        rkDisplay = rankCounter === 1 ? '🏆 1st' : (rankCounter === 2 ? '🥈 2nd' : (rankCounter === 3 ? '🥉 3rd' : rankCounter + 'th'));
+        if (rankCounter === 1) rowBg = 'background:#fffde7;';
+      }
+
+      const cellsHtml = row.colPts.map(p => `<td class="pt-cell">${p > 0 ? p : ''}</td>`).join('');
+      tbody.innerHTML += `
+        <tr style="${rowBg}">
+          <td><strong>${idx + 1}</strong></td>
+          <td class="team-col"><div class="team-rot">${row.team}</div></td>
+          ${cellsHtml}
+          <td class="tot-ath">${row.athTotal}</td>
+          <td class="tot-yg">${row.ygTotal}</td>
+          <td class="tot-rel">${row.relTotal}</td>
+          <td class="tot-grand">${row.grandTotal}</td>
+          <td class="rk-badge">${rkDisplay}</td>
+        </tr>`;
+    });
+  } catch (err) {
+    tbody.innerHTML = `<tr><td colspan="39" style="color:red;">Error: ${err.message}</td></tr>`;
+  }
+}
+
+document.getElementById('refreshBtn').onclick = loadScoreSheet;
+document.getElementById('dlPdfBtn').onclick = () => window.print();
+
+document.getElementById('dlExcelBtn').onclick = function() {
+  if (latestTeamRows.length === 0) return alert("ডাউনলোড করার মতো কোনো ডেটা নেই!");
+  const headers = ["SL", "Sub-Division / Team", ...scoreColumns.map(c => c.sec + " - " + c.label), "Athletics Total", "Yoga & Gym Total", "Relay Total", "Grand Total", "Rank"];
+  let csv = "\uFEFF" + headers.map(h => `"${h}"`).join(",") + "\n";
+
+  let rk = 0;
+  latestTeamRows.forEach((row, i) => {
+    let rkStr = "-";
+    if (row.grandTotal > 0) { rk++; rkStr = rk === 1 ? "1st" : (rk === 2 ? "2nd" : (rk === 3 ? "3rd" : rk + "th")); }
+    const vals = [i + 1, row.team, ...row.colPts, row.athTotal, row.ygTotal, row.relTotal, row.grandTotal, rkStr];
+    csv += vals.map(v => `"${v}"`).join(",") + "\n";
   });
-  const list = Object.values(map).sort((a, b) => b.total - a.total || b.first - a.first || b.second - a.second || b.third - a.third);
-  const tb = document.getElementById('teamsBody'); tb.innerHTML = '';
-  let wr = 0;
-  list.forEach(st => {
-    let badge = '-', bg = '';
-    if (st.total > 0) { wr++; badge = wr === 1 ? '🏆 1st' : wr === 2 ? '🥈 2nd' : wr === 3 ? '🥉 3rd' : wr; if (wr === 1) bg = 'background:#fffde7;'; }
-    tb.innerHTML += `<tr style="${bg}"><td style="text-align:center;font-weight:bold;">${badge}</td><td><strong>🏫 ${st.school}</strong></td><td style="text-align:center;font-weight:bold;color:#b8860b;">${st.first}</td><td style="text-align:center;font-weight:bold;">${st.second}</td><td style="text-align:center;font-weight:bold;">${st.third}</td><td style="text-align:center;font-weight:bold;background:#e8f5e9;color:#1b5e20;">${st.total}</td></tr>`;
-  });
-})();
+
+  const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = "Overall_Score_Sheet_" + adminData.sportsId + ".csv";
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+};
+
+loadScoreSheet();
+setInterval(loadScoreSheet, 5000);
 </script>
 </body>
 </html>
