@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LiSpo Live Hub</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:sans-serif;background:#fff8f1;color:#222;min-height:100vh;display:flex;flex-direction:column}
+.monoline{background:linear-gradient(90deg,#bf360c,#e65100,#bf360c);border-bottom:2px solid #ffd700;padding:10px 14px;text-align:center;font-size:19px;font-weight:bold;color:#ffeb3b}
+.top-bar{background:#d84315;color:#fff;padding:12px 20px;display:flex;justify-content:space-between;align-items:center}
+.top-bar a{color:#bf360c;background:#fff;text-decoration:none;padding:7px 14px;border-radius:5px;font-weight:bold;font-size:13px}
+.center-wrap{flex:1;display:flex;justify-content:center;align-items:center;padding:20px}
+.hub-card{background:#fff;border:2px solid #e65100;border-radius:12px;padding:28px 22px;max-width:460px;width:100%;text-align:center;box-shadow:0 6px 22px rgba(216,67,21,0.14)}
+.hub-card h2{color:#bf360c;margin-bottom:6px;font-size:22px}
+.hub-card p{color:#666;font-size:13.5px;margin-bottom:22px}
+.nav-link-btn{display:block;width:100%;padding:15px;margin-bottom:14px;border-radius:8px;text-decoration:none;color:#fff;font-size:17px;font-weight:bold;transition:0.2s;box-shadow:0 3px 10px rgba(0,0,0,0.15)}
+.nav-link-btn:hover{transform:translateY(-2px);opacity:0.95}
+.btn-disp{background:linear-gradient(135deg,#d32f2f,#b71c1c)}
+.btn-panel{background:linear-gradient(135deg,#e65100,#ef6c00)}
+.btn-cam{background:linear-gradient(135deg,#1565c0,#0d47a1);margin-bottom:0}
+</style>
+</head>
+<body>
+
+<div class="monoline">“শরীরমাদ্যং খলু ধর্মসাধনম্”</div>
+
+<div class="top-bar">
+  <strong>🔴 LiSpo Live Control Center</strong>
+  <a href="admin.html">⬅️ Dashboard</a>
+</div>
+
+<div class="center-wrap">
+  <div class="hub-card">
+    <h2>📺 Live Broadcast Menu</h2>
+    <p id="sportInfoText">যেকোনো একটি অপশন নির্বাচন করুন</p>
+
+    <a id="btnDisplay" href="livepage.html" target="_blank" class="nav-link-btn btn-disp">📺 Live Display</a>
+    <a id="btnPanel" href="director_studio.html" target="_blank" class="nav-link-btn btn-panel">🎛️ Live Panel</a>
+    <a id="btnCam" href="camera_node.html" target="_blank" class="nav-link-btn btn-cam">📹 Camera Node</a>
+  </div>
+</div>
+
+<script>
+let sportsId = new URLSearchParams(window.location.search).get('sportsId');
+if (!sportsId) {
+  try {
+    const adm = JSON.parse(localStorage.getItem('lispoAdmin'));
+    if (adm && adm.sportsId) {
+      sportsId = adm.sportsId;
+      document.getElementById('sportInfoText').innerText = (adm.title || '') + " (" + sportsId + ")";
+    }
+  } catch (e) {}
+}
+
+if (sportsId) {
+  document.getElementById('btnDisplay').href = "livepage.html?sportsId=" + sportsId;
+  document.getElementById('btnPanel').href = "director_studio.html?sportsId=" + sportsId;
+  document.getElementById('btnCam').href = "camera_node.html?sportsId=" + sportsId;
+}
+</script>
+</body>
+</html>

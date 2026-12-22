@@ -1,0 +1,456 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>LiSpo - Broadcast Director Studio</title>
+<link href="https://googleapis.com" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 100%; height: 100dvh; background: #000; color: #111; font-family: 'Hind Siliguri', sans-serif; overflow: hidden; }
+
+   html, body { width: 100%; min-height: 100dvh; background: #111827; color: #111; font-family: 'Hind Siliguri', sans-serif; }
+  .studio-wrapper { width: 100%; max-width: 900px; margin: 0 auto; display: flex; flex-direction: column; background: #fff; border: 2px solid #000; }
+
+  /* ১. সবসময় YouTube / TV-র মতো ফিক্সড 16:9 ওয়াইডস্ক্রিন */
+  .live-screen {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    flex-shrink: 0;
+    background: #000;
+    border-bottom: 2.5px solid #000;
+    overflow: hidden;
+  }
+
+  .orange-bg { position: absolute; inset: 0; background: radial-gradient(circle at center, #ff8c00 0%, #d9480f 55%, #5c0000 100%); z-index: 1; }
+  #bgCamImgEl, #mediaVideoEl { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: none; z-index: 2; }
+  #mediaImgEl { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; background: #000; display: none; z-index: 2; }
+  #defaultIframe { position: absolute; inset: 0; width: 100%; height: 100%; border: none; display: none; z-index: 15; }
+
+  .graphics-layer { position: absolute; inset: 0; z-index: 10; display: flex; flex-direction: column; justify-content: space-between; pointer-events: none; }
+  .header-stack { width: 100%; text-align: center; background: linear-gradient(180deg, rgba(60,0,0,0.92) 0%, rgba(120,20,0,0.82) 100%); border-bottom: 1.5px solid #ffd700; padding: 2px 6px; }
+  .mono-line { font-family: 'Galada', cursive; color: #fff200; font-size: clamp(0.8rem, 1.8vw, 1.25rem); line-height: 1.1; }
+  .sports-title-line { color: #fff; font-weight: 700; font-size: clamp(0.75rem, 1.6vw, 1.15rem); line-height: 1.1; }
+  .group-event-line { background: #ffd700; color: #450a0a; font-weight: 700; font-size: clamp(0.65rem, 1.3vw, 0.95rem); padding: 0 10px; border-radius: 10px; display: inline-block; margin-top: 1px; }
+
+  .stage-area { flex: 1; display: flex; flex-direction: column; justify-content: center; align-items: center; padding: 4px 8px; overflow: hidden; }
+
+  /* নিচের কন্ট্রোল প্যানেল (কম্প্যাক্ট যাতে পুরো স্ক্রিন ফিট হয়) */
+  .controls-container { flex-shrink: 0; background: #fff; }
+  .broadcast-bar { display: flex; align-items: center; gap: 4px; padding: 4px; background: #f3f4f6; border-bottom: 2px solid #000; }
+  .btn-start-bc { flex: 1; padding: 6px; background: #16a34a; color: #fff; border: 1.5px solid #000; font-weight: 700; font-size: 12px; cursor: pointer; }
+  .btn-stop-bc { flex: 1; padding: 6px; background: #dc2626; color: #fff; border: 1.5px solid #000; font-weight: 700; font-size: 12px; cursor: pointer; }
+  .bc-status-pill { padding: 6px 10px; border: 1.5px solid #000; font-weight: 700; font-size: 11.5px; color: #fff; background: #dc2626; white-space: nowrap; }
+  .bc-status-pill.live-blue { background: #1d4ed8; }
+
+  .selector-bar { display: flex; gap: 3px; padding: 4px; background: #e5e7eb; border-bottom: 2px solid #000; }
+  .selector-bar select { flex: 1; min-width: 0; padding: 5px 2px; border: 1.5px solid #000; font-weight: 700; font-size: 11px; background: #fff; }
+  .btn-show-ev { padding: 5px 10px; background: #1d4ed8; color: #fff; border: 1.5px solid #000; font-weight: 700; cursor: pointer; font-size: 11.5px; }
+
+  .num-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; padding: 4px; border-bottom: 1.5px solid #000; }
+  .num-btn { padding: 6px 2px; border: 1.5px solid #000; background: #fff; font-weight: 700; font-size: 11px; cursor: pointer; }
+  .num-btn.active { background: #f59e0b; }
+
+  .mode-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; padding: 4px; border-bottom: 2px solid #000; }
+  .mode-btn { padding: 5px 2px; border: 1.5px solid #000; background: #fff; font-weight: 700; font-size: 11px; cursor: pointer; }
+  .mode-btn.active { background: #16a34a; color: #fff; }
+
+  .cam-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; padding: 4px; border-bottom: 2px solid #000; }
+  .cam-box { border: 1.5px solid #000; background: #f9fafb; display: flex; flex-direction: column; cursor: pointer; }
+  .cam-box.selected { border: 2.5px solid #2563eb; background: #eff6ff; }
+  .cam-head { padding: 2px; text-align: center; font-weight: 700; font-size: 11px; border-bottom: 1px solid #000; }
+  .cam-st { padding: 2px; text-align: center; font-size: 10px; font-weight: 700; color: #dc2626; border-bottom: 1px solid #000; }
+  .cam-st.ok { color: #16a34a; }
+  .cam-vid-wrap { height: 42px; background: #111; overflow: hidden; }
+  .cam-vid-wrap img { width: 100%; height: 100%; object-fit: cover; }
+
+  .bottom-controls { display: grid; grid-template-columns: 1fr 1fr 2.2fr; gap: 4px; padding: 4px; }
+  .bot-btn { padding: 6px 2px; border: 1.5px solid #000; background: #fff; font-weight: 700; font-size: 11px; cursor: pointer; }
+  .bot-btn.active { background: #d97706; color: #fff; }
+  .media-box { border: 1.5px solid #000; display: flex; align-items: center; justify-content: space-between; padding: 2px 4px; font-size: 10.5px; font-weight: 700; }
+  .btn-media-show { background: #16a34a; color: #fff; border: 1px solid #000; padding: 4px 8px; font-weight: 700; cursor: pointer; }
+  .btn-media-show.playing { background: #dc2626; }
+</style>
+</head>
+
+  <style>
+  /* কার্ডের উচ্চতা কমিয়ে ৬৮% করা হয়েছে যাতে পেছনের মাঠের ভিডিও দেখা যায় */
+  .three-col-grid {
+    width: 96%; height: 68%; max-height: 240px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; align-items: stretch;
+  }
+  .v-col-card {
+    background: rgba(255, 255, 255, 0.94); border: 2px solid #ffd700; border-radius: 8px;
+    padding: 4px; display: flex; flex-direction: column; justify-content: space-between; align-items: center;
+    text-align: center; box-shadow: 0 4px 12px rgba(0,0,0,0.5); overflow: hidden;
+    opacity: 0; transform: translateY(25px); transition: all 0.45s ease-out;
+  }
+  .v-col-card.visible { opacity: 1; transform: translateY(0); }
+  .col-big-pic {
+    width: 100%; flex: 1; min-height: 0; max-height: 52%;
+    border-radius: 6px; border: 1.5px solid #d97706; object-fit: cover;
+    background: #fef3c7; display: flex; align-items: center; justify-content: center; font-size: 28px;
+  }
+  .pos-pill { display: inline-block; padding: 1px 10px; border-radius: 12px; font-weight: 700; font-size: 11px; }
+  .p1-bg { background: #ffd700; color: #451a03; }
+  .p2-bg { background: #e2e8f0; color: #0f172a; }
+  .p3-bg { background: #d97706; color: #fff; }
+  .col-name { font-size: clamp(0.75rem, 1.4vw, 1.05rem); font-weight: 700; color: #111; line-height: 1.1; }
+  .col-circle { font-size: clamp(0.65rem, 1.1vw, 0.9rem); font-weight: 700; color: #1d4ed8; line-height: 1.1; }
+  .col-school { font-size: clamp(0.6rem, 1vw, 0.82rem); font-weight: 600; color: #b91c1c; line-height: 1.1; }
+
+  .single-winner-card {
+    width: 88%; height: 64%; max-height: 210px; max-width: 560px; background: rgba(255, 255, 255, 0.95);
+    border: 2.5px solid #ffd700; border-radius: 10px; padding: 8px 12px;
+    display: flex; align-items: center; gap: 12px; box-shadow: 0 6px 20px rgba(0,0,0,0.6);
+    animation: popScale 0.4s ease-out;
+  }
+  @keyframes popScale { from { opacity: 0; transform: scale(0.85); } to { opacity: 1; transform: scale(1); } }
+  .single-big-pic {
+    width: 32%; height: 90%; border-radius: 8px; border: 2px solid #ff8c00; object-fit: cover;
+    background: #ffedd5; display: flex; align-items: center; justify-content: center; font-size: 40px; flex-shrink: 0;
+  }
+  .single-details { text-align: left; flex: 1; overflow: hidden; }
+  .sw-name { font-size: clamp(1rem, 2.2vw, 1.6rem); font-weight: 700; color: #111; line-height: 1.15; }
+  .sw-circle { font-size: clamp(0.8rem, 1.5vw, 1.15rem); font-weight: 700; color: #1d4ed8; margin-top: 2px; }
+  .sw-school { font-size: clamp(0.75rem, 1.4vw, 1.05rem); font-weight: 700; color: #b91c1c; margin-top: 2px; }
+
+  .comp-list-box { width: 92%; max-height: 75%; background: rgba(255,255,255,0.95); border: 2.5px solid #ffd700; border-radius: 8px; padding: 6px 12px; overflow-y: auto; text-align: left; }
+  .comp-row { font-size: 12.5px; font-weight: 700; padding: 2px 0; border-bottom: 1px dashed #ccc; color: #111; }
+  .top-team-card { background: rgba(255,255,255,0.95); border: 3px solid #ffd700; border-radius: 12px; padding: 12px 24px; text-align: center; animation: popScale 0.4s ease-out; }
+</style>
+<body>
+<div class="studio-wrapper">
+  <div class="live-screen">
+    <div class="orange-bg" id="orangeBgLayer"></div>
+    <img id="bgCamImgEl" alt="Live Cam">
+    <video id="mediaVideoEl" loop playsinline></video>
+    <img id="mediaImgEl" alt="Media">
+    <iframe id="defaultIframe" src="livepage.html?embed=1" title="Default Live Screen"></iframe>
+
+    <div class="graphics-layer" id="graphicsLayer">
+      <div class="header-stack">
+        <div class="mono-line">শরীরমাদ্যং খলু ধর্মসাধনম্</div>
+        <div class="sports-title-line" id="dispSportsTitle">LiSpo Live Sports</div>
+        <div class="group-event-line" id="dispGroupEvent">Live Broadcast Studio</div>
+      </div>
+      <div class="stage-area" id="stageArea"></div>
+    </div>
+  </div>
+
+  <div class="controls-container">
+    <div class="broadcast-bar">
+      <button class="btn-start-bc" onclick="setBroadcastState(true)">▶ Start Broadcast</button>
+      <button class="btn-stop-bc" onclick="setBroadcastState(false)">⏹ Stop Broadcast</button>
+      <div class="bc-status-pill" id="bcStatusPill">● Stopped</div>
+    </div>
+
+    <div class="selector-bar">
+      <select id="selGroup" onchange="onGroupChange()"><option value="">Select Group</option></select>
+      <select id="selEvent"><option value="">Select Event</option></select>
+      <select id="selOption">
+        <option value="">Select Option</option>
+        <option value="COMP_LIST">Competitor List</option>
+        <option value="RESULTS_123">Results (1st, 2nd, 3rd)</option>
+      </select>
+      <button class="btn-show-ev" onclick="handleDropdownShow()">Show</button>
+    </div>
+
+    <div class="num-grid">
+      <button class="num-btn" id="btnNum1" onclick="runBreakingRecent()">1. Breaking</button>
+      <button class="num-btn active" id="btnNum2" onclick="startResultsLoop()">2. Results Loop</button>
+      <button class="num-btn" id="btnNum3" onclick="showDefaultLivepage()">3. Default Screen</button>
+      <button class="num-btn" id="btnNum4" onclick="showTopTeamsAnim()">4. Top Teams</button>
+    </div>
+
+    <div class="mode-grid">
+      <button class="mode-btn active" id="btnVisText" onclick="setVisualLayer('TEXT')">Only Text animation</button>
+      <button class="mode-btn" id="btnVisVid" onclick="setVisualLayer('VIDEO')">only video</button>
+      <button class="mode-btn" id="btnVisBg" onclick="setVisualLayer('BG')">Video As Background</button>
+    </div>
+
+    <div class="cam-grid">
+      <div class="cam-box selected" id="camBox-cam1" onclick="selectCamera('cam1')">
+        <div class="cam-head">Cam 1</div>
+        <div class="cam-st" id="camSt-cam1">Status: Offline</div>
+        <div class="cam-vid-wrap" id="wrap-cam1"></div>
+      </div>
+      <div class="cam-box" id="camBox-cam2" onclick="selectCamera('cam2')">
+        <div class="cam-head">Cam 2</div>
+        <div class="cam-st" id="camSt-cam2">Status: Offline</div>
+        <div class="cam-vid-wrap" id="wrap-cam2"></div>
+      </div>
+      <div class="cam-box" id="camBox-cam3" onclick="selectCamera('cam3')">
+        <div class="cam-head">Cam 3</div>
+        <div class="cam-st" id="camSt-cam3">Status: Offline</div>
+        <div class="cam-vid-wrap" id="wrap-cam3"></div>
+      </div>
+      <div class="cam-box" id="camBox-cam4" onclick="selectCamera('cam4')">
+        <div class="cam-head">Cam 4</div>
+        <div class="cam-st" id="camSt-cam4">Status: Offline</div>
+        <div class="cam-vid-wrap" id="wrap-cam4"></div>
+      </div>
+    </div>
+
+    <div class="bottom-controls">
+      <button class="bot-btn" id="btnAbout" onclick="showAboutSports()">About Sports</button>
+      <button class="bot-btn" id="btnOthers" onclick="showOthersThankYou()">others</button>
+      <div class="media-box">
+        <label style="cursor:pointer;text-decoration:underline;">
+          Media Photo/Video Browse
+          <input type="file" id="mediaFileInput" accept="image/*,video/*" style="display:none;" onchange="handleMediaSelect(this)">
+        </label>
+        <button class="btn-media-show" id="btnMediaToggle" onclick="toggleUploadedMedia()">Show</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+  <script>
+const DB_URL = "https://lispo8609-default-rtdb.firebaseio.com";
+const RENDER_WS = "wss://" + ["lispo-rtmp-relay", "onrender", "com"].join(".");
+
+let sportMeta = JSON.parse(localStorage.getItem('lispo_cache_meta') || '{"title":"LiSpo Live Sports","organiser":"Bamanhat Circle","venue":"Sports Ground"}');
+let rawEntriesList = JSON.parse(localStorage.getItem('lispo_cache_raw') || '[]');
+let completedEvents = [];
+let recentUpdatedEvent = null;
+let activeLoopId = 0;
+let isBroadcasting = false;
+let selectedCam = "cam1";
+let activeCamFrames = {};
+let uploadedMediaUrl = null, uploadedMediaType = null, isMediaShowing = false;
+
+function refreshStatusPill() {
+  const pill = document.getElementById('bcStatusPill');
+  if (!navigator.onLine) {
+    pill.innerText = "● Offline"; pill.classList.remove('live-blue');
+    if (document.getElementById('defaultIframe').style.display !== 'block') showDefaultLivepage(true);
+    return;
+  }
+  if (isBroadcasting) { pill.innerText = "● LIVE ON AIR"; pill.classList.add('live-blue'); }
+  else { pill.innerText = "● Stopped"; pill.classList.remove('live-blue'); }
+}
+window.addEventListener('online', refreshStatusPill);
+window.addEventListener('offline', refreshStatusPill);
+function setBroadcastState(st) { isBroadcasting = st; refreshStatusPill(); }
+
+// শুধুমাত্র পেজ লোডে একবার অথবা Breaking / Dropdown Show চাপলে Firebase থেকে ডাটা আনবে (কোনো অটো-পোলিং নেই!)
+async function fetchFirebaseOnce() {
+  if (!navigator.onLine) return;
+  try {
+    const sRes = await fetch(`${DB_URL}/sports_requests.json`);
+    const sData = (await sRes.json()) || {};
+    const approved = Object.entries(sData).filter(p => p[1] && p[1].status === 'Approved').map(p => ({ id: p[1].sportsId || p[0], ...p[1] }));
+    if (approved.length === 0) return;
+
+    sportMeta = approved[approved.length - 1];
+    localStorage.setItem('lispo_cache_meta', JSON.stringify(sportMeta));
+
+    const eRes = await fetch(`${DB_URL}/entries/${sportMeta.id}.json`);
+    const entriesObj = (await eRes.json()) || {};
+    rawEntriesList = Object.values(entriesObj).filter(Boolean);
+    localStorage.setItem('lispo_cache_raw', JSON.stringify(rawEntriesList));
+    processEntriesData();
+  } catch (e) {}
+}
+
+function processEntriesData() {
+  document.getElementById('dispSportsTitle').innerText = sportMeta.title || "LiSpo Live Sports";
+  const grouped = {};
+  rawEntriesList.forEach(it => {
+    const k = `${it.section}__${it.eventName}`;
+    if (!grouped[k]) grouped[k] = { key: k, section: it.section, eventName: it.eventName };
+    const r = String(it.rank || '').trim();
+    if (r === '1') grouped[k].first = it;
+    if (r === '2') grouped[k].second = it;
+    if (r === '3') grouped[k].third = it;
+  });
+  const allGrouped = Object.values(grouped);
+  completedEvents = allGrouped.filter(ev => ev.first || ev.second || ev.third);
+  if (completedEvents.length > 0) recentUpdatedEvent = completedEvents[completedEvents.length - 1];
+
+  const gSel = document.getElementById('selGroup');
+  const curG = gSel.value;
+  const groups = [...new Set(allGrouped.map(e => e.section))];
+  gSel.innerHTML = `<option value="">Select Group</option>` + groups.map(g => `<option value="${g}">${g}</option>`).join('');
+  if (curG && groups.includes(curG)) gSel.value = curG;
+}
+
+function onGroupChange() {
+  const gVal = document.getElementById('selGroup').value;
+  const evNames = [...new Set(rawEntriesList.filter(it => it.section === gVal).map(it => it.eventName))];
+  document.getElementById('selEvent').innerHTML = `<option value="">Select Event</option>` + evNames.map(ev => `<option value="${ev}">${ev}</option>`).join('');
+}
+
+const timerWorker = new Worker(URL.createObjectURL(new Blob([`onmessage = e => setTimeout(() => postMessage(e.data), e.data.ms);`], { type: 'application/javascript' })));
+let pendingTimers = {}, timerSeq = 0;
+timerWorker.onmessage = e => { if (pendingTimers[e.data.id]) { const fn = pendingTimers[e.data.id]; delete pendingTimers[e.data.id]; fn(); } };
+function safeWait(ms, runId) { return new Promise(res => { const id = ++timerSeq; pendingTimers[id] = () => res(runId === activeLoopId); timerWorker.postMessage({ id, ms }); }); }
+function getPicHTML(p, cls) { return (p && (p.photo || p.image)) ? `<img src="${p.photo || p.image}" class="${cls}">` : `<div class="${cls}">🏃</div>`; }
+
+async function playFullEventAnimation(ev, runId) {
+  if (!ev || runId !== activeLoopId) return;
+  document.getElementById('defaultIframe').style.display = 'none';
+  document.getElementById('dispGroupEvent').innerText = `${ev.section} — ${ev.eventName}`;
+  const stage = document.getElementById('stageArea');
+
+  const singles = [
+    { pos: "🥇 1st Position", cls: "p1-bg", data: ev.first, time: 6000 },
+    { pos: "🥈 2nd Position", cls: "p2-bg", data: ev.second, time: 5000 },
+    { pos: "🥉 3rd Position", cls: "p3-bg", data: ev.third, time: 4000 }
+  ].filter(x => x.data);
+
+  for (const item of singles) {
+    if (runId !== activeLoopId) return;
+    const sch = item.data.originalSchool || item.data.school || "";
+    stage.innerHTML = `<div class="single-winner-card">${getPicHTML(item.data, 'single-big-pic')}<div class="single-details"><div class="pos-pill ${item.cls}">${item.pos}</div><div class="sw-name">${item.data.name}</div><div class="sw-circle">${item.data.school}</div><div class="sw-school">${sch}</div></div></div>`;
+    if (!(await safeWait(item.time, runId))) return;
+  }
+
+  const makeCol = (p, posTxt, cls) => !p ? `<div class="pos-pill ${cls}">${posTxt}</div><div>-</div>` : `<div class="pos-pill ${cls}">${posTxt}</div>${getPicHTML(p, 'col-big-pic')}<div class="col-name">${p.name}</div><div class="col-circle">${p.school}</div><div class="col-school">${p.originalSchool || p.school || ""}</div>`;
+  stage.innerHTML = `<div class="three-col-grid"><div class="v-col-card" id="vCol1">${makeCol(ev.first, "🥇 1st", "p1-bg")}</div><div class="v-col-card" id="vCol2">${makeCol(ev.second, "🥈 2nd", "p2-bg")}</div><div class="v-col-card" id="vCol3">${makeCol(ev.third, "🥉 3rd", "p3-bg")}</div></div>`;
+
+  document.getElementById('vCol1').classList.add('visible');
+  if (!(await safeWait(6000, runId))) return;
+  document.getElementById('vCol2').classList.add('visible');
+  if (!(await safeWait(5000, runId))) return;
+  document.getElementById('vCol3').classList.add('visible');
+  if (!(await safeWait(4000, runId))) return;
+  await safeWait(6000, runId);
+}
+
+function setActiveBtn(id) { document.querySelectorAll('.num-btn, .bot-btn').forEach(b => b.classList.remove('active')); if (id) document.getElementById(id).classList.add('active'); }
+
+// 1. Breaking (ক্লিক করলেই Firebase থেকে লেটেস্ট রেজাল্ট এনে দেখাবে)
+async function runBreakingRecent() {
+  activeLoopId++; const runId = activeLoopId; setActiveBtn('btnNum1');
+  await fetchFirebaseOnce();
+  if (!recentUpdatedEvent) return alert("⚠️ কোনো রেজাল্ট পাওয়া যায়নি!");
+  await playFullEventAnimation(recentUpdatedEvent, runId);
+}
+
+// 2. Results Loop (Firebase ছাড়াই ক্যাশে থেকে ১ম থেকে শেষ ইভেন্ট পর্যন্ত চলবে)
+async function startResultsLoop() {
+  activeLoopId++; const runId = activeLoopId; setActiveBtn('btnNum2');
+  document.getElementById('defaultIframe').style.display = 'none';
+  let idx = 0;
+  while (runId === activeLoopId) {
+    if (completedEvents.length === 0) { showAboutSports(false); await safeWait(4000, runId); continue; }
+    if (idx >= completedEvents.length) idx = 0;
+    await playFullEventAnimation(completedEvents[idx], runId);
+    idx++;
+  }
+}
+
+// ড্রপডাউন Show (ক্লিক করলেই Firebase থেকে ডাটা এনে দেখাবে)
+async function handleDropdownShow() {
+  const gVal = document.getElementById('selGroup').value, eVal = document.getElementById('selEvent').value, opt = document.getElementById('selOption').value;
+  if (!gVal || !eVal || !opt) return alert("⚠️ Group, Event এবং Option সিলেক্ট করুন!");
+  activeLoopId++; const runId = activeLoopId;
+  await fetchFirebaseOnce();
+  document.getElementById('defaultIframe').style.display = 'none';
+  document.getElementById('dispGroupEvent').innerText = `${gVal} — ${eVal}`;
+  const stage = document.getElementById('stageArea');
+
+  if (opt === 'COMP_LIST') {
+    const comps = rawEntriesList.filter(it => it.section === gVal && it.eventName === eVal);
+    stage.innerHTML = `<div class="comp-list-box"><div style="font-weight:bold;color:#9a3412;margin-bottom:4px;">📋 Competitor List (${comps.length})</div>${comps.map((c, i) => `<div class="comp-row">${i + 1}. ${c.name} — <span style="color:#1d4ed8;">${c.school}</span></div>`).join('')}</div>`;
+  } else {
+    const ev = completedEvents.find(x => x.section === gVal && x.eventName === eVal);
+    if (!ev) { stage.innerHTML = `<div class="top-team-card">রেজাল্ট এখনো প্রকাশিত হয়নি</div>`; return; }
+    await playFullEventAnimation(ev, runId);
+  }
+}
+
+function showDefaultLivepage(auto = false) { activeLoopId++; if (!auto) setActiveBtn('btnNum3'); document.getElementById('defaultIframe').style.display = 'block'; }
+
+async function showTopTeamsAnim() {
+  activeLoopId++; const runId = activeLoopId; setActiveBtn('btnNum4');
+  document.getElementById('defaultIframe').style.display = 'none';
+  document.getElementById('dispGroupEvent').innerText = "🏆 TOP 3 CIRCLES";
+  const stats = {};
+  rawEntriesList.forEach(it => {
+    const t = (it.school || '').trim(); if (!t) return;
+    if (!stats[t]) stats[t] = { name: t, m1: 0, m2: 0, m3: 0 };
+    const r = String(it.rank || '').trim();
+    if (r === '1') stats[t].m1++; else if (r === '2') stats[t].m2++; else if (r === '3') stats[t].m3++;
+  });
+  const top3 = Object.values(stats).filter(x => x.m1+x.m2+x.m3 > 0).sort((a,b) => (b.m1-a.m1)||(b.m2-a.m2)||(b.m3-a.m3)).slice(0,3);
+  const stage = document.getElementById('stageArea');
+  if (top3.length === 0) { stage.innerHTML = `<div class="top-team-card">কোনো পদক তালিকা নেই</div>`; return; }
+  const badges = ["🥇 1st", "🥈 2nd", "🥉 3rd"]; let i = 0;
+  while (runId === activeLoopId) {
+    const tm = top3[i % top3.length];
+    stage.innerHTML = `<div class="top-team-card"><div class="pos-pill p1-bg" style="font-size:16px;">${badges[i%top3.length]}</div><div style="font-size:26px;font-weight:700;margin:6px 0;">${tm.name}</div><div style="font-size:14px;font-weight:700;color:#b91c1c;">🥇 ${tm.m1} | 🥈 ${tm.m2} | 🥉 ${tm.m3}</div></div>`;
+    i++; if (!(await safeWait(3500, runId))) return;
+  }
+}
+
+function showAboutSports(stop = true) {
+  if (stop) { activeLoopId++; setActiveBtn('btnAbout'); }
+  document.getElementById('defaultIframe').style.display = 'none';
+  document.getElementById('dispGroupEvent').innerText = "ABOUT TOURNAMENT";
+  document.getElementById('stageArea').innerHTML = `<div class="top-team-card"><div style="font-family:'Galada',cursive;font-size:24px;color:#9a3412;">${sportMeta.title}</div><div style="font-size:15px;font-weight:bold;color:#1e3a8a;">আয়োজক: ${sportMeta.organiser || ''}</div><div style="font-size:14px;font-weight:bold;">স্থান: ${sportMeta.venue || ''}</div></div>`;
+}
+
+function showOthersThankYou() {
+  activeLoopId++; setActiveBtn('btnOthers'); document.getElementById('defaultIframe').style.display = 'none';
+  document.getElementById('dispGroupEvent').innerText = "SPECIAL THANKS";
+  document.getElementById('stageArea').innerHTML = `<div class="top-team-card"><div style="font-family:'Galada',cursive;font-size:24px;color:#dc2626;">Thank You</div><div style="font-size:16px;font-weight:700;color:#1e3a8a;">LiSpo, Live Sports & Results Management</div><div style="font-size:14px;font-weight:700;margin-top:3px;">Presented By Bamanhat Circle</div><div style="font-size:13px;font-weight:700;color:#b91c1c;margin-top:3px;">Contact - 8609184459, 9832587212</div></div>`;
+}
+
+function setVisualLayer(type) {
+  document.querySelectorAll('.mode-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('defaultIframe').style.display = 'none';
+  const gLayer = document.getElementById('graphicsLayer'), bgImg = document.getElementById('bgCamImgEl'), oBg = document.getElementById('orangeBgLayer');
+  if (type === 'TEXT') { document.getElementById('btnVisText').classList.add('active'); gLayer.style.display = 'flex'; bgImg.style.display = 'none'; oBg.style.display = 'block'; if (isMediaShowing) toggleUploadedMedia(); }
+  else if (type === 'VIDEO') { document.getElementById('btnVisVid').classList.add('active'); gLayer.style.display = 'none'; if (!isMediaShowing) { bgImg.style.display = 'block'; oBg.style.display = 'none'; } }
+  else if (type === 'BG') { document.getElementById('btnVisBg').classList.add('active'); gLayer.style.display = 'flex'; bgImg.style.display = 'block'; oBg.style.display = 'none'; }
+}
+
+function handleMediaSelect(inp) { if (inp.files[0]) { uploadedMediaUrl = URL.createObjectURL(inp.files[0]); uploadedMediaType = inp.files[0].type.startsWith('video') ? 'VIDEO' : 'IMAGE'; alert("✅ মিডিয়া সিলেক্ট হয়েছে!"); } }
+function toggleUploadedMedia() {
+  const btn = document.getElementById('btnMediaToggle'), imgEl = document.getElementById('mediaImgEl'), vidEl = document.getElementById('mediaVideoEl');
+  if (isMediaShowing) { imgEl.style.display = 'none'; vidEl.style.display = 'none'; vidEl.pause(); isMediaShowing = false; btn.innerText = "Show"; btn.classList.remove('playing'); return; }
+  if (!uploadedMediaUrl) return alert("⚠️ আগে ছবি বা ভিডিও ব্রাউজ করুন!");
+  document.getElementById('defaultIframe').style.display = 'none';
+  if (uploadedMediaType === 'IMAGE') { imgEl.src = uploadedMediaUrl; imgEl.style.display = 'block'; } else { vidEl.src = uploadedMediaUrl; vidEl.style.display = 'block'; vidEl.play(); }
+  isMediaShowing = true; btn.innerText = "Stop"; btn.classList.add('playing');
+}
+
+function selectCamera(cId) {
+  selectedCam = cId;
+  ['cam1','cam2','cam3','cam4'].forEach(c => document.getElementById('camBox-'+c).classList.remove('selected'));
+  document.getElementById('camBox-'+cId).classList.add('selected');
+  if (activeCamFrames[cId]) document.getElementById('bgCamImgEl').src = activeCamFrames[cId];
+}
+
+// Render সার্ভারের মাধ্যমে ক্যামেরা কানেক্ট (Firebase ছাড়াই!)
+function connectDirectorCamSocket() {
+  const ws = new WebSocket(`${RENDER_WS}?role=director`);
+  ws.onmessage = ev => {
+    try {
+      const msg = JSON.parse(ev.data);
+      const stEl = document.getElementById('camSt-' + msg.camId);
+      const wrap = document.getElementById('wrap-' + msg.camId);
+      if (!stEl || !wrap) return;
+      if (msg.offline) {
+        delete activeCamFrames[msg.camId]; stEl.innerText = "Status: Offline"; stEl.classList.remove('ok'); return;
+      }
+      activeCamFrames[msg.camId] = msg.frame;
+      stEl.innerText = "Status: Online"; stEl.classList.add('ok');
+      wrap.innerHTML = `<img src="${msg.frame}">`;
+      if (selectedCam === msg.camId) document.getElementById('bgCamImgEl').src = msg.frame;
+    } catch (e) {}
+  };
+  ws.onclose = () => setTimeout(connectDirectorCamSocket, 3000);
+}
+
+processEntriesData();
+refreshStatusPill();
+startResultsLoop();
+fetchFirebaseOnce(); // পেজ লোডে মাত্র ১ বার ডাটা আনবে
+connectDirectorCamSocket();
+</script>
+</body>
+</html>

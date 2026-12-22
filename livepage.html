@@ -330,6 +330,25 @@
     background: #ffd700; color: #4a0000; font-weight: 700;
     border: none; padding: 2px 6px; border-radius: 4px; cursor: pointer;
   }
+
+    /* Director Studio-র ছোট 16:9 বক্সে নিখুঁত ফিট হওয়ার জন্য রেসপনসিভ ফন্ট */
+  @media (max-width: 600px) {
+    .bp-top-banner { font-size: 13px !important; padding: 2px 12px !important; margin-bottom: 2px !important; }
+    .bp-event-banner { font-size: 12.5px !important; padding: 2px 12px !important; margin-bottom: 3px !important; }
+    .bp1-list { gap: 4px !important; }
+    .bp1-row { padding: 3px 8px !important; border-width: 1.5px !important; }
+    .bp1-pic { width: 32px !important; height: 32px !important; font-size: 16px !important; }
+    .bp1-name { font-size: 13.5px !important; }
+    .bp1-school { font-size: 11px !important; }
+    .bp1-pos { font-size: 12px !important; padding: 3px 8px !important; min-width: 65px !important; }
+    .sports-title { font-size: 22px !important; }
+    .sonar-bold { font-size: 19px !important; }
+    .sub-label { font-size: 12px !important; padding: 2px 10px !important; margin-bottom: 4px !important; }
+    .rank-marquee-bar { padding: 2px 0 !important; }
+    .rank-cell { font-size: 12px !important; padding: 2px 8px !important; }
+    .bottom-bar { padding: 2px 8px !important; font-size: 10px !important; }
+  }
+
 </style>
 </head>
   
@@ -370,7 +389,7 @@
 
   
 <script>
-const DB_URL = "https://lispo-us-default-rtdb.firebaseio.com";
+const DB_URL = "https://lispo8609-default-rtdb.firebaseio.com";
 let liveSports = new Array();
 let upcomingSports = new Array();
 let pastSports = new Array();
