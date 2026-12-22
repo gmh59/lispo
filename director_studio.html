@@ -407,11 +407,13 @@
     <div class="selector-bar">
       <select id="selGroup" onchange="onGroupChange()"><option value="">Select Group</option></select>
       <select id="selEvent"><option value="">Select Event</option></select>
-      <select id="selOption">
+     <select id="selOption">
         <option value="">Select Option</option>
-        <option value="COMP_LIST">Competitor List</option>
+        <option value="COMP_LIST">Competitor List (Single Event)</option>
+        <option value="COMP_LOOP">🔄 Eventwise Competitor Loop</option>
         <option value="RESULTS_123">Results (1st, 2nd, 3rd)</option>
       </select>
+     
       <button class="btn-show-ev" onclick="handleDropdownShow()">Show</button>
     </div>
 
@@ -770,16 +772,65 @@ async function showTopTeamsAnim() {
 }
 
 async function handleDropdownShow() {
-  const gVal = document.getElementById('selGroup').value, eVal = document.getElementById('selEvent').value, opt = document.getElementById('selOption').value;
-  if (!gVal || !eVal || !opt) return alert("⚠️ Group, Event এবং Option সিলেক্ট করুন!");
-  activeLoopId++; const runId = activeLoopId;
+  const gVal = document.getElementById('selGroup').value;
+  const eVal = document.getElementById('selEvent').value;
+  const opt = document.getElementById('selOption').value;
+
+  if (!opt) return alert("⚠️ অনুগ্রহ করে Select Option থেকে একটি অপশন বেছে নিন!");
+  if (opt !== 'COMP_LOOP' && (!gVal || !eVal)) {
+    return alert("⚠️ Group এবং Event সিলেক্ট করুন!");
+  }
+
+  activeLoopId++;
+  const runId = activeLoopId;
   await fetchFirebaseOnce();
   document.getElementById('defaultIframe').style.display = 'none';
   const stage = document.getElementById('stageArea');
 
+  // ১. নতুন অপশন: Eventwise Competitor List Loop (প্রতি ইভেন্ট ১২ সেকেন্ড করে)
+  if (opt === 'COMP_LOOP') {
+    const filteredList = gVal
+      ? rawEntriesList.filter(it => (it.section || '').trim() === gVal)
+      : rawEntriesList;
+
+    // ইভেন্ট অনুযায়ী গ্রুপ তৈরি করা
+    const eventGroups = {};
+    filteredList.forEach(it => {
+      const sec = (it.section || 'General').trim();
+      const ev = (it.eventName || 'Event').trim();
+      const key = `${sec}__${ev}`;
+      if (!eventGroups[key]) eventGroups[key] = { section: sec, eventName: ev, list: [] };
+      eventGroups[key].list.push(it);
+    });
+
+    const allEvList = Object.values(eventGroups);
+    if (allEvList.length === 0) {
+      stage.innerHTML = `<div class="top-team-card">কোনো প্রতিযোগী পাওয়া যায়নি</div>`;
+      return;
+    }
+
+    broadcastSyncCommand({ action: 'COMP_LOOP', gVal });
+
+    let evIdx = 0;
+    while (runId === activeLoopId) {
+      if (evIdx >= allEvList.length) evIdx = 0;
+      const curEv = allEvList[evIdx];
+      updateHeaderMeta("Competitor List", curEv.section, curEv.eventName);
+
+      // প্রতি ইভেন্টের প্রথম ৮ জন প্রতিযোগীর ২-কলাম কার্ড দেখাবে ১২ সেকেন্ড ধরে
+      const slice = curEv.list.slice(0, 8);
+      stage.innerHTML = `<div class="comp-two-col-grid">${slice.map(c => `<div class="comp-item-card"><div class="comp-text-col"><div class="c-name">${c.name}</div><div class="c-circle">${c.school}</div><div class="c-school">${c.originalSchool || c.school || ""}</div></div>${getPicHTML(c, 'comp-pic-box')}</div>`).join('')}</div>`;
+
+      evIdx++;
+      if (!(await safeWait(12000, runId))) return; // ১২ সেকেন্ড অপেক্ষা
+    }
+    return;
+  }
+
+  // ২. নির্দিষ্ট ১টি ইভেন্টের Competitor List
   if (opt === 'COMP_LIST') {
     updateHeaderMeta("Competitor List", gVal, eVal);
-    const comps = rawEntriesList.filter(it => (it.section||'').trim() === gVal && (it.eventName||'').trim() === eVal);
+    const comps = rawEntriesList.filter(it => (it.section || '').trim() === gVal && (it.eventName || '').trim() === eVal);
     broadcastSyncCommand({ action: 'COMP_LIST', gVal, eVal, comps });
     if (comps.length === 0) { stage.innerHTML = `<div class="top-team-card">কোনো প্রতিযোগী পাওয়া যায়নি</div>`; return; }
     const pageSize = 8; let page = 0;
@@ -790,12 +841,14 @@ async function handleDropdownShow() {
       if (!(await safeWait(5000, runId))) return;
     }
   } else {
+    // ৩. নির্দিষ্ট ইভেন্টের Results (1st, 2nd, 3rd)
     const ev = completedEvents.find(x => x.section === gVal && x.eventName === eVal);
     if (!ev) { stage.innerHTML = `<div class="top-team-card"><div style="font-size:24px;font-weight:700;">রেজাল্ট এখনো প্রকাশিত হয়নি</div></div>`; return; }
     broadcastSyncCommand({ action: 'RECENT_SINGLE', event: ev });
     await playRecentHorizontalAnim(ev, runId);
   }
 }
+
 
 function showAboutSports(stop = true) {
   if (stop) { activeLoopId++; setActiveBtn('btnAbout'); broadcastSyncCommand({ action: 'ABOUT' }); }
@@ -859,6 +912,12 @@ function applyIncomingSyncState(msg) {
   } else if (msg.action === 'RECENT_SINGLE' && msg.event) {
     activeLoopId++;
     playRecentHorizontalAnim(msg.event, activeLoopId);
+
+     } else if (msg.action === 'COMP_LOOP') {
+    if (msg.gVal) document.getElementById('selGroup').value = msg.gVal;
+    document.getElementById('selOption').value = 'COMP_LOOP';
+    handleDropdownShow();
+
   } else if (msg.action === 'COMP_LIST' && msg.comps) {
     activeLoopId++;
     const runId = activeLoopId;
