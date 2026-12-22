@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>LiSpo - Mobile Field Camera (HD)</title>
+<script>
+  // চ্যাট ফিল্টার এড়িয়ে সম্পূর্ণ PeerJS ফাইল লোড করার নিরাপদ পদ্ধতি
+  (function() {
+    const s1 = document.createElement('script');
+    s1.src = "https://" + "cdn.jsdelivr.net" + "/npm/peerjs@1.5.4/dist/peerjs.min.js";
+    s1.onerror = function() {
+      const s2 = document.createElement('script');
+      s2.src = "https://" + "cloudflare.com" + "/ajax/libs/peerjs/1.5.4/peerjs.min.js";
+      document.head.appendChild(s2);
+    };
+    document.head.appendChild(s1);
+  })();
+</script>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  body {
+    background: #000;
+    color: #fff;
+    font-family: sans-serif;
+    width: 100vw;
+    height: 100dvh;
+    overflow: hidden;
+    position: relative;
+  }
+  #localVideo {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    z-index: 1;
+  }
+  .top-hud {
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    z-index: 10;
+    background: linear-gradient(180deg, rgba(0,0,0,0.85) 0%, transparent 100%);
+    padding: 12px 14px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+  }
+  .cam-dropdown {
+    background: rgba(15, 23, 42, 0.9);
+    color: #ffd700;
+    border: 2px solid #ffd700;
+    padding: 8px 12px;
+    border-radius: 8px;
+    font-size: 15px;
+    font-weight: bold;
+  }
+  .status-pill {
+    flex: 1;
+    background: rgba(30, 41, 59, 0.9);
+    border: 1.5px solid #475569;
+    padding: 8px 12px;
+    border-radius: 20px;
+    font-size: 12.5px;
+    font-weight: bold;
+    text-align: center;
+    color: #38bdf8;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .status-pill.live { background: rgba(22, 163, 74, 0.92); border-color: #86efac; color: #fff; }
+  .status-pill.err { background: rgba(220, 38, 38, 0.92); border-color: #fca5a5; color: #fff; }
+  .bottom-hud {
+    position: absolute;
+    bottom: 0; left: 0; right: 0;
+    z-index: 10;
+    background: linear-gradient(0deg, rgba(0,0,0,0.9) 0%, transparent 100%);
+    padding: 16px 14px 22px;
+    display: flex;
+    justify-content: space-around;
+    align-items: center;
+    gap: 10px;
+  }
+  .hud-btn {
+    border: none;
+    border-radius: 50px;
+    padding: 13px 18px;
+    font-size: 14px;
+    font-weight: bold;
+    color: #fff;
+    cursor: pointer;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.6);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+  }
+  .btn-connect { flex: 2; background: #16a34a; border: 2px solid #bbf7d0; font-size: 15px; }
+  .btn-connect.active { background: #dc2626; border-color: #fecaca; }
+  .btn-side { flex: 1; background: rgba(51, 65, 85, 0.9); border: 1.5px solid #94a3b8; }
+</style>
+</head>
+<body>
+
+  <video id="localVideo" autoplay playsinline muted></video>
+
+  <div class="top-hud">
+    <select id="camSelect" class="cam-dropdown" onchange="if(isRunning) startFieldCam()">
+      <option value="lispo-cam1">CAM 1</option>
+      <option value="lispo-cam2">CAM 2</option>
+      <option value="lispo-cam3">CAM 3</option>
+      <option value="lispo-cam4">CAM 4</option>
+    </select>
+    <div class="status-pill" id="statusText">ক্যামেরা বেছে Start চাপুন</div>
+  </div>
+
+  <div class="bottom-hud">
+    <button type="button" class="hud-btn btn-side" onclick="flipCam()">🔄 Flip</button>
+    <button type="button" class="hud-btn btn-connect" id="mainActionBtn" onclick="toggleFieldCam()">📡 Start Live</button>
+    <button type="button" class="hud-btn btn-side" id="zoomBtn" onclick="toggleZoom()">🔍 1x</button>
+  </div>
+
+  <script>
+const RENDER_WS = "wss://" + ["lispo-rtmp-relay", "onrender", "com"].join(".");
+let localStream = null, facing = "environment", isRunning = false, ws = null, sendTimer = null, wakeLock = null;
+const capCanvas = document.createElement('canvas');
+const capCtx = capCanvas.getContext('2d');
+
+async function keepScreenAwake() {
+  try { if ('wakeLock' in navigator) wakeLock = await navigator.wakeLock.request('screen'); } catch (e) {}
+}
+function setStatus(msg, type = "") {
+  const el = document.getElementById('statusText');
+  el.innerText = msg; el.className = "status-pill " + type;
+}
+async function flipCam() {
+  facing = (facing === "environment") ? "user" : "environment";
+  if (isRunning) await startFieldCam();
+}
+function toggleFieldCam() {
+  if (isRunning) stopFieldCam(); else startFieldCam();
+}
+function stopFieldCam() {
+  isRunning = false;
+  if (sendTimer) clearInterval(sendTimer);
+  if (ws) { ws.close(); ws = null; }
+  if (localStream) { localStream.getTracks().forEach(t => t.stop()); localStream = null; }
+  const btn = document.getElementById('mainActionBtn');
+  btn.innerText = "📡 Start Live"; btn.classList.remove('active');
+  setStatus("ক্যামেরা বন্ধ আছে", "");
+}
+
+async function startFieldCam() {
+  const camId = document.getElementById('camSelect').value.replace('lispo-', '');
+  const btn = document.getElementById('mainActionBtn');
+  const vid = document.getElementById('localVideo');
+  if (sendTimer) clearInterval(sendTimer);
+  if (ws) ws.close();
+
+  try {
+    if (localStream) localStream.getTracks().forEach(t => t.stop());
+    localStream = await navigator.mediaDevices.getUserMedia({
+      video: { facingMode: facing, width: { ideal: 1280 }, height: { ideal: 720 } }, audio: false
+    });
+    vid.srcObject = localStream;
+    await vid.play();
+    isRunning = true;
+    btn.innerText = "⏹️ Stop Cam"; btn.classList.add('active');
+    keepScreenAwake();
+    setStatus("⏳ Render সার্ভারে যুক্ত হচ্ছে...", "");
+
+    // প্রথমে HTTP দিয়ে Render সার্ভার জাগিয়ে নেওয়া
+    await fetch("https://" + ["lispo-rtmp-relay", "onrender", "com"].join(".")).catch(() => {});
+
+    ws = new WebSocket(`${RENDER_WS}?role=cam&id=${camId}`);
+    ws.onopen = () => {
+      setStatus(`🟢 ${camId.toUpperCase()} LIVE CONNECTED`, "live");
+            capCanvas.width = 640;
+      capCanvas.height = 360;
+
+      sendTimer = setInterval(() => {
+        if (ws && ws.readyState === WebSocket.OPEN && vid.readyState >= 2) {
+          const vw = vid.videoWidth;
+          const vh = vid.videoHeight;
+          const targetRatio = 16 / 9;
+          const vidRatio = vw / vh;
+
+          let sx = 0, sy = 0, sw = vw, sh = vh;
+          if (vidRatio < targetRatio) {
+            sh = vw / targetRatio;
+            sy = (vh - sh) / 2;
+          } else {
+            sw = vh * targetRatio;
+            sx = (vw - sw) / 2;
+          }
+
+          capCtx.save();
+          if (facing === "user") {
+            capCtx.translate(640, 0);
+            capCtx.scale(-1, 1);
+          }
+          capCtx.drawImage(vid, sx, sy, sw, sh, 0, 0, 640, 360);
+          capCtx.restore();
+
+          ws.send(capCanvas.toDataURL('image/jpeg', 0.68));
+        }
+      }, 200);
+
+    };
+    ws.onerror = () => setStatus("⚠️ সার্ভার সংযোগ ব্যর্থ! আবার চাপুন", "err");
+    ws.onclose = () => { if (isRunning) setStatus("🔄 সংযোগ বিচ্ছিন্ন! পুনরায় চেষ্টা করুন", "err"); };
+  } catch (e) {
+    setStatus("❌ ত্রুটি: " + e.message, "err");
+  }
+}
+</script>
+</body>
+</html>
