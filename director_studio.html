@@ -53,8 +53,7 @@
   .sm-track { display: flex; width: max-content; animation: smScroll 45s linear infinite; color: #fff8dc; font-size: 21px; font-weight: 700; padding-left: 20px; }
   @keyframes smScroll { 100% { transform: translateX(-50%); } }
 </style>
-
- <style>
+<style>
   .comp-two-col-grid {
     width: 100%; display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px 22px;
   }
@@ -149,8 +148,7 @@
   .btn-media-show.playing { background: #dc2626; }
 </style>
 </head>
-
- <body>
+<body>
 <div class="studio-wrapper">
   <div class="screen-column">
     <div class="live-screen" id="liveScreenContainer">
@@ -159,7 +157,7 @@
         <img id="bgCamImgEl" alt="Live Cam">
         <video id="mediaVideoEl" loop playsinline></video>
         <img id="mediaImgEl" alt="Media">
-        <iframe id="defaultIframe" src="live.html" title="Default Live Screen"></iframe>
+        <iframe id="defaultIframe" src="livepage.html" title="Default Live Screen"></iframe>
 
         <div class="graphics-layer" id="graphicsLayer">
           <div class="header-stack">
@@ -249,7 +247,7 @@
   </div>
 </div>
 <script>
-const DB_URL = "https://live-sports-49b3c-default-rtdb.firebaseio.com";
+const DB_URL = "https://" + ["live-sports-49b3c-default-rtdb", "firebaseio", "com"].join(".");
 const RENDER_WS = "wss://" + ["lispo-rtmp-relay", "onrender", "com"].join(".");
 const isPublicViewer = new URLSearchParams(window.location.search).get('mode') === 'public';
 
@@ -529,8 +527,8 @@ async function handleDropdownShow() {
   const stage = document.getElementById('stageArea');
 
   if (opt === 'COMP_LIST') {
-    broadcastSyncCommand({ action: 'COMP_LIST', gVal, eVal });
     const comps = rawEntriesList.filter(it => (it.section||'').trim() === gVal && (it.eventName||'').trim() === eVal);
+    broadcastSyncCommand({ action: 'COMP_LIST', gVal, eVal, comps });
     if (comps.length === 0) { stage.innerHTML = `<div class="top-team-card">কোনো প্রতিযোগী পাওয়া যায়নি</div>`; return; }
     const pageSize = 8; let page = 0;
     while (runId === activeLoopId) {
@@ -606,14 +604,22 @@ function applyIncomingSyncState(msg) {
   else if (msg.action === 'BREAKING' && msg.event) {
     activeLoopId++;
     playFullEventAnimation(msg.event, activeLoopId);
-  } else if (msg.action === 'COMP_LIST') {
-    fetchFirebaseOnce().then(() => {
-      document.getElementById('selGroup').value = msg.gVal;
-      onGroupChange();
-      document.getElementById('selEvent').value = msg.eVal;
-      document.getElementById('selOption').value = 'COMP_LIST';
-      handleDropdownShow();
-    });
+  } else if (msg.action === 'COMP_LIST' && msg.comps) {
+    activeLoopId++;
+    const runId = activeLoopId;
+    document.getElementById('defaultIframe').style.display = 'none';
+    document.getElementById('dispGroupEvent').innerText = `${msg.gVal} — ${msg.eVal}`;
+    const stage = document.getElementById('stageArea');
+    const pageSize = 8;
+    let page = 0;
+    (async () => {
+      while (runId === activeLoopId) {
+        const slice = msg.comps.slice(page * pageSize, (page + 1) * pageSize);
+        stage.innerHTML = `<div class="comp-two-col-grid">${slice.map(c => `<div class="comp-item-card"><div class="comp-text-col"><div class="c-name">${c.name}</div><div class="c-circle">${c.school}</div><div class="c-school">${c.originalSchool || c.school || ""}</div></div>${getPicHTML(c, 'comp-pic-box')}</div>`).join('')}</div>`;
+        page = ((page + 1) * pageSize >= msg.comps.length) ? 0 : page + 1;
+        if (!(await safeWait(5000, runId))) return;
+      }
+    })();
   }
 }
 
@@ -662,9 +668,17 @@ function connectStudioSocket() {
 
 processEntriesData();
 refreshStatusPill();
-startResultsLoop();
 fetchFirebaseOnce();
 connectStudioSocket();
+
+if (!isPublicViewer) {
+  startResultsLoop();
+} else {
+  fetch(`${DB_URL}/studio_state.json?t=${Date.now()}`)
+    .then(r => r.json())
+    .then(st => { if (st) applyIncomingSyncState(st); else startResultsLoop(); })
+    .catch(() => startResultsLoop());
+}
 </script>
 </body>
 </html>
