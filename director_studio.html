@@ -38,10 +38,37 @@
   #defaultIframe { position: absolute; inset: 0; width: 100%; height: 100%; border: none; display: none; z-index: 15; }
 
   .graphics-layer { position: absolute; inset: 0; z-index: 10; display: flex; flex-direction: column; justify-content: space-between; pointer-events: none; }
-  .header-stack { width: 100%; text-align: center; background: linear-gradient(180deg, rgba(60,0,0,0.94) 0%, rgba(120,20,0,0.86) 100%); border-bottom: 3px solid #ffd700; padding: 6px 20px 8px; }
-  .mono-line { font-family: 'Galada', cursive; color: #fff200; font-size: 30px; line-height: 1.1; text-shadow: 2px 2px 4px #000; }
 
-  .stage-area { flex: 1; display: flex; flex-direction: column; justify-content: center; align-items: center; padding: 10px 28px; overflow: hidden; }
+  /* ১. টপ বারে শুধুমাত্র Mono Line থাকবে */
+  .header-stack {
+    width: 100%; text-align: center;
+    background: linear-gradient(180deg, rgba(60,0,0,0.95) 0%, rgba(110,15,0,0.9) 100%);
+    border-bottom: 3px solid #ffd700; padding: 6px 20px;
+  }
+  .mono-line {
+    font-family: 'Galada', cursive; color: #fff200; font-size: 32px;
+    line-height: 1.1; text-shadow: 2px 2px 4px #000;
+  }
+
+  /* ২. মূল স্ক্রিনের ওপর Sports Title ক্যাপসুল ও Group/Event সেকশন */
+  .main-sub-header {
+    width: 100%; text-align: center; padding: 10px 20px 2px;
+  }
+  .bp-title-capsule {
+    background: rgba(255, 255, 255, 0.96); color: #7f1d00; border: 3px solid #991b1b;
+    border-radius: 30px; padding: 4px 44px; font-size: 27px; font-weight: 700;
+    display: inline-block; box-shadow: 0 4px 12px rgba(0,0,0,0.45);
+  }
+  .bp-mode-label {
+    color: #fff200; font-size: 22px; font-weight: 700; margin-top: 4px;
+    text-shadow: 1px 2px 4px #000;
+  }
+  .bp-group-event-row {
+    width: 84%; margin: 2px auto 0; display: flex; justify-content: space-between;
+    color: #fff; font-size: 21px; font-weight: 700; text-shadow: 1px 2px 4px #000;
+  }
+
+  .stage-area { flex: 1; display: flex; flex-direction: column; justify-content: center; align-items: center; padding: 6px 28px; overflow: hidden; }
 
   .studio-marquee-bar {
     height: 48px; background: rgba(26, 3, 0, 0.94); border-top: 2.5px solid #ffd700;
@@ -50,40 +77,25 @@
   .sm-label { background: #84cc16; color: #1a2e05; font-weight: 700; font-size: 20px; padding: 0 18px; height: 100%; display: flex; align-items: center; white-space: nowrap; z-index: 2; }
   .sm-track { display: flex; width: max-content; animation: smScroll 45s linear infinite; color: #fff8dc; font-size: 21px; font-weight: 700; padding-left: 20px; }
   @keyframes smScroll { 100% { transform: translateX(-50%); } }
-</style>
-<style>
-  .bp-title-capsule {
-    background: rgba(255, 255, 255, 0.96); color: #7f1d00; border: 3px solid #991b1b;
-    border-radius: 30px; padding: 2px 36px; font-size: 25px; font-weight: 700;
-    display: inline-block; margin-top: 3px; box-shadow: 0 3px 10px rgba(0,0,0,0.4);
-  }
-  .bp-mode-label {
-    color: #fff200; font-size: 21px; font-weight: 700; margin-top: 2px;
-    text-shadow: 1px 2px 4px #000; letter-spacing: 0.5px;
-  }
-  .bp-group-event-row {
-    width: 86%; margin: 2px auto 0; display: flex; justify-content: space-between;
-    color: #fff; font-size: 20px; font-weight: 700; text-shadow: 1px 1px 3px #000;
-  }
 
   /* ২-কলাম Competitor List কার্ড */
-  .comp-two-col-grid { width: 100%; display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px 22px; }
+  .comp-two-col-grid { width: 100%; display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px 20px; }
   .comp-item-card {
     background: linear-gradient(90deg, #ffffff 0%, #fffbeb 100%);
-    border: 2.5px solid #ffd700; border-radius: 12px; padding: 8px 14px;
+    border: 2.5px solid #ffd700; border-radius: 12px; padding: 7px 14px;
     display: flex; align-items: center; justify-content: space-between; gap: 12px;
     box-shadow: 0 6px 15px rgba(0,0,0,0.45);
   }
   .comp-text-col { text-align: left; flex: 1; overflow: hidden; }
-  .c-name { font-size: 23px; font-weight: 700; color: #111827; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .c-circle { font-size: 18px; font-weight: 700; color: #1d4ed8; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .c-school { font-size: 16px; font-weight: 600; color: #b91c1c; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .c-name { font-size: 22px; font-weight: 700; color: #111827; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .c-circle { font-size: 17px; font-weight: 700; color: #1d4ed8; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .c-school { font-size: 15px; font-weight: 600; color: #b91c1c; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .comp-pic-box {
-    width: 68px; height: 68px; border-radius: 10px; border: 2px solid #d97706;
-    object-fit: cover; background: #fef3c7; display: flex; align-items: center; justify-content: center; font-size: 32px; flex-shrink: 0;
+    width: 64px; height: 64px; border-radius: 10px; border: 2px solid #d97706;
+    object-fit: cover; background: #fef3c7; display: flex; align-items: center; justify-content: center; font-size: 30px; flex-shrink: 0;
   }
 
-  /* === ব্লুপ্রিন্ট ১: Breaking Update পেডেস্টাল ভার্টিক্যাল কার্ড === */
+  /* Breaking Update পেডেস্টাল ভার্টিক্যাল কার্ড */
   .bp-breaking-grid {
     width: 88%; display: grid; grid-template-columns: repeat(3, 1fr); gap: 28px; align-items: end;
   }
@@ -99,8 +111,8 @@
   }
   .pedestal-rank { font-size: 22px; font-weight: 700; color: #7f1d00; margin-bottom: 4px; }
   .pedestal-photo {
-    width: 100%; height: 155px; border: 2.5px solid #991b1b; border-bottom: none;
-    object-fit: cover; background: #fef3c7; display: flex; align-items: center; justify-content: center; font-size: 54px;
+    width: 100%; height: 150px; border: 2.5px solid #991b1b; border-bottom: none;
+    object-fit: cover; background: #fef3c7; display: flex; align-items: center; justify-content: center; font-size: 52px;
   }
   .pedestal-base {
     width: 100%; background: #e5e7eb; border: 3px solid #991b1b; border-radius: 8px;
@@ -110,9 +122,9 @@
   .pb-circle { font-size: 17px; font-weight: 700; color: #1d4ed8; line-height: 1.15; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .pb-school { font-size: 15px; font-weight: 600; color: #7f1d00; line-height: 1.15; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
-  /* === ব্লুপ্রিন্ট ৩: Recent Results অনুভূমিক রো কার্ড === */
+  /* স্লিম অনুভূমিক Recent Results কার্ড (উচ্চতা কমানো হয়েছে যাতে লম্বা না দেখায়) */
   .bp-recent-list {
-    width: 84%; display: flex; flex-direction: column; gap: 16px;
+    width: 82%; display: flex; flex-direction: column; gap: 12px;
   }
   .recent-row-wrap {
     display: flex; align-items: center; justify-content: space-between;
@@ -120,33 +132,33 @@
   }
   .recent-row-wrap.visible { opacity: 1; transform: translateX(0); }
   .recent-bar {
-    flex: 1; height: 84px; background: #ffffff; border: 3px solid #7f1d00; border-right: none;
-    border-radius: 12px 0 0 12px; padding: 8px 18px; display: flex; align-items: center; gap: 18px;
-    box-shadow: 0 6px 15px rgba(0,0,0,0.45);
+    flex: 1; height: 62px; background: #ffffff; border: 3px solid #7f1d00; border-right: none;
+    border-radius: 10px 0 0 10px; padding: 4px 16px; display: flex; align-items: center; gap: 16px;
+    box-shadow: 0 5px 12px rgba(0,0,0,0.45);
   }
   .recent-oval-badge {
-    width: 82px; height: 54px; border-radius: 50%; border: 3px solid #991b1b;
-    background: #fef08a; color: #7f1d00; font-size: 24px; font-weight: 700;
+    width: 74px; height: 42px; border-radius: 50%; border: 2.5px solid #991b1b;
+    background: #fef08a; color: #7f1d00; font-size: 21px; font-weight: 700;
     display: flex; align-items: center; justify-content: center; flex-shrink: 0;
   }
   .recent-text { text-align: left; flex: 1; overflow: hidden; }
-  .rt-name { font-size: 25px; font-weight: 700; color: #111827; line-height: 1.15; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .rt-circle { font-size: 19px; font-weight: 700; color: #1d4ed8; line-height: 1.15; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .rt-name { font-size: 22px; font-weight: 700; color: #111827; line-height: 1.1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .rt-circle { font-size: 17px; font-weight: 700; color: #1d4ed8; line-height: 1.1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .recent-square-photo {
-    width: 96px; height: 96px; background: #cbd5e1; border: 3px solid #7f1d00; border-radius: 8px;
-    object-fit: cover; display: flex; align-items: center; justify-content: center; font-size: 42px;
-    flex-shrink: 0; box-shadow: 0 6px 15px rgba(0,0,0,0.5);
+    width: 74px; height: 74px; background: #cbd5e1; border: 3px solid #7f1d00; border-radius: 8px;
+    object-fit: cover; display: flex; align-items: center; justify-content: center; font-size: 34px;
+    flex-shrink: 0; box-shadow: 0 5px 12px rgba(0,0,0,0.5);
   }
 
   /* সিঙ্গেল বড় কার্ড */
   .single-winner-card {
-    width: 78%; height: 295px; background: rgba(255, 255, 255, 0.97);
-    border: 4px solid #991b1b; border-radius: 16px; padding: 16px 24px;
-    display: flex; align-items: center; gap: 24px; box-shadow: 0 12px 30px rgba(0,0,0,0.65);
+    width: 78%; height: 280px; background: rgba(255, 255, 255, 0.97);
+    border: 4px solid #991b1b; border-radius: 16px; padding: 14px 22px;
+    display: flex; align-items: center; gap: 22px; box-shadow: 0 12px 30px rgba(0,0,0,0.65);
   }
   .single-big-pic {
-    width: 210px; height: 240px; border-radius: 12px; border: 3px solid #991b1b; object-fit: cover;
-    background: #ffedd5; display: flex; align-items: center; justify-content: center; font-size: 72px; flex-shrink: 0;
+    width: 200px; height: 230px; border-radius: 12px; border: 3px solid #991b1b; object-fit: cover;
+    background: #ffedd5; display: flex; align-items: center; justify-content: center; font-size: 70px; flex-shrink: 0;
   }
   .single-details { text-align: left; flex: 1; }
   .pos-pill { display: inline-block; padding: 3px 18px; border-radius: 20px; font-weight: 700; font-size: 20px; }
@@ -156,7 +168,7 @@
   .sw-name { font-size: 34px; font-weight: 700; color: #111; line-height: 1.2; margin-top: 6px; }
   .sw-circle { font-size: 24px; font-weight: 700; color: #1d4ed8; margin-top: 6px; }
   .sw-school { font-size: 20px; font-weight: 700; color: #b91c1c; margin-top: 4px; }
-  .top-team-card { background: rgba(255,255,255,0.96); border: 4px solid #ffd700; border-radius: 18px; padding: 28px 48px; text-align: center; }
+  .top-team-card { background: rgba(255,255,255,0.96); border: 4px solid #ffd700; border-radius: 18px; padding: 24px 44px; text-align: center; }
 
   /* কন্ট্রোল প্যানেল বাটনসমূহ */
   .controls-container { background: #fff; padding: 6px; display: flex; flex-direction: column; gap: 6px; }
@@ -189,6 +201,7 @@
   .btn-media-show { background: #16a34a; color: #fff; border: 1.5px solid #000; border-radius: 4px; padding: 6px 10px; font-weight: 700; cursor: pointer; }
   .btn-media-show.playing { background: #dc2626; }
 </style>
+
 </head>
 <body>
 <div class="studio-wrapper">
