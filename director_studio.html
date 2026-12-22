@@ -7,20 +7,32 @@
 <link href="https://googleapis.com" rel="stylesheet">
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; }
-  html, body { width: 100%; height: 100dvh; background: #000; color: #111; font-family: 'Hind Siliguri', sans-serif; overflow: hidden; }
+  body { background: #0f172a; color: #111; font-family: 'Hind Siliguri', sans-serif; min-height: 100dvh; }
 
-   html, body { width: 100%; min-height: 100dvh; background: #111827; color: #111; font-family: 'Hind Siliguri', sans-serif; }
-  .studio-wrapper { width: 100%; max-width: 900px; margin: 0 auto; display: flex; flex-direction: column; background: #fff; border: 2px solid #000; }
+  /* মোবাইল ও ডেস্কটপের জন্য আরামদায়ক লেআউট */
+  .studio-wrapper {
+    width: 100%; max-width: 1360px; margin: 0 auto;
+    display: flex; flex-direction: column; background: #fff; border: 2px solid #000;
+  }
+  @media (min-width: 920px) {
+    .studio-wrapper {
+      flex-direction: row; align-items: flex-start; margin-top: 12px; border-radius: 10px; overflow: hidden;
+      box-shadow: 0 12px 35px rgba(0,0,0,0.6);
+    }
+    .screen-column { flex: 1.45; background: #000; }
+    .controls-container { flex: 1; border-left: 3px solid #000; max-height: 92vh; overflow-y: auto; }
+  }
 
-  /* ১. সবসময় YouTube / TV-র মতো ফিক্সড 16:9 ওয়াইডস্ক্রিন */
+  /* 16:9 ফ্লেক্সিবল লাইভ স্ক্রিন কন্টেইনার */
   .live-screen {
-    position: relative;
-    width: 100%;
-    aspect-ratio: 16 / 9;
-    flex-shrink: 0;
-    background: #000;
-    border-bottom: 2.5px solid #000;
-    overflow: hidden;
+    position: relative; width: 100%; aspect-ratio: 16 / 9; background: #000;
+    border-bottom: 3px solid #000; overflow: hidden;
+  }
+
+  /* ভেতরের 1280x720 মাস্টার স্টেজ যা যেকোনো স্ক্রিন সাইজে অটোমেটিক ছোট-বড় (Fit to Screen) হবে */
+  .scalable-stage-root {
+    position: absolute; top: 0; left: 0; width: 1280px; height: 720px;
+    transform-origin: top left; overflow: hidden;
   }
 
   .orange-bg { position: absolute; inset: 0; background: radial-gradient(circle at center, #ff8c00 0%, #d9480f 55%, #5c0000 100%); z-index: 1; }
@@ -29,112 +41,151 @@
   #defaultIframe { position: absolute; inset: 0; width: 100%; height: 100%; border: none; display: none; z-index: 15; }
 
   .graphics-layer { position: absolute; inset: 0; z-index: 10; display: flex; flex-direction: column; justify-content: space-between; pointer-events: none; }
-  .header-stack { width: 100%; text-align: center; background: linear-gradient(180deg, rgba(60,0,0,0.92) 0%, rgba(120,20,0,0.82) 100%); border-bottom: 1.5px solid #ffd700; padding: 2px 6px; }
-  .mono-line { font-family: 'Galada', cursive; color: #fff200; font-size: clamp(0.8rem, 1.8vw, 1.25rem); line-height: 1.1; }
-  .sports-title-line { color: #fff; font-weight: 700; font-size: clamp(0.75rem, 1.6vw, 1.15rem); line-height: 1.1; }
-  .group-event-line { background: #ffd700; color: #450a0a; font-weight: 700; font-size: clamp(0.65rem, 1.3vw, 0.95rem); padding: 0 10px; border-radius: 10px; display: inline-block; margin-top: 1px; }
+  .header-stack { width: 100%; text-align: center; background: linear-gradient(180deg, rgba(60,0,0,0.94) 0%, rgba(120,20,0,0.86) 100%); border-bottom: 3px solid #ffd700; padding: 8px 20px; }
+  .mono-line { font-family: 'Galada', cursive; color: #fff200; font-size: 32px; line-height: 1.15; text-shadow: 2px 2px 4px #000; }
+  .sports-title-line { color: #fff; font-weight: 700; font-size: 28px; line-height: 1.15; }
+  .group-event-line { background: #ffd700; color: #450a0a; font-weight: 700; font-size: 22px; padding: 2px 24px; border-radius: 20px; display: inline-block; margin-top: 4px; }
 
-  .stage-area { flex: 1; display: flex; flex-direction: column; justify-content: center; align-items: center; padding: 4px 8px; overflow: hidden; }
+  .stage-area { flex: 1; display: flex; flex-direction: column; justify-content: center; align-items: center; padding: 14px 28px; overflow: hidden; }
 
-  /* নিচের কন্ট্রোল প্যানেল (কম্প্যাক্ট যাতে পুরো স্ক্রিন ফিট হয়) */
-  .controls-container { flex-shrink: 0; background: #fff; }
-  .broadcast-bar { display: flex; align-items: center; gap: 4px; padding: 4px; background: #f3f4f6; border-bottom: 2px solid #000; }
-  .btn-start-bc { flex: 1; padding: 6px; background: #16a34a; color: #fff; border: 1.5px solid #000; font-weight: 700; font-size: 12px; cursor: pointer; }
-  .btn-stop-bc { flex: 1; padding: 6px; background: #dc2626; color: #fff; border: 1.5px solid #000; font-weight: 700; font-size: 12px; cursor: pointer; }
-  .bc-status-pill { padding: 6px 10px; border: 1.5px solid #000; font-weight: 700; font-size: 11.5px; color: #fff; background: #dc2626; white-space: nowrap; }
-  .bc-status-pill.live-blue { background: #1d4ed8; }
-
-  .selector-bar { display: flex; gap: 3px; padding: 4px; background: #e5e7eb; border-bottom: 2px solid #000; }
-  .selector-bar select { flex: 1; min-width: 0; padding: 5px 2px; border: 1.5px solid #000; font-weight: 700; font-size: 11px; background: #fff; }
-  .btn-show-ev { padding: 5px 10px; background: #1d4ed8; color: #fff; border: 1.5px solid #000; font-weight: 700; cursor: pointer; font-size: 11.5px; }
-
-  .num-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; padding: 4px; border-bottom: 1.5px solid #000; }
-  .num-btn { padding: 6px 2px; border: 1.5px solid #000; background: #fff; font-weight: 700; font-size: 11px; cursor: pointer; }
-  .num-btn.active { background: #f59e0b; }
-
-  .mode-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; padding: 4px; border-bottom: 2px solid #000; }
-  .mode-btn { padding: 5px 2px; border: 1.5px solid #000; background: #fff; font-weight: 700; font-size: 11px; cursor: pointer; }
-  .mode-btn.active { background: #16a34a; color: #fff; }
-
-  .cam-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; padding: 4px; border-bottom: 2px solid #000; }
-  .cam-box { border: 1.5px solid #000; background: #f9fafb; display: flex; flex-direction: column; cursor: pointer; }
-  .cam-box.selected { border: 2.5px solid #2563eb; background: #eff6ff; }
-  .cam-head { padding: 2px; text-align: center; font-weight: 700; font-size: 11px; border-bottom: 1px solid #000; }
-  .cam-st { padding: 2px; text-align: center; font-size: 10px; font-weight: 700; color: #dc2626; border-bottom: 1px solid #000; }
-  .cam-st.ok { color: #16a34a; }
-  .cam-vid-wrap { height: 42px; background: #111; overflow: hidden; }
-  .cam-vid-wrap img { width: 100%; height: 100%; object-fit: cover; }
-
-  .bottom-controls { display: grid; grid-template-columns: 1fr 1fr 2.2fr; gap: 4px; padding: 4px; }
-  .bot-btn { padding: 6px 2px; border: 1.5px solid #000; background: #fff; font-weight: 700; font-size: 11px; cursor: pointer; }
-  .bot-btn.active { background: #d97706; color: #fff; }
-  .media-box { border: 1.5px solid #000; display: flex; align-items: center; justify-content: space-between; padding: 2px 4px; font-size: 10.5px; font-weight: 700; }
-  .btn-media-show { background: #16a34a; color: #fff; border: 1px solid #000; padding: 4px 8px; font-weight: 700; cursor: pointer; }
-  .btn-media-show.playing { background: #dc2626; }
+  /* বটম টিম র‍্যাংক মার্কুই (ছবি ১ অনুযায়ী) */
+  .studio-marquee-bar {
+    height: 48px; background: rgba(26, 3, 0, 0.94); border-top: 2.5px solid #ffd700;
+    display: flex; align-items: center; overflow: hidden;
+  }
+  .sm-label { background: #84cc16; color: #1a2e05; font-weight: 700; font-size: 20px; padding: 0 18px; height: 100%; display: flex; align-items: center; white-space: nowrap; z-index: 2; }
+  .sm-track { display: flex; width: max-content; animation: smScroll 45s linear infinite; color: #fff8dc; font-size: 21px; font-weight: 700; padding-left: 20px; }
+  @keyframes smScroll { 100% { transform: translateX(-50%); } }
 </style>
 </head>
 
-  <style>
-  /* কার্ডের উচ্চতা কমিয়ে ৬৮% করা হয়েছে যাতে পেছনের মাঠের ভিডিও দেখা যায় */
+ <style>
+  /* ছবি ১ অনুযায়ী ২-কলামের Competitor List কার্ড */
+  .comp-two-col-grid {
+    width: 100%; display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px 22px;
+  }
+  .comp-item-card {
+    background: linear-gradient(90deg, #ffffff 0%, #fffbeb 100%);
+    border: 2.5px solid #ffd700; border-radius: 12px; padding: 8px 14px;
+    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    box-shadow: 0 6px 15px rgba(0,0,0,0.45);
+    animation: fadeSlideUp 0.4s ease-out;
+  }
+  @keyframes fadeSlideUp { from { opacity: 0; transform: translateY(15px); } to { opacity: 1; transform: translateY(0); } }
+  .comp-text-col { text-align: left; flex: 1; overflow: hidden; }
+  .c-name { font-size: 23px; font-weight: 700; color: #111827; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; line-height: 1.15; }
+  .c-circle { font-size: 18px; font-weight: 700; color: #1d4ed8; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; line-height: 1.15; }
+  .c-school { font-size: 16px; font-weight: 600; color: #b91c1c; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; line-height: 1.15; }
+  .comp-pic-box {
+    width: 68px; height: 68px; border-radius: 10px; border: 2px solid #d97706;
+    object-fit: cover; background: #fef3c7; display: flex; align-items: center; justify-content: center;
+    font-size: 32px; flex-shrink: 0;
+  }
+
+  /* ৩-কলাম ভার্টিক্যাল বিজয়ী কার্ড (কম্প্যাক্ট উচ্চতা + বড় ছবি) */
   .three-col-grid {
-    width: 96%; height: 68%; max-height: 240px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; align-items: stretch;
+    width: 94%; height: 390px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; align-items: stretch;
   }
   .v-col-card {
-    background: rgba(255, 255, 255, 0.94); border: 2px solid #ffd700; border-radius: 8px;
-    padding: 4px; display: flex; flex-direction: column; justify-content: space-between; align-items: center;
-    text-align: center; box-shadow: 0 4px 12px rgba(0,0,0,0.5); overflow: hidden;
-    opacity: 0; transform: translateY(25px); transition: all 0.45s ease-out;
+    background: rgba(255, 255, 255, 0.96); border: 3px solid #ffd700; border-radius: 14px;
+    padding: 10px; display: flex; flex-direction: column; justify-content: space-between; align-items: center;
+    text-align: center; box-shadow: 0 8px 20px rgba(0,0,0,0.55);
+    opacity: 0; transform: translateY(35px); transition: all 0.5s ease-out;
   }
   .v-col-card.visible { opacity: 1; transform: translateY(0); }
   .col-big-pic {
-    width: 100%; flex: 1; min-height: 0; max-height: 52%;
-    border-radius: 6px; border: 1.5px solid #d97706; object-fit: cover;
-    background: #fef3c7; display: flex; align-items: center; justify-content: center; font-size: 28px;
+    width: 100%; height: 210px; border-radius: 10px; border: 2px solid #d97706; object-fit: cover;
+    background: #fef3c7; display: flex; align-items: center; justify-content: center; font-size: 64px;
   }
-  .pos-pill { display: inline-block; padding: 1px 10px; border-radius: 12px; font-weight: 700; font-size: 11px; }
+  .pos-pill { display: inline-block; padding: 3px 18px; border-radius: 20px; font-weight: 700; font-size: 20px; }
   .p1-bg { background: #ffd700; color: #451a03; }
   .p2-bg { background: #e2e8f0; color: #0f172a; }
   .p3-bg { background: #d97706; color: #fff; }
-  .col-name { font-size: clamp(0.75rem, 1.4vw, 1.05rem); font-weight: 700; color: #111; line-height: 1.1; }
-  .col-circle { font-size: clamp(0.65rem, 1.1vw, 0.9rem); font-weight: 700; color: #1d4ed8; line-height: 1.1; }
-  .col-school { font-size: clamp(0.6rem, 1vw, 0.82rem); font-weight: 600; color: #b91c1c; line-height: 1.1; }
+  .col-name { font-size: 23px; font-weight: 700; color: #111; line-height: 1.15; }
+  .col-circle { font-size: 18px; font-weight: 700; color: #1d4ed8; }
+  .col-school { font-size: 16px; font-weight: 600; color: #b91c1c; }
 
+  /* সিঙ্গেল বড় কার্ড */
   .single-winner-card {
-    width: 88%; height: 64%; max-height: 210px; max-width: 560px; background: rgba(255, 255, 255, 0.95);
-    border: 2.5px solid #ffd700; border-radius: 10px; padding: 8px 12px;
-    display: flex; align-items: center; gap: 12px; box-shadow: 0 6px 20px rgba(0,0,0,0.6);
-    animation: popScale 0.4s ease-out;
+    width: 82%; height: 320px; background: rgba(255, 255, 255, 0.97);
+    border: 4px solid #ffd700; border-radius: 18px; padding: 18px 26px;
+    display: flex; align-items: center; gap: 26px; box-shadow: 0 12px 30px rgba(0,0,0,0.65);
   }
-  @keyframes popScale { from { opacity: 0; transform: scale(0.85); } to { opacity: 1; transform: scale(1); } }
   .single-big-pic {
-    width: 32%; height: 90%; border-radius: 8px; border: 2px solid #ff8c00; object-fit: cover;
-    background: #ffedd5; display: flex; align-items: center; justify-content: center; font-size: 40px; flex-shrink: 0;
+    width: 240px; height: 270px; border-radius: 14px; border: 3px solid #ff8c00; object-fit: cover;
+    background: #ffedd5; display: flex; align-items: center; justify-content: center; font-size: 80px; flex-shrink: 0;
   }
-  .single-details { text-align: left; flex: 1; overflow: hidden; }
-  .sw-name { font-size: clamp(1rem, 2.2vw, 1.6rem); font-weight: 700; color: #111; line-height: 1.15; }
-  .sw-circle { font-size: clamp(0.8rem, 1.5vw, 1.15rem); font-weight: 700; color: #1d4ed8; margin-top: 2px; }
-  .sw-school { font-size: clamp(0.75rem, 1.4vw, 1.05rem); font-weight: 700; color: #b91c1c; margin-top: 2px; }
+  .single-details { text-align: left; flex: 1; }
+  .sw-name { font-size: 36px; font-weight: 700; color: #111; line-height: 1.2; margin-top: 6px; }
+  .sw-circle { font-size: 26px; font-weight: 700; color: #1d4ed8; margin-top: 6px; }
+  .sw-school { font-size: 22px; font-weight: 700; color: #b91c1c; margin-top: 4px; }
+  .top-team-card { background: rgba(255,255,255,0.96); border: 4px solid #ffd700; border-radius: 18px; padding: 28px 48px; text-align: center; }
 
-  .comp-list-box { width: 92%; max-height: 75%; background: rgba(255,255,255,0.95); border: 2.5px solid #ffd700; border-radius: 8px; padding: 6px 12px; overflow-y: auto; text-align: left; }
-  .comp-row { font-size: 12.5px; font-weight: 700; padding: 2px 0; border-bottom: 1px dashed #ccc; color: #111; }
-  .top-team-card { background: rgba(255,255,255,0.95); border: 3px solid #ffd700; border-radius: 12px; padding: 12px 24px; text-align: center; animation: popScale 0.4s ease-out; }
+  /* কন্ট্রোল প্যানেল বাটনসমূহ (মোবাইল ও ডেস্কটপ ফ্রেন্ডলি) */
+  .controls-container { background: #fff; padding: 6px; display: flex; flex-direction: column; gap: 6px; }
+  .broadcast-bar { display: flex; align-items: center; gap: 6px; }
+  .btn-start-bc { flex: 1; padding: 10px; background: #16a34a; color: #fff; border: 2px solid #000; border-radius: 6px; font-weight: 700; font-size: 13.5px; cursor: pointer; }
+  .btn-stop-bc { flex: 1; padding: 10px; background: #dc2626; color: #fff; border: 2px solid #000; border-radius: 6px; font-weight: 700; font-size: 13.5px; cursor: pointer; }
+  .bc-status-pill { padding: 10px 14px; border: 2px solid #000; border-radius: 6px; font-weight: 700; font-size: 13px; color: #fff; background: #dc2626; white-space: nowrap; }
+  .bc-status-pill.live-blue { background: #1d4ed8; }
+
+  .selector-bar { display: flex; flex-wrap: wrap; gap: 5px; background: #f1f5f9; padding: 6px; border: 1.5px solid #cbd5e1; border-radius: 6px; }
+  .selector-bar select { flex: 1; min-width: 110px; padding: 8px 6px; border: 2px solid #000; border-radius: 5px; font-weight: 700; font-size: 13px; background: #fff; }
+  .btn-show-ev { padding: 8px 16px; background: #1d4ed8; color: #fff; border: 2px solid #000; border-radius: 5px; font-weight: 700; cursor: pointer; font-size: 13.5px; }
+
+  .num-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; }
+  .num-btn { padding: 10px 4px; border: 2px solid #000; border-radius: 6px; background: #fff; font-weight: 700; font-size: 12.5px; cursor: pointer; }
+  .num-btn.active { background: #f59e0b; }
+
+  .mode-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px; }
+  .mode-btn { padding: 9px 4px; border: 2px solid #000; border-radius: 6px; background: #fff; font-weight: 700; font-size: 12.5px; cursor: pointer; }
+  .mode-btn.active { background: #16a34a; color: #fff; }
+
+  .cam-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; }
+  .cam-box { border: 2px solid #000; border-radius: 6px; background: #f8fafc; overflow: hidden; cursor: pointer; }
+  .cam-box.selected { border: 3px solid #2563eb; background: #eff6ff; }
+  .cam-head { padding: 3px; text-align: center; font-weight: 700; font-size: 12px; border-bottom: 1.5px solid #000; }
+  .cam-st { padding: 2px; text-align: center; font-size: 10.5px; font-weight: 700; color: #dc2626; border-bottom: 1.5px solid #000; }
+  .cam-st.ok { color: #16a34a; }
+  .cam-vid-wrap { height: 50px; background: #111; }
+  .cam-vid-wrap img { width: 100%; height: 100%; object-fit: cover; }
+
+  .bottom-controls { display: grid; grid-template-columns: 1fr 1fr 2.2fr; gap: 5px; }
+  .bot-btn { padding: 10px 4px; border: 2px solid #000; border-radius: 6px; background: #fff; font-weight: 700; font-size: 12.5px; cursor: pointer; }
+  .bot-btn.active { background: #d97706; color: #fff; }
+  .media-box { border: 2px solid #000; border-radius: 6px; display: flex; align-items: center; justify-content: space-between; padding: 3px 6px; font-size: 11.5px; font-weight: 700; }
+  .btn-media-show { background: #16a34a; color: #fff; border: 1.5px solid #000; border-radius: 4px; padding: 6px 10px; font-weight: 700; cursor: pointer; }
+  .btn-media-show.playing { background: #dc2626; }
 </style>
+
 <body>
 <div class="studio-wrapper">
-  <div class="live-screen">
-    <div class="orange-bg" id="orangeBgLayer"></div>
-    <img id="bgCamImgEl" alt="Live Cam">
-    <video id="mediaVideoEl" loop playsinline></video>
-    <img id="mediaImgEl" alt="Media">
-    <iframe id="defaultIframe" src="livepage.html?embed=1" title="Default Live Screen"></iframe>
+  <div class="screen-column">
+    <div class="live-screen" id="liveScreenContainer">
+      <div class="scalable-stage-root" id="scalableStageRoot">
+        <div class="orange-bg" id="orangeBgLayer"></div>
+        <img id="bgCamImgEl" alt="Live Cam">
+        <video id="mediaVideoEl" loop playsinline></video>
+        <img id="mediaImgEl" alt="Media">
+        <iframe id="defaultIframe" src="livepage.html" title="Default Live Screen"></iframe>
 
-    <div class="graphics-layer" id="graphicsLayer">
-      <div class="header-stack">
-        <div class="mono-line">শরীরমাদ্যং খলু ধর্মসাধনম্</div>
-        <div class="sports-title-line" id="dispSportsTitle">LiSpo Live Sports</div>
-        <div class="group-event-line" id="dispGroupEvent">Live Broadcast Studio</div>
+        <div class="graphics-layer" id="graphicsLayer">
+          <div class="header-stack">
+            <div class="mono-line">শরীরমাদ্যং খলু ধর্মসাধনম্</div>
+            <div class="sports-title-line" id="dispSportsTitle">LiSpo Live Sports</div>
+            <div class="group-event-line" id="dispGroupEvent">Live Broadcast Studio</div>
+          </div>
+
+          <div class="stage-area" id="stageArea"></div>
+
+          <div class="studio-marquee-bar">
+            <div class="sm-label">🏆 TEAM RANK</div>
+            <div style="overflow:hidden;flex:1;">
+              <div class="sm-track" id="studioMarqueeTrack">পদক তালিকা লোড হচ্ছে...</div>
+            </div>
+          </div>
+        </div>
       </div>
-      <div class="stage-area" id="stageArea"></div>
     </div>
   </div>
 
@@ -205,10 +256,21 @@
     </div>
   </div>
 </div>
-
-  <script>
-const DB_URL = "https://lispo8609-default-rtdb.firebaseio.com";
+<script>
+const DB_URL = "https://live-sports-49b3c-default-rtdb.firebaseio.com";
 const RENDER_WS = "wss://" + ["lispo-rtmp-relay", "onrender", "com"].join(".");
+
+// স্ক্রিন ছোট বা বড় হলে ভেতরের 1280x720 স্টেজ অটোমেটিক ফিট হবে
+function rescaleStageToContainer() {
+  const container = document.getElementById('liveScreenContainer');
+  const root = document.getElementById('scalableStageRoot');
+  if (!container || !root) return;
+  const scale = container.clientWidth / 1280;
+  root.style.transform = `scale(${scale})`;
+}
+window.addEventListener('resize', rescaleStageToContainer);
+window.addEventListener('load', rescaleStageToContainer);
+setTimeout(rescaleStageToContainer, 100);
 
 let sportMeta = JSON.parse(localStorage.getItem('lispo_cache_meta') || '{"title":"LiSpo Live Sports","organiser":"Bamanhat Circle","venue":"Sports Ground"}');
 let rawEntriesList = JSON.parse(localStorage.getItem('lispo_cache_raw') || '[]');
@@ -234,7 +296,6 @@ window.addEventListener('online', refreshStatusPill);
 window.addEventListener('offline', refreshStatusPill);
 function setBroadcastState(st) { isBroadcasting = st; refreshStatusPill(); }
 
-// শুধুমাত্র পেজ লোডে একবার অথবা Breaking / Dropdown Show চাপলে Firebase থেকে ডাটা আনবে (কোনো অটো-পোলিং নেই!)
 async function fetchFirebaseOnce() {
   if (!navigator.onLine) return;
   try {
@@ -257,17 +318,31 @@ async function fetchFirebaseOnce() {
 function processEntriesData() {
   document.getElementById('dispSportsTitle').innerText = sportMeta.title || "LiSpo Live Sports";
   const grouped = {};
+  const stats = {};
+
   rawEntriesList.forEach(it => {
     const k = `${it.section}__${it.eventName}`;
     if (!grouped[k]) grouped[k] = { key: k, section: it.section, eventName: it.eventName };
+    const t = (it.school || '').trim();
+    if (t && !stats[t]) stats[t] = { name: t, m1: 0, m2: 0, m3: 0 };
+
     const r = String(it.rank || '').trim();
-    if (r === '1') grouped[k].first = it;
-    if (r === '2') grouped[k].second = it;
-    if (r === '3') grouped[k].third = it;
+    if (r === '1') { grouped[k].first = it; if (t) stats[t].m1++; }
+    if (r === '2') { grouped[k].second = it; if (t) stats[t].m2++; }
+    if (r === '3') { grouped[k].third = it; if (t) stats[t].m3++; }
   });
+
   const allGrouped = Object.values(grouped);
   completedEvents = allGrouped.filter(ev => ev.first || ev.second || ev.third);
   if (completedEvents.length > 0) recentUpdatedEvent = completedEvents[completedEvents.length - 1];
+
+  // বটম টিম র‍্যাংক মার্কুই আপডেট
+  const ranked = Object.values(stats).filter(x => x.m1+x.m2+x.m3 > 0).sort((a,b) => (b.m1-a.m1)||(b.m2-a.m2)||(b.m3-a.m3));
+  const track = document.getElementById('studioMarqueeTrack');
+  if (ranked.length > 0) {
+    const txt = ranked.map((tm, i) => `#${i+1} ${tm.name} (🥇${tm.m1} 🥈${tm.m2} 🥉${tm.m3})`).join('   ★   ');
+    track.innerHTML = `<span>${txt}   ★   </span><span>${txt}   ★   </span>`;
+  }
 
   const gSel = document.getElementById('selGroup');
   const curG = gSel.value;
@@ -321,7 +396,6 @@ async function playFullEventAnimation(ev, runId) {
 
 function setActiveBtn(id) { document.querySelectorAll('.num-btn, .bot-btn').forEach(b => b.classList.remove('active')); if (id) document.getElementById(id).classList.add('active'); }
 
-// 1. Breaking (ক্লিক করলেই Firebase থেকে লেটেস্ট রেজাল্ট এনে দেখাবে)
 async function runBreakingRecent() {
   activeLoopId++; const runId = activeLoopId; setActiveBtn('btnNum1');
   await fetchFirebaseOnce();
@@ -329,7 +403,6 @@ async function runBreakingRecent() {
   await playFullEventAnimation(recentUpdatedEvent, runId);
 }
 
-// 2. Results Loop (Firebase ছাড়াই ক্যাশে থেকে ১ম থেকে শেষ ইভেন্ট পর্যন্ত চলবে)
 async function startResultsLoop() {
   activeLoopId++; const runId = activeLoopId; setActiveBtn('btnNum2');
   document.getElementById('defaultIframe').style.display = 'none';
@@ -342,7 +415,7 @@ async function startResultsLoop() {
   }
 }
 
-// ড্রপডাউন Show (ক্লিক করলেই Firebase থেকে ডাটা এনে দেখাবে)
+// ছবি ১ অনুযায়ী ২-কলামের Competitor List (পেজ অনুযায়ী অটো-স্লাইড হবে)
 async function handleDropdownShow() {
   const gVal = document.getElementById('selGroup').value, eVal = document.getElementById('selEvent').value, opt = document.getElementById('selOption').value;
   if (!gVal || !eVal || !opt) return alert("⚠️ Group, Event এবং Option সিলেক্ট করুন!");
@@ -354,7 +427,21 @@ async function handleDropdownShow() {
 
   if (opt === 'COMP_LIST') {
     const comps = rawEntriesList.filter(it => it.section === gVal && it.eventName === eVal);
-    stage.innerHTML = `<div class="comp-list-box"><div style="font-weight:bold;color:#9a3412;margin-bottom:4px;">📋 Competitor List (${comps.length})</div>${comps.map((c, i) => `<div class="comp-row">${i + 1}. ${c.name} — <span style="color:#1d4ed8;">${c.school}</span></div>`).join('')}</div>`;
+    if (comps.length === 0) { stage.innerHTML = `<div class="top-team-card">কোনো প্রতিযোগী পাওয়া যায়নি</div>`; return; }
+
+    // প্রতি স্লাইডে ৮ জন (৪x২ গ্রিড) করে সুন্দর কার্ড দেখাবে
+    const pageSize = 8;
+    let page = 0;
+    while (runId === activeLoopId) {
+      const slice = comps.slice(page * pageSize, (page + 1) * pageSize);
+      const cardsHTML = slice.map(c => {
+        const sch = c.originalSchool || c.school || "";
+        return `<div class="comp-item-card"><div class="comp-text-col"><div class="c-name">${c.name}</div><div class="c-circle">${c.school}</div><div class="c-school">${sch}</div></div>${getPicHTML(c, 'comp-pic-box')}</div>`;
+      }).join('');
+      stage.innerHTML = `<div class="comp-two-col-grid">${cardsHTML}</div>`;
+      page = ((page + 1) * pageSize >= comps.length) ? 0 : page + 1;
+      if (!(await safeWait(5000, runId))) return;
+    }
   } else {
     const ev = completedEvents.find(x => x.section === gVal && x.eventName === eVal);
     if (!ev) { stage.innerHTML = `<div class="top-team-card">রেজাল্ট এখনো প্রকাশিত হয়নি</div>`; return; }
@@ -381,7 +468,7 @@ async function showTopTeamsAnim() {
   const badges = ["🥇 1st", "🥈 2nd", "🥉 3rd"]; let i = 0;
   while (runId === activeLoopId) {
     const tm = top3[i % top3.length];
-    stage.innerHTML = `<div class="top-team-card"><div class="pos-pill p1-bg" style="font-size:16px;">${badges[i%top3.length]}</div><div style="font-size:26px;font-weight:700;margin:6px 0;">${tm.name}</div><div style="font-size:14px;font-weight:700;color:#b91c1c;">🥇 ${tm.m1} | 🥈 ${tm.m2} | 🥉 ${tm.m3}</div></div>`;
+    stage.innerHTML = `<div class="top-team-card"><div class="pos-pill p1-bg" style="font-size:24px;">${badges[i%top3.length]}</div><div style="font-size:44px;font-weight:700;margin:12px 0;">${tm.name}</div><div style="font-size:24px;font-weight:700;color:#b91c1c;">🥇 ${tm.m1} | 🥈 ${tm.m2} | 🥉 ${tm.m3}</div></div>`;
     i++; if (!(await safeWait(3500, runId))) return;
   }
 }
@@ -390,13 +477,13 @@ function showAboutSports(stop = true) {
   if (stop) { activeLoopId++; setActiveBtn('btnAbout'); }
   document.getElementById('defaultIframe').style.display = 'none';
   document.getElementById('dispGroupEvent').innerText = "ABOUT TOURNAMENT";
-  document.getElementById('stageArea').innerHTML = `<div class="top-team-card"><div style="font-family:'Galada',cursive;font-size:24px;color:#9a3412;">${sportMeta.title}</div><div style="font-size:15px;font-weight:bold;color:#1e3a8a;">আয়োজক: ${sportMeta.organiser || ''}</div><div style="font-size:14px;font-weight:bold;">স্থান: ${sportMeta.venue || ''}</div></div>`;
+  document.getElementById('stageArea').innerHTML = `<div class="top-team-card"><div style="font-family:'Galada',cursive;font-size:42px;color:#9a3412;">${sportMeta.title}</div><div style="font-size:26px;font-weight:bold;color:#1e3a8a;margin-top:8px;">আয়োজক: ${sportMeta.organiser || ''}</div><div style="font-size:22px;font-weight:bold;margin-top:6px;">স্থান: ${sportMeta.venue || ''}</div></div>`;
 }
 
 function showOthersThankYou() {
   activeLoopId++; setActiveBtn('btnOthers'); document.getElementById('defaultIframe').style.display = 'none';
   document.getElementById('dispGroupEvent').innerText = "SPECIAL THANKS";
-  document.getElementById('stageArea').innerHTML = `<div class="top-team-card"><div style="font-family:'Galada',cursive;font-size:24px;color:#dc2626;">Thank You</div><div style="font-size:16px;font-weight:700;color:#1e3a8a;">LiSpo, Live Sports & Results Management</div><div style="font-size:14px;font-weight:700;margin-top:3px;">Presented By Bamanhat Circle</div><div style="font-size:13px;font-weight:700;color:#b91c1c;margin-top:3px;">Contact - 8609184459, 9832587212</div></div>`;
+  document.getElementById('stageArea').innerHTML = `<div class="top-team-card"><div style="font-family:'Galada',cursive;font-size:44px;color:#dc2626;">Thank You</div><div style="font-size:28px;font-weight:700;color:#1e3a8a;">LiSpo, Live Sports & Results Management</div><div style="font-size:24px;font-weight:700;margin-top:8px;">Presented By Bamanhat Circle</div><div style="font-size:22px;font-weight:700;color:#b91c1c;margin-top:8px;">Contact - 8609184459, 9832587212</div></div>`;
 }
 
 function setVisualLayer(type) {
@@ -425,7 +512,6 @@ function selectCamera(cId) {
   if (activeCamFrames[cId]) document.getElementById('bgCamImgEl').src = activeCamFrames[cId];
 }
 
-// Render সার্ভারের মাধ্যমে ক্যামেরা কানেক্ট (Firebase ছাড়াই!)
 function connectDirectorCamSocket() {
   const ws = new WebSocket(`${RENDER_WS}?role=director`);
   ws.onmessage = ev => {
@@ -434,9 +520,7 @@ function connectDirectorCamSocket() {
       const stEl = document.getElementById('camSt-' + msg.camId);
       const wrap = document.getElementById('wrap-' + msg.camId);
       if (!stEl || !wrap) return;
-      if (msg.offline) {
-        delete activeCamFrames[msg.camId]; stEl.innerText = "Status: Offline"; stEl.classList.remove('ok'); return;
-      }
+      if (msg.offline) { delete activeCamFrames[msg.camId]; stEl.innerText = "Status: Offline"; stEl.classList.remove('ok'); return; }
       activeCamFrames[msg.camId] = msg.frame;
       stEl.innerText = "Status: Online"; stEl.classList.add('ok');
       wrap.innerHTML = `<img src="${msg.frame}">`;
@@ -449,8 +533,10 @@ function connectDirectorCamSocket() {
 processEntriesData();
 refreshStatusPill();
 startResultsLoop();
-fetchFirebaseOnce(); // পেজ লোডে মাত্র ১ বার ডাটা আনবে
+fetchFirebaseOnce();
 connectDirectorCamSocket();
 </script>
 </body>
 </html>
+
+ 
