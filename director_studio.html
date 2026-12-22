@@ -9,7 +9,6 @@
   * { box-sizing: border-box; margin: 0; padding: 0; }
   body { background: #0f172a; color: #111; font-family: 'Hind Siliguri', sans-serif; min-height: 100dvh; }
 
-  /* মোবাইল ও ডেস্কটপের জন্য আরামদায়ক লেআউট */
   .studio-wrapper {
     width: 100%; max-width: 1360px; margin: 0 auto;
     display: flex; flex-direction: column; background: #fff; border: 2px solid #000;
@@ -23,13 +22,11 @@
     .controls-container { flex: 1; border-left: 3px solid #000; max-height: 92vh; overflow-y: auto; }
   }
 
-  /* 16:9 ফ্লেক্সিবল লাইভ স্ক্রিন কন্টেইনার */
   .live-screen {
     position: relative; width: 100%; aspect-ratio: 16 / 9; background: #000;
     border-bottom: 3px solid #000; overflow: hidden;
   }
 
-  /* ভেতরের 1280x720 মাস্টার স্টেজ যা যেকোনো স্ক্রিন সাইজে অটোমেটিক ছোট-বড় (Fit to Screen) হবে */
   .scalable-stage-root {
     position: absolute; top: 0; left: 0; width: 1280px; height: 720px;
     transform-origin: top left; overflow: hidden;
@@ -48,7 +45,6 @@
 
   .stage-area { flex: 1; display: flex; flex-direction: column; justify-content: center; align-items: center; padding: 14px 28px; overflow: hidden; }
 
-  /* বটম টিম র‍্যাংক মার্কুই (ছবি ১ অনুযায়ী) */
   .studio-marquee-bar {
     height: 48px; background: rgba(26, 3, 0, 0.94); border-top: 2.5px solid #ffd700;
     display: flex; align-items: center; overflow: hidden;
@@ -57,10 +53,8 @@
   .sm-track { display: flex; width: max-content; animation: smScroll 45s linear infinite; color: #fff8dc; font-size: 21px; font-weight: 700; padding-left: 20px; }
   @keyframes smScroll { 100% { transform: translateX(-50%); } }
 </style>
-</head>
 
  <style>
-  /* ছবি ১ অনুযায়ী ২-কলামের Competitor List কার্ড */
   .comp-two-col-grid {
     width: 100%; display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px 22px;
   }
@@ -82,7 +76,6 @@
     font-size: 32px; flex-shrink: 0;
   }
 
-  /* ৩-কলাম ভার্টিক্যাল বিজয়ী কার্ড (কম্প্যাক্ট উচ্চতা + বড় ছবি) */
   .three-col-grid {
     width: 94%; height: 390px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; align-items: stretch;
   }
@@ -105,7 +98,6 @@
   .col-circle { font-size: 18px; font-weight: 700; color: #1d4ed8; }
   .col-school { font-size: 16px; font-weight: 600; color: #b91c1c; }
 
-  /* সিঙ্গেল বড় কার্ড */
   .single-winner-card {
     width: 82%; height: 320px; background: rgba(255, 255, 255, 0.97);
     border: 4px solid #ffd700; border-radius: 18px; padding: 18px 26px;
@@ -121,7 +113,6 @@
   .sw-school { font-size: 22px; font-weight: 700; color: #b91c1c; margin-top: 4px; }
   .top-team-card { background: rgba(255,255,255,0.96); border: 4px solid #ffd700; border-radius: 18px; padding: 28px 48px; text-align: center; }
 
-  /* কন্ট্রোল প্যানেল বাটনসমূহ (মোবাইল ও ডেস্কটপ ফ্রেন্ডলি) */
   .controls-container { background: #fff; padding: 6px; display: flex; flex-direction: column; gap: 6px; }
   .broadcast-bar { display: flex; align-items: center; gap: 6px; }
   .btn-start-bc { flex: 1; padding: 10px; background: #16a34a; color: #fff; border: 2px solid #000; border-radius: 6px; font-weight: 700; font-size: 13.5px; cursor: pointer; }
@@ -157,8 +148,9 @@
   .btn-media-show { background: #16a34a; color: #fff; border: 1.5px solid #000; border-radius: 4px; padding: 6px 10px; font-weight: 700; cursor: pointer; }
   .btn-media-show.playing { background: #dc2626; }
 </style>
+</head>
 
-<body>
+ <body>
 <div class="studio-wrapper">
   <div class="screen-column">
     <div class="live-screen" id="liveScreenContainer">
@@ -167,7 +159,7 @@
         <img id="bgCamImgEl" alt="Live Cam">
         <video id="mediaVideoEl" loop playsinline></video>
         <img id="mediaImgEl" alt="Media">
-        <iframe id="defaultIframe" src="livepage.html" title="Default Live Screen"></iframe>
+        <iframe id="defaultIframe" src="live.html" title="Default Live Screen"></iframe>
 
         <div class="graphics-layer" id="graphicsLayer">
           <div class="header-stack">
@@ -257,7 +249,7 @@
   </div>
 </div>
 <script>
-const DB_URL = "https://live-sports-49b3c-default-rtdb.firebaseio.com";
+const DB_URL = "https://" + ["lispo-us-default-rtdb", "firebaseio", "com"].join(".");
 const RENDER_WS = "wss://" + ["lispo-rtmp-relay", "onrender", "com"].join(".");
 const isPublicViewer = new URLSearchParams(window.location.search).get('mode') === 'public';
 
@@ -272,7 +264,6 @@ window.addEventListener('resize', rescaleStageToContainer);
 window.addEventListener('load', rescaleStageToContainer);
 setTimeout(rescaleStageToContainer, 100);
 
-// পাবলিক ভিউয়ার (index.html) হলে কন্ট্রোল প্যানেল লুকিয়ে শুধু Live Screen দেখাবে
 if (isPublicViewer) {
   const ctrl = document.querySelector('.controls-container');
   if (ctrl) ctrl.style.display = 'none';
@@ -317,33 +308,22 @@ function setBroadcastState(st) {
   if (st) broadcastSyncCommand({ action: 'LOOP_2' });
 }
 
-// ১. Start Broadcast চাপা থাকুক বা না থাকুক, ডিরেক্টর কোনো বাটন চাপলেই সরাসরি index.html-এ সিঙ্ক হবে
-function broadcastSyncCommand(payload) {
+async function broadcastSyncCommand(payload) {
   if (isPublicViewer) return;
+  const fullData = { type: 'sync', selectedCam, ts: Date.now(), ...payload };
+
   if (studioWs && studioWs.readyState === WebSocket.OPEN) {
-    studioWs.send(JSON.stringify({ type: 'sync', selectedCam, ...payload }));
+    studioWs.send(JSON.stringify(fullData));
+  }
+  if (navigator.onLine) {
+    try {
+      await fetch(`${DB_URL}/studio_state.json`, {
+        method: 'PUT',
+        body: JSON.stringify(fullData)
+      });
+    } catch (e) {}
   }
 }
-
-// ২. Breaking Result-এ ক্লিক করলে স্ক্রিনে কোনো "Loading..." লেখা দেখাবে না
-async function runBreakingRecent() {
-  activeLoopId++;
-  const runId = activeLoopId;
-  setActiveBtn('btnNum1');
-  document.getElementById('defaultIframe').style.display = 'none';
-
-  // স্ক্রিনে কোনো Loading টেক্সট না দেখিয়ে ব্যাকগ্রাউন্ডে নতুন ডাটা আনবে
-  await fetchFirebaseOnce();
-
-  if (!recentUpdatedEvent) {
-    document.getElementById('dispGroupEvent').innerText = "⚡ BREAKING UPDATE";
-    document.getElementById('stageArea').innerHTML = `<div class="top-team-card"><div style="font-size:26px;font-weight:700;color:#b91c1c;">⏳ কোনো প্রকাশিত রেজাল্ট পাওয়া যায়নি</div></div>`;
-    return;
-  }
-  broadcastSyncCommand({ action: 'BREAKING', event: recentUpdatedEvent });
-  await playFullEventAnimation(recentUpdatedEvent, runId);
-}
-
 
 function normalizeRank(val) {
   const s = String(val || '').trim().toLowerCase();
@@ -483,9 +463,19 @@ function setActiveBtn(id) {
   if (id && document.getElementById(id)) document.getElementById(id).classList.add('active');
 }
 
+async function runBreakingRecent() {
+  activeLoopId++; const runId = activeLoopId; setActiveBtn('btnNum1');
+  document.getElementById('defaultIframe').style.display = 'none';
+  await fetchFirebaseOnce();
+  if (!recentUpdatedEvent) {
+    document.getElementById('dispGroupEvent').innerText = "⚡ BREAKING UPDATE";
+    document.getElementById('stageArea').innerHTML = `<div class="top-team-card"><div style="font-size:26px;font-weight:700;color:#b91c1c;">⏳ কোনো প্রকাশিত রেজাল্ট পাওয়া যায়নি</div></div>`;
+    return;
+  }
+  broadcastSyncCommand({ action: 'BREAKING', event: recentUpdatedEvent });
+  await playFullEventAnimation(recentUpdatedEvent, runId);
+}
 
-
-// বাটন ২: 2. Results Loop
 async function startResultsLoop() {
   activeLoopId++; const runId = activeLoopId; setActiveBtn('btnNum2');
   document.getElementById('defaultIframe').style.display = 'none';
@@ -499,14 +489,12 @@ async function startResultsLoop() {
   }
 }
 
-// বাটন ৩: 3. Default Screen
 function showDefaultLivepage(auto = false) {
   activeLoopId++;
   if (!auto) { setActiveBtn('btnNum3'); broadcastSyncCommand({ action: 'DEFAULT' }); }
   document.getElementById('defaultIframe').style.display = 'block';
 }
 
-// বাটন ৪: 4. Top Teams
 async function showTopTeamsAnim() {
   activeLoopId++; const runId = activeLoopId; setActiveBtn('btnNum4');
   document.getElementById('defaultIframe').style.display = 'none';
@@ -601,10 +589,38 @@ function selectCamera(cId) {
   broadcastSyncCommand({ action: 'CAM_SWITCH', camId: cId });
 }
 
-// Render WebSocket কানেকশন (Director ও Public Viewer উভয়ের স্ক্রিন হুবহু মিলিয়ে রাখার জন্য)
+let lastAppliedTs = 0;
+function applyIncomingSyncState(msg) {
+  if (!msg || msg.type !== 'sync' || !isPublicViewer) return;
+  if (msg.ts && msg.ts === lastAppliedTs) return;
+  if (msg.ts) lastAppliedTs = msg.ts;
+
+  if (msg.selectedCam) selectedCam = msg.selectedCam;
+
+  if (msg.action === 'LOOP_2') fetchFirebaseOnce().then(() => startResultsLoop());
+  else if (msg.action === 'DEFAULT') showDefaultLivepage(true);
+  else if (msg.action === 'TOP_TEAMS') fetchFirebaseOnce().then(() => showTopTeamsAnim());
+  else if (msg.action === 'ABOUT') showAboutSports(false);
+  else if (msg.action === 'OTHERS') showOthersThankYou();
+  else if (msg.action === 'VIS_LAYER') setVisualLayer(msg.visType);
+  else if (msg.action === 'BREAKING' && msg.event) {
+    activeLoopId++;
+    playFullEventAnimation(msg.event, activeLoopId);
+  } else if (msg.action === 'COMP_LIST') {
+    fetchFirebaseOnce().then(() => {
+      document.getElementById('selGroup').value = msg.gVal;
+      onGroupChange();
+      document.getElementById('selEvent').value = msg.eVal;
+      document.getElementById('selOption').value = 'COMP_LIST';
+      handleDropdownShow();
+    });
+  }
+}
+
 function connectStudioSocket() {
   const role = isPublicViewer ? 'viewer' : 'director';
   studioWs = new WebSocket(`${RENDER_WS}?role=${role}`);
+
   studioWs.onopen = () => {
     if (!isPublicViewer) broadcastSyncCommand({ action: 'LOOP_2' });
   };
@@ -624,19 +640,24 @@ function connectStudioSocket() {
         if (stEl) { stEl.innerText = "Status: Online"; stEl.classList.add('ok'); }
         if (wrap) wrap.innerHTML = `<img src="${msg.frame}">`;
         if (selectedCam === msg.camId) document.getElementById('bgCamImgEl').src = msg.frame;
-      } else if (msg.type === 'sync' && isPublicViewer) {
-        if (msg.selectedCam) selectedCam = msg.selectedCam;
-        if (msg.action === 'LOOP_2') startResultsLoop();
-        else if (msg.action === 'DEFAULT') showDefaultLivepage(true);
-        else if (msg.action === 'TOP_TEAMS') showTopTeamsAnim();
-        else if (msg.action === 'ABOUT') showAboutSports(false);
-        else if (msg.action === 'OTHERS') showOthersThankYou();
-        else if (msg.action === 'VIS_LAYER') setVisualLayer(msg.visType);
-        else if (msg.action === 'BREAKING' && msg.event) { activeLoopId++; playFullEventAnimation(msg.event, activeLoopId); }
+      } else {
+        applyIncomingSyncState(msg);
       }
     } catch (e) {}
   };
+
   studioWs.onclose = () => setTimeout(connectStudioSocket, 3000);
+
+  if (isPublicViewer) {
+    setInterval(async () => {
+      if (!navigator.onLine) return;
+      try {
+        const res = await fetch(`${DB_URL}/studio_state.json?t=${Date.now()}`);
+        const state = await res.json();
+        if (state) applyIncomingSyncState(state);
+      } catch (e) {}
+    }, 3000);
+  }
 }
 
 processEntriesData();
@@ -647,6 +668,3 @@ connectStudioSocket();
 </script>
 </body>
 </html>
-
-
- 
