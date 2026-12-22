@@ -317,13 +317,33 @@ function setBroadcastState(st) {
   if (st) broadcastSyncCommand({ action: 'LOOP_2' });
 }
 
-// ডিরেক্টর স্টুডিওর কমান্ড index.html-এ পাঠানো
+// ১. Start Broadcast চাপা থাকুক বা না থাকুক, ডিরেক্টর কোনো বাটন চাপলেই সরাসরি index.html-এ সিঙ্ক হবে
 function broadcastSyncCommand(payload) {
-  if (isPublicViewer || !isBroadcasting) return;
+  if (isPublicViewer) return;
   if (studioWs && studioWs.readyState === WebSocket.OPEN) {
     studioWs.send(JSON.stringify({ type: 'sync', selectedCam, ...payload }));
   }
 }
+
+// ২. Breaking Result-এ ক্লিক করলে স্ক্রিনে কোনো "Loading..." লেখা দেখাবে না
+async function runBreakingRecent() {
+  activeLoopId++;
+  const runId = activeLoopId;
+  setActiveBtn('btnNum1');
+  document.getElementById('defaultIframe').style.display = 'none';
+
+  // স্ক্রিনে কোনো Loading টেক্সট না দেখিয়ে ব্যাকগ্রাউন্ডে নতুন ডাটা আনবে
+  await fetchFirebaseOnce();
+
+  if (!recentUpdatedEvent) {
+    document.getElementById('dispGroupEvent').innerText = "⚡ BREAKING UPDATE";
+    document.getElementById('stageArea').innerHTML = `<div class="top-team-card"><div style="font-size:26px;font-weight:700;color:#b91c1c;">⏳ কোনো প্রকাশিত রেজাল্ট পাওয়া যায়নি</div></div>`;
+    return;
+  }
+  broadcastSyncCommand({ action: 'BREAKING', event: recentUpdatedEvent });
+  await playFullEventAnimation(recentUpdatedEvent, runId);
+}
+
 
 function normalizeRank(val) {
   const s = String(val || '').trim().toLowerCase();
@@ -463,20 +483,7 @@ function setActiveBtn(id) {
   if (id && document.getElementById(id)) document.getElementById(id).classList.add('active');
 }
 
-// বাটন ১: 1. Breaking
-async function runBreakingRecent() {
-  activeLoopId++; const runId = activeLoopId; setActiveBtn('btnNum1');
-  document.getElementById('defaultIframe').style.display = 'none';
-  document.getElementById('dispGroupEvent').innerText = "⚡ LOADING BREAKING RESULT...";
-  await fetchFirebaseOnce();
-  if (!recentUpdatedEvent) {
-    document.getElementById('dispGroupEvent').innerText = "⚡ BREAKING UPDATE";
-    document.getElementById('stageArea').innerHTML = `<div class="top-team-card"><div style="font-size:26px;font-weight:700;color:#b91c1c;">⏳ কোনো প্রকাশিত রেজাল্ট পাওয়া যায়নি</div></div>`;
-    return;
-  }
-  broadcastSyncCommand({ action: 'BREAKING', event: recentUpdatedEvent });
-  await playFullEventAnimation(recentUpdatedEvent, runId);
-}
+
 
 // বাটন ২: 2. Results Loop
 async function startResultsLoop() {
@@ -598,6 +605,9 @@ function selectCamera(cId) {
 function connectStudioSocket() {
   const role = isPublicViewer ? 'viewer' : 'director';
   studioWs = new WebSocket(`${RENDER_WS}?role=${role}`);
+  studioWs.onopen = () => {
+    if (!isPublicViewer) broadcastSyncCommand({ action: 'LOOP_2' });
+  };
 
   studioWs.onmessage = ev => {
     try {
