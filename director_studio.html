@@ -535,6 +535,25 @@ refreshStatusPill();
 startResultsLoop();
 fetchFirebaseOnce();
 connectDirectorCamSocket();
+
+
+ // index.html থেকে ?mode=public দিয়ে খুললে কন্ট্রোল বাটন লুকিয়ে শুধু Live Screen দেখাবে
+if (new URLSearchParams(window.location.search).get('mode') === 'public') {
+  const ctrl = document.querySelector('.controls-container');
+  if (ctrl) ctrl.style.display = 'none';
+  document.body.style.background = '#000';
+  const wrap = document.querySelector('.studio-wrapper');
+  if (wrap) {
+    wrap.style.border = 'none';
+    wrap.style.margin = '0';
+    wrap.style.maxWidth = '100%';
+    wrap.style.borderRadius = '0';
+  }
+  const scr = document.querySelector('.live-screen');
+  if (scr) scr.style.borderBottom = 'none';
+  setTimeout(rescaleStageToContainer, 150);
+}
+
 </script>
 </body>
 </html>
