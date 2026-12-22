@@ -59,14 +59,122 @@
     border-radius: 30px; padding: 4px 44px; font-size: 27px; font-weight: 700;
     display: inline-block; box-shadow: 0 4px 12px rgba(0,0,0,0.45);
   }
+    /* ১. Recent Results / Breaking Update বক্সের ভেতর ও বড় ফন্ট */
   .bp-mode-label {
-    color: #fff200; font-size: 22px; font-weight: 700; margin-top: 4px;
-    text-shadow: 1px 2px 4px #000;
+    display: inline-block;
+    background: linear-gradient(180deg, #dc2626 0%, #991b1b 100%);
+    color: #fff200;
+    border: 2.5px solid #ffd700;
+    border-radius: 10px;
+    padding: 3px 26px;
+    font-size: 26px;
+    font-weight: 700;
+    margin-top: 6px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.5);
+    letter-spacing: 0.5px;
   }
+
+  /* ২. Group ও Event এর বড় ফন্ট সাইজ */
   .bp-group-event-row {
-    width: 84%; margin: 2px auto 0; display: flex; justify-content: space-between;
-    color: #fff; font-size: 21px; font-weight: 700; text-shadow: 1px 2px 4px #000;
+    width: 88%;
+    margin: 4px auto 0;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    color: #ffffff;
+    font-size: 26px;
+    font-weight: 700;
+    text-shadow: 2px 2px 5px #000;
   }
+
+  /* ৩. কার্ডগুলো পুরো স্ক্রিন জুড়ে না হয়ে শুধু মাঝখানে (অর্ধেক স্ক্রিন জুড়ে) থাকবে */
+  .bp-recent-list {
+    width: 54%;
+    max-width: 680px;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .recent-row-wrap {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    opacity: 0;
+    transform: translateY(20px);
+    transition: all 0.5s ease-out;
+  }
+  .recent-row-wrap.visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  .recent-bar {
+    flex: 1;
+    height: 64px;
+    background: rgba(255, 255, 255, 0.96);
+    border: 3px solid #7f1d00;
+    border-right: none;
+    border-radius: 12px 0 0 12px;
+    padding: 4px 14px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    box-shadow: 0 5px 14px rgba(0,0,0,0.5);
+    overflow: hidden;
+  }
+  .recent-oval-badge {
+    width: 72px;
+    height: 42px;
+    border-radius: 50%;
+    border: 2.5px solid #991b1b;
+    background: #fef08a;
+    color: #7f1d00;
+    font-size: 21px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+  .recent-text {
+    text-align: left;
+    flex: 1;
+    overflow: hidden;
+  }
+  .rt-name {
+    font-size: 22px;
+    font-weight: 700;
+    color: #111827;
+    line-height: 1.15;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .rt-circle {
+    font-size: 17px;
+    font-weight: 700;
+    color: #1d4ed8;
+    line-height: 1.15;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .recent-square-photo {
+    width: 72px;
+    height: 72px;
+    background: #cbd5e1;
+    border: 3px solid #7f1d00;
+    border-radius: 10px;
+    object-fit: cover;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 34px;
+    flex-shrink: 0;
+    box-shadow: 0 5px 14px rgba(0,0,0,0.55);
+  }
+
 
   .stage-area { flex: 1; display: flex; flex-direction: column; justify-content: center; align-items: center; padding: 6px 28px; overflow: hidden; }
 
@@ -122,14 +230,6 @@
   .pb-circle { font-size: 17px; font-weight: 700; color: #1d4ed8; line-height: 1.15; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .pb-school { font-size: 15px; font-weight: 600; color: #7f1d00; line-height: 1.15; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
-  /* স্লিম অনুভূমিক Recent Results কার্ড (উচ্চতা কমানো হয়েছে যাতে লম্বা না দেখায়) */
-  .bp-recent-list {
-    width: 82%; display: flex; flex-direction: column; gap: 12px;
-  }
-  .recent-row-wrap {
-    display: flex; align-items: center; justify-content: space-between;
-    opacity: 0; transform: translateX(-45px); transition: all 0.5s ease-out;
-  }
   .recent-row-wrap.visible { opacity: 1; transform: translateX(0); }
   .recent-bar {
     flex: 1; height: 62px; background: #ffffff; border: 3px solid #7f1d00; border-right: none;
