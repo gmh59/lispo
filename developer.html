@@ -74,6 +74,10 @@ th{background:#e8eaf6;color:#1a237e;font-weight:bold;text-align:center}
     <button type="button" class="tab-btn" data-target="panelDeleteReqs" style="border-color:#c62828;color:#c62828;">🗑️ Delete Reqs (<span id="delReqCount">0</span>)</button>
     <button type="button" id="refreshAllBtn" class="btn-refresh">🔄 Refresh</button>
     <button type="button" id="optimizeDbBtn" style="background:#e65100;color:#fff;border:none;padding:9px 15px;border-radius:5px;font-weight:bold;cursor:pointer;font-size:13px;">⚡ Optimize DB Images</button>
+      <button type="button" id="exportFullJsonBtn" style="background:#1565c0;color:#fff;border:none;padding:9px 15px;border-radius:5px;font-weight:bold;cursor:pointer;font-size:13px;">💾 Download Full Backup (.json)</button>
+    <input type="file" id="importFullJsonInput" accept=".json" style="display:none;">
+    <button type="button" id="importFullJsonBtn" style="background:#4a148c;color:#fff;border:none;padding:9px 15px;border-radius:5px;font-weight:bold;cursor:pointer;font-size:13px;">📂 Restore Backup (.json)</button>
+
   </div>
   <div id="optStatus" style="font-weight:bold;color:#1b5e20;margin-bottom:10px;"></div>
   <div id="panelTeamControl" class="panel active">
@@ -578,6 +582,57 @@ async function loadDeleteRequests() {
     delBody.appendChild(tr);
   });
 }
+
+  // পুরো ডাটাবেস এক ক্লিকে JSON ফাইল হিসেবে ডাউনলোড
+document.getElementById('exportFullJsonBtn').onclick = async function() {
+  this.innerText = "⏳ Downloading...";
+  try {
+    const res = await fetch(DB_URL + "/.json");
+    const fullData = await res.json();
+    const blob = new Blob([JSON.stringify(fullData, null, 2)], { type: 'application/json' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    const today = new Date().toISOString().slice(0, 10);
+    a.download = "LiSpo_Full_Backup_" + today + ".json";
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    alert("✅ পুরো ডাটাবেসের ব্যাকআপ ফাইল ডাউনলোড হয়েছে! এটি নিরাপদ রাখুন।");
+  } catch (e) {
+    alert("❌ Backup Error: " + e.message);
+  } finally {
+    this.innerText = "💾 Download Full Backup (.json)";
+  }
+};
+
+// ব্যাকআপ JSON ফাইল থেকে যেকোনো ডাটাবেসে রিস্টোর করা
+document.getElementById('importFullJsonBtn').onclick = () => {
+  document.getElementById('importFullJsonInput').value = '';
+  document.getElementById('importFullJsonInput').click();
+};
+
+document.getElementById('importFullJsonInput').onchange = function() {
+  const file = this.files[0];
+  if (!file) return;
+  if (!confirm("⚠️ সতর্কতা: ব্যাকআপ ফাইল রিস্টোর করলে বর্তমান ডাটাবেসে ওই ডেটাগুলো আপলোড হবে। এগিয়ে যাবেন?")) return;
+  const reader = new FileReader();
+  reader.onload = async function(e) {
+    try {
+      const parsed = JSON.parse(e.target.result);
+      const res = await fetch(DB_URL + "/.json", {
+        method: 'PATCH',
+        body: JSON.stringify(parsed)
+      });
+      if (!res.ok) throw new Error("Firebase Rules-এ রুট লেভেলে লেখার অনুমতি নেই!");
+      alert("✅ দারুণ! ব্যাকআপ ফাইল থেকে সমস্ত ডেটা সফলভাবে রিস্টোর হয়েছে!");
+      loadAllDeveloperData();
+    } catch (err) {
+      alert("❌ Restore Error: " + err.message);
+    }
+  };
+  reader.readAsText(file);
+};
+
 </script>
 </body>
 </html>
