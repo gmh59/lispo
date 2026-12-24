@@ -798,7 +798,10 @@ function applyIncomingSyncState(msg) {
 function connectStudioSocket() {
   const role = isPublicViewer ? 'viewer' : 'director';
   studioWs = new WebSocket(`${RENDER_WS}?role=${role}`);
-  studioWs.onopen = () => { if (!isPublicViewer) broadcastSyncCommand({ action: 'LOOP_2' }); };
+    studioWs.onopen = () => {
+    // অটো-ওভাররাইট বন্ধ রাখা হলো; শুধুমাত্র ডিরেক্টর বাটন চাপলেই কমান্ড যাবে
+  };
+
   studioWs.onmessage = ev => {
     try {
       const msg = JSON.parse(ev.data);
