@@ -617,23 +617,45 @@ document.getElementById('importFullJsonInput').onchange = function() {
   const file = this.files[0];
   if (!file) return;
   if (!confirm("⚠️ সতর্কতা: ব্যাকআপ ফাইল রিস্টোর করলে বর্তমান ডাটাবেসে ওই ডেটাগুলো আপলোড হবে। এগিয়ে যাবেন?")) return;
+
+  const btn = document.getElementById('importFullJsonBtn');
+  btn.innerText = "⏳ Restoring...";
+  btn.disabled = true;
+
   const reader = new FileReader();
   reader.onload = async function(e) {
     try {
       const parsed = JSON.parse(e.target.result);
-      const res = await fetch(DB_URL + "/.json", {
-        method: 'PATCH',
-        body: JSON.stringify(parsed)
-      });
-      if (!res.ok) throw new Error("Firebase Rules-এ রুট লেভেলে লেখার অনুমতি নেই!");
+      const allowedFolders = ["sports_requests", "subdivisions", "entries", "delete_requests"];
+      let restoredCount = 0;
+
+      for (const folder of allowedFolders) {
+        if (parsed[folder]) {
+          const res = await fetch(DB_URL + "/" + folder + ".json", {
+            method: 'PATCH',
+            body: JSON.stringify(parsed[folder])
+          });
+          if (!res.ok) throw new Error(folder + " ফোল্ডারে রিস্টোর ব্যর্থ হয়েছে!");
+          restoredCount++;
+        }
+      }
+
+      if (restoredCount === 0) {
+        throw new Error("ব্যাকআপ ফাইলে সঠিক ডেটা ফোল্ডার পাওয়া যায়নি!");
+      }
+
       alert("✅ দারুণ! ব্যাকআপ ফাইল থেকে সমস্ত ডেটা সফলভাবে রিস্টোর হয়েছে!");
       loadAllDeveloperData();
     } catch (err) {
       alert("❌ Restore Error: " + err.message);
+    } finally {
+      btn.innerText = "📂 Restore Backup (.json)";
+      btn.disabled = false;
     }
   };
   reader.readAsText(file);
 };
+
 
 </script>
 </body>
