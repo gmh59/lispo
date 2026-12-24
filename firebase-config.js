@@ -3,7 +3,7 @@ const PRIMARY_DB_URL = "https://live-sports-49b3c-default-rtdb.firebaseio.com";
 const BACKUP_DB_URL  = "https://lispo-2-default-rtdb.firebaseio.com"; // দ্বিতীয় ব্যাকআপ প্রজেক্ট থাকলে তার লিংক এখানে দিন
 
 // জরুরি প্রয়োজনে নিচের লাইনটি BACKUP_DB_URL করে দিলেই পুরো সাইট ব্যাকআপ সার্ভারে চলবে
-const DB_URL = PRIMARY_DB_URL;
+const DB_URL = BACKUP_DB_URL;
 
 // ২. অফলাইন ও ব্যাকআপ-সাপোর্টেড ডেটা ফেচ ফাংশন (মাঠে ইন্টারনেট বা সার্ভার ডাউন থাকলে লোকাল ব্যাকআপ থেকে দেখাবে)
 async function lispoSafeFetch(path, options) {
