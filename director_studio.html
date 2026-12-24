@@ -508,10 +508,12 @@ function onGroupChange() {
   document.getElementById('selEvent').innerHTML = `<option value="">Select Event</option>` + evNames.map(ev => `<option value="${ev}">${ev}</option>`).join('');
 }
 
-const timerWorker = new Worker(URL.createObjectURL(new Blob([`onmessage = e => setTimeout(() => postMessage(e.data), e.data.ms);`], { type: 'application/javascript' })));
-let pendingTimers = {}, timerSeq = 0;
-timerWorker.onmessage = e => { if (pendingTimers[e.data.id]) { const fn = pendingTimers[e.data.id]; delete pendingTimers[e.data.id]; fn(); } };
-function safeWait(ms, runId) { return new Promise(res => { const id = ++timerSeq; pendingTimers[id] = () => res(runId === activeLoopId); timerWorker.postMessage({ id, ms }); }); }
+function safeWait(ms, runId) {
+  return new Promise(res => {
+    setTimeout(() => res(runId === activeLoopId), ms);
+  });
+}
+
 function getPicHTML(p, cls) { return (p && (p.photo || p.image)) ? `<img src="${p.photo || p.image}" class="${cls}">` : `<div class="${cls}">🏃</div>`; }
 
 // === তৃতীয় ব্লুপ্রিন্ট: টিভি লোয়ার-থার্ড ব্রেকিং ফ্রেম (বাইরের ফ্রেম স্থির, ভেতরের টেক্সট অ্যানিমেট হবে) ===
