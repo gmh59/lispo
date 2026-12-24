@@ -351,6 +351,96 @@
     text-shadow: 2px 2px 5px #000;
   }
 
+   /* ১. OBS Studio-তে ১০০% Transparent (স্বচ্ছ) ব্যাকগ্রাউন্ড */
+  body.obs-transparent,
+  body.obs-transparent .studio-wrapper,
+  body.obs-transparent .screen-column,
+  body.obs-transparent .live-screen,
+  body.obs-transparent .scalable-stage-root {
+    background: transparent !important;
+    border: none !important;
+    box-shadow: none !important;
+  }
+  body.obs-transparent .orange-bg {
+    display: none !important;
+  }
+
+  /* ২. Breaking Result ফিক্সড ফ্রেম ও শুধু টেক্সট অ্যানিমেশন */
+  .breaking-static-frame {
+    width: 72%;
+    max-width: 880px;
+    background: linear-gradient(135deg, rgba(15, 23, 42, 0.94) 0%, rgba(69, 10, 10, 0.95) 100%);
+    border: 3px solid #ffd700;
+    border-radius: 14px;
+    padding: 14px 22px;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.75);
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .bsf-row {
+    background: rgba(255, 255, 255, 0.96);
+    border-left: 8px solid #d97706;
+    border-radius: 8px;
+    padding: 8px 16px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    min-height: 66px;
+  }
+  .bsf-row.r1 { border-left-color: #eab308; }
+  .bsf-row.r2 { border-left-color: #94a3b8; }
+  .bsf-row.r3 { border-left-color: #b45309; }
+
+  .bsf-badge {
+    width: 68px;
+    height: 44px;
+    border-radius: 8px;
+    font-size: 22px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+  .bsf-badge.b1 { background: #ffd700; color: #451a03; }
+  .bsf-badge.b2 { background: #e2e8f0; color: #0f172a; }
+  .bsf-badge.b3 { background: #d97706; color: #ffffff; }
+
+  /* শুধু টেক্সট অ্যানিমেশন (বাইরের ফ্রেম স্থির থাকবে) */
+  .bsf-text-wrap {
+    flex: 1;
+    text-align: left;
+    overflow: hidden;
+  }
+  .anim-text-item {
+    opacity: 0;
+    transform: translateY(14px);
+    transition: opacity 0.55s ease-out, transform 0.55s ease-out;
+  }
+  .anim-text-item.text-show {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  .bsf-name {
+    font-size: 24px;
+    font-weight: 700;
+    color: #111827;
+    line-height: 1.15;
+  }
+  .bsf-sub {
+    font-size: 17px;
+    font-weight: 700;
+    color: #1d4ed8;
+    line-height: 1.15;
+    margin-top: 2px;
+  }
+  .bsf-sub span {
+    color: #b91c1c;
+    margin-left: 8px;
+  }
+
+
 </style>
 
 </head>
@@ -483,15 +573,14 @@ window.addEventListener('load', rescaleStageToContainer);
 setTimeout(rescaleStageToContainer, 100);
 
 if (isPublicViewer) {
+  document.body.classList.add('obs-transparent');
   const ctrl = document.querySelector('.controls-container');
   if (ctrl) ctrl.style.display = 'none';
-  document.body.style.background = '#000';
   const wrap = document.querySelector('.studio-wrapper');
-  if (wrap) { wrap.style.border = 'none'; wrap.style.margin = '0'; wrap.style.maxWidth = '100%'; }
-  const scr = document.querySelector('.live-screen');
-  if (scr) scr.style.borderBottom = 'none';
+  if (wrap) { wrap.style.margin = '0'; wrap.style.maxWidth = '100%'; }
   setTimeout(rescaleStageToContainer, 150);
 }
+
 
 let sportMeta = JSON.parse(localStorage.getItem('lispo_cache_meta') || '{"title":"LiSpo Live Sports","organiser":"Bamanhat Circle","venue":"Sports Ground"}');
 let rawEntriesList = JSON.parse(localStorage.getItem('lispo_cache_raw') || '[]');
@@ -658,35 +747,46 @@ async function playBreakingPedestalAnim(ev, runId) {
   updateHeaderMeta("Breaking Update", ev.section, ev.eventName);
   const stage = document.getElementById('stageArea');
 
-  const singles = [
-    { pos: "🥇 1st Position", cls: "p1-bg", data: ev.first, time: 6000 },
-    { pos: "🥈 2nd Position", cls: "p2-bg", data: ev.second, time: 5000 },
-    { pos: "🥉 3rd Position", cls: "p3-bg", data: ev.third, time: 4000 }
-  ].filter(x => x.data);
-
-  for (const item of singles) {
-    if (runId !== activeLoopId) return;
-    const sch = item.data.originalSchool || item.data.school || "";
-    stage.innerHTML = `<div class="single-winner-card">${getPicHTML(item.data, 'single-big-pic')}<div class="single-details"><div class="pos-pill ${item.cls}">${item.pos}</div><div class="sw-name">${item.data.name}</div><div class="sw-circle">${item.data.school}</div><div class="sw-school">${sch}</div></div></div>`;
-    if (!(await safeWait(item.time, runId))) return;
-  }
-
-  const makePedestal = (p, rankTxt) => {
-    if (!p) return `<div class="pedestal-top"><div class="pedestal-rank">${rankTxt}</div><div class="pedestal-photo">-</div></div><div class="pedestal-base"><div class="pb-name">-</div></div>`;
-    const sch = p.originalSchool || p.school || "";
-    return `<div class="pedestal-top"><div class="pedestal-rank">${rankTxt}</div>${getPicHTML(p, 'pedestal-photo')}</div><div class="pedestal-base"><div class="pb-name">${p.name}</div><div class="pb-circle">${p.school}</div><div class="pb-school">${sch}</div></div>`;
+  const formatRowText = (p) => {
+    if (!p) return `<div class="bsf-name">—</div>`;
+    const sch = p.originalSchool && p.originalSchool !== p.school ? `(${p.originalSchool})` : "";
+    return `
+      <div class="bsf-name">${p.name}</div>
+      <div class="bsf-sub">${p.school} <span>${sch}</span></div>`;
   };
 
-  stage.innerHTML = `<div class="bp-breaking-grid"><div class="pedestal-card" id="pedCol1">${makePedestal(ev.first, "1st")}</div><div class="pedestal-card" id="pedCol2">${makePedestal(ev.second, "2nd")}</div><div class="pedestal-card" id="pedCol3">${makePedestal(ev.third, "3rd")}</div></div>`;
+  // বাইরের ফ্রেমটি একবারে স্থির হয়ে বসবে
+  stage.innerHTML = `
+    <div class="breaking-static-frame">
+      <div class="bsf-row r1">
+        <div class="bsf-badge b1">1st</div>
+        <div class="bsf-text-wrap"><div class="anim-text-item" id="brkTxt1">${formatRowText(ev.first)}</div></div>
+      </div>
+      <div class="bsf-row r2">
+        <div class="bsf-badge b2">2nd</div>
+        <div class="bsf-text-wrap"><div class="anim-text-item" id="brkTxt2">${formatRowText(ev.second)}</div></div>
+      </div>
+      <div class="bsf-row r3">
+        <div class="bsf-badge b3">3rd</div>
+        <div class="bsf-text-wrap"><div class="anim-text-item" id="brkTxt3">${formatRowText(ev.third)}</div></div>
+      </div>
+    </div>`;
 
-  document.getElementById('pedCol1').classList.add('visible');
+  // শুধু ভেতরের টেক্সটগুলো ধাপে ধাপে অ্যানিমেট হবে
+  await safeWait(300, runId);
+  const t1 = document.getElementById('brkTxt1');
+  if (t1) t1.classList.add('text-show');
   if (!(await safeWait(6000, runId))) return;
-  document.getElementById('pedCol2').classList.add('visible');
+
+  const t2 = document.getElementById('brkTxt2');
+  if (t2) t2.classList.add('text-show');
   if (!(await safeWait(5000, runId))) return;
-  document.getElementById('pedCol3').classList.add('visible');
-  if (!(await safeWait(4000, runId))) return;
-  await safeWait(6000, runId);
+
+  const t3 = document.getElementById('brkTxt3');
+  if (t3) t3.classList.add('text-show');
+  await safeWait(10000, runId);
 }
+
 
 // === ব্লুপ্রিন্ট ৩: Recent Results অনুভূমিক রো কার্ড (1st 15s, 2nd 10s, 3rd 6s) ===
 async function playRecentHorizontalAnim(ev, runId) {
