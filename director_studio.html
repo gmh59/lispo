@@ -99,10 +99,23 @@
   .sm-label { background: #84cc16; color: #1a2e05; font-weight: 700; font-size: 20px; padding: 0 18px; height: 100%; display: flex; align-items: center; white-space: nowrap; z-index: 2; }
   .sm-track { display: flex; width: max-content; animation: smScroll 45s linear infinite; color: #ffffff; font-size: 21px; font-weight: 700; padding-left: 20px; }
   @keyframes smScroll { 100% { transform: translateX(-50%); } }
-</style>
 
 
- <style>
+   /* OBS / vMix Transparent Overlay Mode */
+  html.obs-transparent,
+  body.obs-transparent,
+  body.obs-transparent .studio-wrapper,
+  body.obs-transparent .screen-column,
+  body.obs-transparent .live-screen,
+  body.obs-transparent .scalable-stage-root,
+  body.obs-transparent .orange-bg {
+    background: transparent !important;
+    background-color: rgba(0, 0, 0, 0) !important;
+    background-image: none !important;
+    border: none !important;
+    box-shadow: none !important;
+  }
+
   /* তৃতীয় ব্লুপ্রিন্ট অনুযায়ী টিভি ব্রেকিং নিউজ লোয়ার-থার্ড ফ্রেম */
   .tv-breaking-wrapper {
     position: absolute; bottom: 52px; left: 0; right: 0; width: 100%;
