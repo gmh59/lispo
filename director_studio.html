@@ -596,7 +596,9 @@ function setActiveBtn(id) {
 }
 
 async function runBreakingRecent() {
-  activeLoopId++; const runId = activeLoopId; setActiveBtn('btnNum1');
+  activeLoopId++;
+  const runId = activeLoopId;
+  setActiveBtn('btnNum1');
   document.getElementById('defaultIframe').style.display = 'none';
   await fetchFirebaseOnce();
   if (!recentUpdatedEvent) {
@@ -604,8 +606,10 @@ async function runBreakingRecent() {
     document.getElementById('stageArea').innerHTML = `<div class="top-team-card"><div style="font-size:26px;font-weight:700;color:#b91c1c;">⏳ কোনো প্রকাশিত রেজাল্ট পাওয়া যায়নি</div></div>`;
     return;
   }
-  broadcastSyncCommand({ action: 'BREAKING', event: recentUpdatedEvent });
-  await playBreakingPedestalAnim(recentUpdatedEvent, runId);
+  await broadcastSyncCommand({ action: 'BREAKING', event: recentUpdatedEvent });
+  while (runId === activeLoopId) {
+    await playBreakingPedestalAnim(recentUpdatedEvent, runId);
+  }
 }
 
 async function startResultsLoop() {
@@ -766,24 +770,50 @@ function applyIncomingSyncState(msg) {
 
   if (msg.selectedCam) selectedCam = msg.selectedCam;
 
-  if (msg.action === 'LOOP_2') fetchFirebaseOnce().then(() => startResultsLoop());
-  else if (msg.action === 'DEFAULT') showDefaultLivepage(true);
-  else if (msg.action === 'TOP_TEAMS') fetchFirebaseOnce().then(() => showTopTeamsAnim());
-  else if (msg.action === 'ABOUT') showAboutSports(false);
-  else if (msg.action === 'OTHERS') showOthersThankYou();
-  else if (msg.action === 'VIS_LAYER') setVisualLayer(msg.visType);
-  else if (msg.action === 'BREAKING' && msg.event) { activeLoopId++; playBreakingPedestalAnim(msg.event, activeLoopId); }
-  else if (msg.action === 'RECENT_SINGLE' && msg.event) { activeLoopId++; playRecentHorizontalAnim(msg.event, activeLoopId); }
-  else if (msg.action === 'COMP_LOOP') {
+  // আগের যেকোনো চলমান লুপ বা হেডার রিসেট করা
+  document.getElementById('dispModeLabel').style.display = 'block';
+  document.getElementById('dispGroupEventRow').style.display = 'flex';
+
+  if (msg.action === 'LOOP_2') {
+    fetchFirebaseOnce().then(() => startResultsLoop());
+  } else if (msg.action === 'DEFAULT') {
+    showDefaultLivepage(true);
+  } else if (msg.action === 'TOP_TEAMS') {
+    fetchFirebaseOnce().then(() => showTopTeamsAnim());
+  } else if (msg.action === 'ABOUT') {
+    showAboutSports(false);
+  } else if (msg.action === 'OTHERS') {
+    showOthersThankYou();
+  } else if (msg.action === 'VIS_LAYER') {
+    setVisualLayer(msg.visType);
+  } else if (msg.action === 'BREAKING' && msg.event) {
+    activeLoopId++;
+    const rId = activeLoopId;
+    (async () => {
+      while (rId === activeLoopId) {
+        await playBreakingPedestalAnim(msg.event, rId);
+      }
+    })();
+  } else if (msg.action === 'RECENT_SINGLE' && msg.event) {
+    activeLoopId++;
+    const rId = activeLoopId;
+    (async () => {
+      while (rId === activeLoopId) {
+        await playRecentHorizontalAnim(msg.event, rId);
+      }
+    })();
+  } else if (msg.action === 'COMP_LOOP') {
     if (msg.gVal) document.getElementById('selGroup').value = msg.gVal;
     document.getElementById('selOption').value = 'COMP_LOOP';
     handleDropdownShow();
   } else if (msg.action === 'COMP_LIST' && msg.comps) {
-    activeLoopId++; const runId = activeLoopId;
+    activeLoopId++;
+    const runId = activeLoopId;
     document.getElementById('defaultIframe').style.display = 'none';
     updateHeaderMeta("Competitor List", msg.gVal, msg.eVal);
     const stage = document.getElementById('stageArea');
-    const pageSize = 8; let page = 0;
+    const pageSize = 8;
+    let page = 0;
     (async () => {
       while (runId === activeLoopId) {
         const slice = msg.comps.slice(page * pageSize, (page + 1) * pageSize);
@@ -798,10 +828,6 @@ function applyIncomingSyncState(msg) {
 function connectStudioSocket() {
   const role = isPublicViewer ? 'viewer' : 'director';
   studioWs = new WebSocket(`${RENDER_WS}?role=${role}`);
-    studioWs.onopen = () => {
-    // অটো-ওভাররাইট বন্ধ রাখা হলো; শুধুমাত্র ডিরেক্টর বাটন চাপলেই কমান্ড যাবে
-  };
-
   studioWs.onmessage = ev => {
     try {
       const msg = JSON.parse(ev.data);
@@ -812,7 +838,9 @@ function connectStudioSocket() {
         if (stEl) { stEl.innerText = "Status: Online"; stEl.classList.add('ok'); }
         if (wrap) wrap.innerHTML = `<img src="${msg.frame}">`;
         if (selectedCam === msg.camId) document.getElementById('bgCamImgEl').src = msg.frame;
-      } else { applyIncomingSyncState(msg); }
+      } else {
+        applyIncomingSyncState(msg);
+      }
     } catch (e) {}
   };
   studioWs.onclose = () => setTimeout(connectStudioSocket, 3000);
@@ -825,7 +853,7 @@ function connectStudioSocket() {
         const state = await res.json();
         if (state) applyIncomingSyncState(state);
       } catch (e) {}
-    }, 3000);
+    }, 2000);
   }
 }
 
