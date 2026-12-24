@@ -98,7 +98,25 @@ table.web-table th{background:#ffe0b2;color:#bf360c;text-align:center;font-weigh
       <div class="team-row">
         Circle Name :- <input type="text" id="fTeam" placeholder="ENTER CIRCLE OR TEAM NAME">
       </div>
-      <input type="file" id="rowPhotoInput" accept="image/*" style="display:none;">
+     <input type="file" id="rowPhotoInput" accept="image/*" capture="environment" style="display:none;">
+
+<!-- Live Passport Photo Crop Modal -->
+<div id="photoCropModal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.85);z-index:9999;justify-content:center;align-items:center;padding:12px;">
+  <div style="background:#fff;padding:16px;border-radius:10px;max-width:340px;width:100%;text-align:center;border:2px solid #e65100;">
+    <h4 style="margin:0 0 6px;color:#bf360c;">✂️ পাসপোর্ট সাইজ ছবি ক্রপ করুন</h4>
+    <p style="font-size:12px;color:#555;margin:0 0 10px;">আঙুল দিয়ে ছবিটি সরান এবং নিচের স্লাইডার দিয়ে জুম ঠিক করুন</p>
+    <canvas id="cropPreviewCanvas" width="220" height="260" style="border:2px solid #d84315;border-radius:6px;touch-action:none;cursor:move;background:#eee;display:block;margin:0 auto;"></canvas>
+    <div style="margin:12px 0;">
+      <label style="font-size:12px;font-weight:bold;color:#333;">🔍 Zoom: </label>
+      <input type="range" id="cropZoomSlider" min="0.5" max="3" step="0.05" value="1" style="width:180px;vertical-align:middle;">
+    </div>
+    <div style="display:flex;gap:8px;justify-content:center;">
+      <button type="button" id="cancelCropBtn" style="background:#555;color:#fff;border:none;padding:9px 14px;border-radius:5px;font-weight:bold;cursor:pointer;">✖ Cancel</button>
+      <button type="button" id="confirmCropBtn" style="background:#2e7d32;color:#fff;border:none;padding:9px 16px;border-radius:5px;font-weight:bold;cursor:pointer;">✅ Crop &amp; Save (~18KB)</button>
+    </div>
+  </div>
+</div>
+
       <div class="table-wrap">
         <table class="web-table">
           <thead>
@@ -205,18 +223,91 @@ function buildRows() {
     });
   });
 }
+let cropImgObj = null;
+let cropScale = 1, cropOffsetX = 0, cropOffsetY = 0;
+let isDraggingCrop = false, dragStartX = 0, dragStartY = 0;
+
+function drawCropCanvas() {
+  const canvas = document.getElementById('cropPreviewCanvas');
+  const ctx = canvas.getContext('2d');
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  if (!cropImgObj) return;
+  const drawW = cropImgObj.width * cropScale;
+  const drawH = cropImgObj.height * cropScale;
+  ctx.drawImage(cropImgObj, cropOffsetX, cropOffsetY, drawW, drawH);
+}
+
 document.getElementById('rowPhotoInput').onchange = function() {
   const file = this.files[0];
   if (!file || !activePhotoRow) return;
-  if (file.size > 600 * 1024) return alert("❌ সর্বোচ্চ 600KB-এর মধ্যে পাসপোর্ট সাইজ ছবি দিন!");
   const reader = new FileReader();
   reader.onload = function(e) {
-    activePhotoRow.dataset.photo = e.target.result;
-    activePhotoRow.querySelector('.pic-preview-box').innerHTML = '<img src="' + e.target.result + '" class="thumb-preview">';
-    activePhotoRow.querySelector('.pic-btn').style.display = 'none';
+    const img = new Image();
+    img.onload = function() {
+      cropImgObj = img;
+      const canvas = document.getElementById('cropPreviewCanvas');
+      const baseScale = Math.max(canvas.width / img.width, canvas.height / img.height);
+      cropScale = baseScale;
+      const slider = document.getElementById('cropZoomSlider');
+      slider.min = (baseScale * 0.6).toFixed(2);
+      slider.max = (baseScale * 3).toFixed(2);
+      slider.value = baseScale.toFixed(2);
+      cropOffsetX = (canvas.width - img.width * cropScale) / 2;
+      cropOffsetY = (canvas.height - img.height * cropScale) / 2;
+      drawCropCanvas();
+      document.getElementById('photoCropModal').style.display = 'flex';
+    };
+    img.src = e.target.result;
   };
   reader.readAsDataURL(file);
 };
+
+// জুম স্লাইডার ও টাচ/মাউস ড্র্যাগ কন্ট্রোল
+document.getElementById('cropZoomSlider').oninput = function() {
+  const canvas = document.getElementById('cropPreviewCanvas');
+  const prevScale = cropScale;
+  cropScale = parseFloat(this.value);
+  cropOffsetX = canvas.width / 2 - ((canvas.width / 2 - cropOffsetX) * (cropScale / prevScale));
+  cropOffsetY = canvas.height / 2 - ((canvas.height / 2 - cropOffsetY) * (cropScale / prevScale));
+  drawCropCanvas();
+};
+
+const cropCvs = document.getElementById('cropPreviewCanvas');
+const startDrag = (x, y) => { isDraggingCrop = true; dragStartX = x - cropOffsetX; dragStartY = y - cropOffsetY; };
+const moveDrag = (x, y) => { if (!isDraggingCrop) return; cropOffsetX = x - dragStartX; cropOffsetY = y - dragStartY; drawCropCanvas(); };
+cropCvs.onmousedown = e => startDrag(e.clientX, e.clientY);
+window.onmousemove = e => moveDrag(e.clientX, e.clientY);
+window.onmouseup = () => { isDraggingCrop = false; };
+cropCvs.ontouchstart = e => { const t = e.touches[0]; startDrag(t.clientX, t.clientY); };
+cropCvs.ontouchmove = e => { e.preventDefault(); const t = e.touches[0]; moveDrag(t.clientX, t.clientY); };
+cropCvs.ontouchend = () => { isDraggingCrop = false; };
+
+document.getElementById('cancelCropBtn').onclick = () => {
+  document.getElementById('photoCropModal').style.display = 'none';
+};
+
+// ক্রপ শেষে অটোমেটিক ১৫-২০ KB সাইজে নামিয়ে আনা
+document.getElementById('confirmCropBtn').onclick = function() {
+  const srcCanvas = document.getElementById('cropPreviewCanvas');
+  const outCanvas = document.createElement('canvas');
+  outCanvas.width = 165;
+  outCanvas.height = 195;
+  outCanvas.getContext('2d').drawImage(srcCanvas, 0, 0, outCanvas.width, outCanvas.height);
+
+  let quality = 0.72;
+  let finalBase64 = outCanvas.toDataURL('image/jpeg', quality);
+  // ফাইল সাইজ ২০KB (~27,000 Base64 ক্যারেক্টার)-এর নিচে নামানো
+  while (finalBase64.length > 26000 && quality > 0.3) {
+    quality -= 0.08;
+    finalBase64 = outCanvas.toDataURL('image/jpeg', quality);
+  }
+
+  activePhotoRow.dataset.photo = finalBase64;
+  activePhotoRow.querySelector('.pic-preview-box').innerHTML = '<img src="' + finalBase64 + '" class="thumb-preview" alt="Pic">';
+  activePhotoRow.querySelector('.pic-btn').style.display = 'none';
+  document.getElementById('photoCropModal').style.display = 'none';
+};
+
 
 async function loadAll() {
   buildRows();
