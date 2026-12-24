@@ -134,8 +134,11 @@ table.web-table th{background:#ffe0b2;color:#bf360c;text-align:center;font-weigh
 </div>
 <div id="sixPagePrintContainer"></div>
 
+  
+<script src="firebase-config.js"></script>
+
 <script>
-const DB_URL = "https://live-sports-49b3c-default-rtdb.firebaseio.com";
+
 const adminData = JSON.parse(localStorage.getItem('lispoAdmin') || 'null');
 if (!adminData || !adminData.sportsId) window.location.href = 'index.html';
 
