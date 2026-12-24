@@ -37,9 +37,27 @@
   #mediaImgEl { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; background: #000; display: none; z-index: 2; }
   #defaultIframe { position: absolute; inset: 0; width: 100%; height: 100%; border: none; display: none; z-index: 15; }
 
+  /* OBS Studio-র জন্য ১০০% Transparent (স্বচ্ছ) ব্যাকগ্রাউন্ড */
+  html.obs-transparent,
+  body.obs-transparent,
+  body.obs-transparent .studio-wrapper,
+  body.obs-transparent .screen-column,
+  body.obs-transparent .live-screen,
+  body.obs-transparent .scalable-stage-root,
+  body.obs-transparent .orange-bg {
+    background: transparent !important;
+    background-image: none !important;
+    border: none !important;
+    box-shadow: none !important;
+  }
+  body.obs-transparent .orange-bg {
+    display: none !important;
+    opacity: 0 !important;
+    visibility: hidden !important;
+  }
+
   .graphics-layer { position: absolute; inset: 0; z-index: 10; display: flex; flex-direction: column; justify-content: space-between; pointer-events: none; }
 
-  /* ১. টপ বারে শুধুমাত্র Mono Line থাকবে */
   .header-stack {
     width: 100%; text-align: center;
     background: linear-gradient(180deg, rgba(60,0,0,0.95) 0%, rgba(110,15,0,0.9) 100%);
@@ -50,148 +68,116 @@
     line-height: 1.1; text-shadow: 2px 2px 4px #000;
   }
 
-  /* ২. মূল স্ক্রিনের ওপর Sports Title ক্যাপসুল ও Group/Event সেকশন */
   .main-sub-header {
-    width: 100%; text-align: center; padding: 10px 20px 2px;
+    width: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center;
+    text-align: center; padding: 8px 20px 2px; gap: 5px;
   }
   .bp-title-capsule {
+    display: block; width: fit-content; margin: 0 auto;
     background: rgba(255, 255, 255, 0.96); color: #7f1d00; border: 3px solid #991b1b;
     border-radius: 30px; padding: 4px 44px; font-size: 27px; font-weight: 700;
-    display: inline-block; box-shadow: 0 4px 12px rgba(0,0,0,0.45);
+    box-shadow: 0 4px 12px rgba(0,0,0,0.45);
   }
-    /* ১. Recent Results / Breaking Update বক্সের ভেতর ও বড় ফন্ট */
   .bp-mode-label {
-    display: inline-block;
+    display: block; width: fit-content; margin: 0 auto;
     background: linear-gradient(180deg, #dc2626 0%, #991b1b 100%);
-    color: #fff200;
-    border: 2.5px solid #ffd700;
-    border-radius: 10px;
-    padding: 3px 26px;
-    font-size: 26px;
-    font-weight: 700;
-    margin-top: 6px;
+    color: #fff200; border: 2.5px solid #ffd700; border-radius: 10px;
+    padding: 3px 28px; font-size: 26px; font-weight: 700;
     box-shadow: 0 4px 12px rgba(0,0,0,0.5);
-    letter-spacing: 0.5px;
   }
-
-  /* ২. Group ও Event এর বড় ফন্ট সাইজ */
   .bp-group-event-row {
-    width: 88%;
-    margin: 4px auto 0;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    color: #ffffff;
-    font-size: 26px;
-    font-weight: 700;
-    text-shadow: 2px 2px 5px #000;
+    width: 100%; display: flex; justify-content: center; align-items: center; gap: 28px;
+    margin: 0 auto; color: #ffffff; font-size: 25px; font-weight: 700; text-shadow: 2px 2px 5px #000;
   }
-
-  /* ৩. কার্ডগুলো পুরো স্ক্রিন জুড়ে না হয়ে শুধু মাঝখানে (অর্ধেক স্ক্রিন জুড়ে) থাকবে */
-  .bp-recent-list {
-    width: 54%;
-    max-width: 680px;
-    margin: 0 auto;
-    display: flex;
-    flex-direction: column;
-    gap: 12px;
-  }
-  .recent-row-wrap {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    width: 100%;
-    opacity: 0;
-    transform: translateY(20px);
-    transition: all 0.5s ease-out;
-  }
-  .recent-row-wrap.visible {
-    opacity: 1;
-    transform: translateY(0);
-  }
-  .recent-bar {
-    flex: 1;
-    height: 64px;
-    background: rgba(255, 255, 255, 0.96);
-    border: 3px solid #7f1d00;
-    border-right: none;
-    border-radius: 12px 0 0 12px;
-    padding: 4px 14px;
-    display: flex;
-    align-items: center;
-    gap: 14px;
-    box-shadow: 0 5px 14px rgba(0,0,0,0.5);
-    overflow: hidden;
-  }
-  .recent-oval-badge {
-    width: 72px;
-    height: 42px;
-    border-radius: 50%;
-    border: 2.5px solid #991b1b;
-    background: #fef08a;
-    color: #7f1d00;
-    font-size: 21px;
-    font-weight: 700;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    flex-shrink: 0;
-  }
-  .recent-text {
-    text-align: left;
-    flex: 1;
-    overflow: hidden;
-  }
-  .rt-name {
-    font-size: 22px;
-    font-weight: 700;
-    color: #111827;
-    line-height: 1.15;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-  }
-  .rt-circle {
-    font-size: 17px;
-    font-weight: 700;
-    color: #1d4ed8;
-    line-height: 1.15;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-  }
-  .recent-square-photo {
-    width: 72px;
-    height: 72px;
-    background: #cbd5e1;
-    border: 3px solid #7f1d00;
-    border-radius: 10px;
-    object-fit: cover;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 34px;
-    flex-shrink: 0;
-    box-shadow: 0 5px 14px rgba(0,0,0,0.55);
-  }
-
 
   .stage-area { flex: 1; display: flex; flex-direction: column; justify-content: center; align-items: center; padding: 6px 28px; overflow: hidden; }
 
   .studio-marquee-bar {
-    height: 48px; background: rgba(26, 3, 0, 0.94); border-top: 2.5px solid #ffd700;
+    height: 48px; background: rgba(2, 132, 199, 0.95); border-top: 2.5px solid #ffd700;
     display: flex; align-items: center; overflow: hidden;
   }
   .sm-label { background: #84cc16; color: #1a2e05; font-weight: 700; font-size: 20px; padding: 0 18px; height: 100%; display: flex; align-items: center; white-space: nowrap; z-index: 2; }
-  .sm-track { display: flex; width: max-content; animation: smScroll 45s linear infinite; color: #fff8dc; font-size: 21px; font-weight: 700; padding-left: 20px; }
+  .sm-track { display: flex; width: max-content; animation: smScroll 45s linear infinite; color: #ffffff; font-size: 21px; font-weight: 700; padding-left: 20px; }
   @keyframes smScroll { 100% { transform: translateX(-50%); } }
+</style>
+
+
+ <style>
+  /* তৃতীয় ব্লুপ্রিন্ট অনুযায়ী টিভি ব্রেকিং নিউজ লোয়ার-থার্ড ফ্রেম */
+  .tv-breaking-wrapper {
+    position: absolute; bottom: 52px; left: 0; right: 0; width: 100%;
+    display: flex; flex-direction: column; align-items: center; z-index: 12;
+  }
+  .tv-event-pill {
+    background: #ffffff; color: #111827; border: 3px solid #000000; border-bottom: none;
+    border-radius: 8px 8px 0 0; padding: 2px 28px; font-size: 23px; font-weight: 700;
+    box-shadow: 0 -3px 10px rgba(0,0,0,0.4);
+  }
+  .tv-lower-third-bar {
+    width: 96%; height: 118px; display: flex; align-items: stretch;
+    box-shadow: 0 8px 25px rgba(0,0,0,0.75);
+  }
+  .tv-side-red {
+    width: 145px; background: #dc2626; color: #ffffff; font-size: 28px; font-weight: 700;
+    display: flex; align-items: center; justify-content: center; border: 2.5px solid #000;
+    flex-shrink: 0; text-shadow: 1px 1px 3px #000;
+  }
+  .tv-pos-purple {
+    width: 125px; background: #9333ea; border-top: 2.5px solid #000; border-bottom: 2.5px solid #000;
+    display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+    margin-top: -12px; height: 130px; border-radius: 6px 6px 0 0;
+  }
+  .tv-pos-circle {
+    width: 88px; height: 88px; border-radius: 50%; background: #dc2626; border: 3px solid #ffffff;
+    color: #ffffff; font-size: 32px; font-weight: 700; display: flex; align-items: center;
+    justify-content: center; box-shadow: 0 4px 10px rgba(0,0,0,0.5);
+  }
+  .tv-center-orange {
+    flex: 1; background: linear-gradient(180deg, #fb923c 0%, #f97316 100%);
+    border: 2.5px solid #000; border-radius: 14px; margin: 0 4px; padding: 6px 20px;
+    display: flex; flex-direction: column; justify-content: center; text-align: left; overflow: hidden;
+  }
+  .tv-anim-content { opacity: 0; transform: translateY(15px); transition: opacity 0.45s ease-out, transform 0.45s ease-out; }
+  .tv-anim-content.show { opacity: 1; transform: translateY(0); }
+  .tv-cand-name { font-size: 32px; font-weight: 700; color: #111827; line-height: 1.1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .tv-mid-row { display: flex; justify-content: space-between; align-items: center; margin-top: 3px; }
+  .tv-subdiv { font-size: 21px; font-weight: 700; color: #1e3a8a; }
+  .tv-circle-name { font-size: 21px; font-weight: 700; color: #7f1d00; padding-right: 12px; }
+  .tv-school-name { font-size: 18px; font-weight: 700; color: #111827; line-height: 1.1; margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .tv-photo-lavender {
+    width: 125px; background: #c7d2fe; border: 2.5px solid #000; margin-top: -12px; height: 130px;
+    border-radius: 6px 6px 0 0; overflow: hidden; display: flex; align-items: center; justify-content: center;
+    font-size: 46px; flex-shrink: 0;
+  }
+  .tv-photo-lavender img { width: 100%; height: 100%; object-fit: cover; }
+
+  /* মাঝখানের অর্ধেক প্রস্থের স্লিম Recent Results কার্ড */
+  .bp-recent-list { width: 54%; max-width: 680px; margin: 0 auto; display: flex; flex-direction: column; gap: 12px; }
+  .recent-row-wrap { display: flex; align-items: center; justify-content: center; width: 100%; opacity: 0; transform: translateY(20px); transition: all 0.5s ease-out; }
+  .recent-row-wrap.visible { opacity: 1; transform: translateY(0); }
+  .recent-bar {
+    flex: 1; height: 64px; background: rgba(255, 255, 255, 0.96); border: 3px solid #7f1d00; border-right: none;
+    border-radius: 12px 0 0 12px; padding: 4px 14px; display: flex; align-items: center; gap: 14px;
+    box-shadow: 0 5px 14px rgba(0,0,0,0.5); overflow: hidden;
+  }
+  .recent-oval-badge {
+    width: 72px; height: 42px; border-radius: 50%; border: 2.5px solid #991b1b; background: #fef08a; color: #7f1d00;
+    font-size: 21px; font-weight: 700; display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+  }
+  .recent-text { text-align: left; flex: 1; overflow: hidden; }
+  .rt-name { font-size: 22px; font-weight: 700; color: #111827; line-height: 1.15; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .rt-circle { font-size: 17px; font-weight: 700; color: #1d4ed8; line-height: 1.15; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .recent-square-photo {
+    width: 72px; height: 72px; background: #cbd5e1; border: 3px solid #7f1d00; border-radius: 10px;
+    object-fit: cover; display: flex; align-items: center; justify-content: center; font-size: 34px; flex-shrink: 0;
+    box-shadow: 0 5px 14px rgba(0,0,0,0.55);
+  }
 
   /* ২-কলাম Competitor List কার্ড */
   .comp-two-col-grid { width: 100%; display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px 20px; }
   .comp-item-card {
-    background: linear-gradient(90deg, #ffffff 0%, #fffbeb 100%);
-    border: 2.5px solid #ffd700; border-radius: 12px; padding: 7px 14px;
-    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    background: linear-gradient(90deg, #ffffff 0%, #fffbeb 100%); border: 2.5px solid #ffd700; border-radius: 12px;
+    padding: 7px 14px; display: flex; align-items: center; justify-content: space-between; gap: 12px;
     box-shadow: 0 6px 15px rgba(0,0,0,0.45);
   }
   .comp-text-col { text-align: left; flex: 1; overflow: hidden; }
@@ -199,75 +185,12 @@
   .c-circle { font-size: 17px; font-weight: 700; color: #1d4ed8; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .c-school { font-size: 15px; font-weight: 600; color: #b91c1c; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .comp-pic-box {
-    width: 64px; height: 64px; border-radius: 10px; border: 2px solid #d97706;
-    object-fit: cover; background: #fef3c7; display: flex; align-items: center; justify-content: center; font-size: 30px; flex-shrink: 0;
+    width: 64px; height: 64px; border-radius: 10px; border: 2px solid #d97706; object-fit: cover;
+    background: #fef3c7; display: flex; align-items: center; justify-content: center; font-size: 30px; flex-shrink: 0;
   }
 
-  /* Breaking Update পেডেস্টাল ভার্টিক্যাল কার্ড */
-  .bp-breaking-grid {
-    width: 88%; display: grid; grid-template-columns: repeat(3, 1fr); gap: 28px; align-items: end;
-  }
-  .pedestal-card {
-    display: flex; flex-direction: column; align-items: center;
-    opacity: 0; transform: translateY(35px); transition: all 0.5s ease-out;
-  }
-  .pedestal-card.visible { opacity: 1; transform: translateY(0); }
-  .pedestal-top {
-    width: 72%; background: #ffffff; border: 3px solid #991b1b; border-bottom: none;
-    border-radius: 10px 10px 0 0; padding: 6px 10px 0; text-align: center;
-    box-shadow: 0 -4px 12px rgba(0,0,0,0.3);
-  }
-  .pedestal-rank { font-size: 22px; font-weight: 700; color: #7f1d00; margin-bottom: 4px; }
-  .pedestal-photo {
-    width: 100%; height: 150px; border: 2.5px solid #991b1b; border-bottom: none;
-    object-fit: cover; background: #fef3c7; display: flex; align-items: center; justify-content: center; font-size: 52px;
-  }
-  .pedestal-base {
-    width: 100%; background: #e5e7eb; border: 3px solid #991b1b; border-radius: 8px;
-    padding: 8px 12px; text-align: left; box-shadow: 0 8px 18px rgba(0,0,0,0.55);
-  }
-  .pb-name { font-size: 21px; font-weight: 700; color: #111827; line-height: 1.15; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .pb-circle { font-size: 17px; font-weight: 700; color: #1d4ed8; line-height: 1.15; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .pb-school { font-size: 15px; font-weight: 600; color: #7f1d00; line-height: 1.15; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-
-  .recent-row-wrap.visible { opacity: 1; transform: translateX(0); }
-  .recent-bar {
-    flex: 1; height: 62px; background: #ffffff; border: 3px solid #7f1d00; border-right: none;
-    border-radius: 10px 0 0 10px; padding: 4px 16px; display: flex; align-items: center; gap: 16px;
-    box-shadow: 0 5px 12px rgba(0,0,0,0.45);
-  }
-  .recent-oval-badge {
-    width: 74px; height: 42px; border-radius: 50%; border: 2.5px solid #991b1b;
-    background: #fef08a; color: #7f1d00; font-size: 21px; font-weight: 700;
-    display: flex; align-items: center; justify-content: center; flex-shrink: 0;
-  }
-  .recent-text { text-align: left; flex: 1; overflow: hidden; }
-  .rt-name { font-size: 22px; font-weight: 700; color: #111827; line-height: 1.1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .rt-circle { font-size: 17px; font-weight: 700; color: #1d4ed8; line-height: 1.1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .recent-square-photo {
-    width: 74px; height: 74px; background: #cbd5e1; border: 3px solid #7f1d00; border-radius: 8px;
-    object-fit: cover; display: flex; align-items: center; justify-content: center; font-size: 34px;
-    flex-shrink: 0; box-shadow: 0 5px 12px rgba(0,0,0,0.5);
-  }
-
-  /* সিঙ্গেল বড় কার্ড */
-  .single-winner-card {
-    width: 78%; height: 280px; background: rgba(255, 255, 255, 0.97);
-    border: 4px solid #991b1b; border-radius: 16px; padding: 14px 22px;
-    display: flex; align-items: center; gap: 22px; box-shadow: 0 12px 30px rgba(0,0,0,0.65);
-  }
-  .single-big-pic {
-    width: 200px; height: 230px; border-radius: 12px; border: 3px solid #991b1b; object-fit: cover;
-    background: #ffedd5; display: flex; align-items: center; justify-content: center; font-size: 70px; flex-shrink: 0;
-  }
-  .single-details { text-align: left; flex: 1; }
   .pos-pill { display: inline-block; padding: 3px 18px; border-radius: 20px; font-weight: 700; font-size: 20px; }
   .p1-bg { background: #ffd700; color: #451a03; }
-  .p2-bg { background: #e2e8f0; color: #0f172a; }
-  .p3-bg { background: #d97706; color: #fff; }
-  .sw-name { font-size: 34px; font-weight: 700; color: #111; line-height: 1.2; margin-top: 6px; }
-  .sw-circle { font-size: 24px; font-weight: 700; color: #1d4ed8; margin-top: 6px; }
-  .sw-school { font-size: 20px; font-weight: 700; color: #b91c1c; margin-top: 4px; }
   .top-team-card { background: rgba(255,255,255,0.96); border: 4px solid #ffd700; border-radius: 18px; padding: 24px 44px; text-align: center; }
 
   /* কন্ট্রোল প্যানেল বাটনসমূহ */
@@ -300,151 +223,11 @@
   .media-box { border: 2px solid #000; border-radius: 6px; display: flex; align-items: center; justify-content: space-between; padding: 3px 6px; font-size: 11.5px; font-weight: 700; }
   .btn-media-show { background: #16a34a; color: #fff; border: 1.5px solid #000; border-radius: 4px; padding: 6px 10px; font-weight: 700; cursor: pointer; }
   .btn-media-show.playing { background: #dc2626; }
-
-   /* সব কিছু একটার নিচে আরেকটা এবং মাঝখানে (Middle Alignment) থাকবে */
-  .main-sub-header {
-    width: 100%;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    text-align: center;
-    padding: 8px 20px 2px;
-    gap: 5px;
-  }
-  .bp-title-capsule {
-    display: block;
-    width: fit-content;
-    margin: 0 auto;
-    background: rgba(255, 255, 255, 0.96);
-    color: #7f1d00;
-    border: 3px solid #991b1b;
-    border-radius: 30px;
-    padding: 4px 44px;
-    font-size: 27px;
-    font-weight: 700;
-    box-shadow: 0 4px 12px rgba(0,0,0,0.45);
-  }
-  .bp-mode-label {
-    display: block;
-    width: fit-content;
-    margin: 0 auto;
-    background: linear-gradient(180deg, #dc2626 0%, #991b1b 100%);
-    color: #fff200;
-    border: 2.5px solid #ffd700;
-    border-radius: 10px;
-    padding: 3px 28px;
-    font-size: 26px;
-    font-weight: 700;
-    box-shadow: 0 4px 12px rgba(0,0,0,0.5);
-  }
-  .bp-group-event-row {
-    width: 100%;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    gap: 28px;
-    margin: 0 auto;
-    color: #ffffff;
-    font-size: 25px;
-    font-weight: 700;
-    text-shadow: 2px 2px 5px #000;
-  }
-
-   /* ১. OBS Studio-তে ১০০% Transparent (স্বচ্ছ) ব্যাকগ্রাউন্ড */
-  body.obs-transparent,
-  body.obs-transparent .studio-wrapper,
-  body.obs-transparent .screen-column,
-  body.obs-transparent .live-screen,
-  body.obs-transparent .scalable-stage-root {
-    background: transparent !important;
-    border: none !important;
-    box-shadow: none !important;
-  }
-  body.obs-transparent .orange-bg {
-    display: none !important;
-  }
-
-  /* ২. Breaking Result ফিক্সড ফ্রেম ও শুধু টেক্সট অ্যানিমেশন */
-  .breaking-static-frame {
-    width: 72%;
-    max-width: 880px;
-    background: linear-gradient(135deg, rgba(15, 23, 42, 0.94) 0%, rgba(69, 10, 10, 0.95) 100%);
-    border: 3px solid #ffd700;
-    border-radius: 14px;
-    padding: 14px 22px;
-    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.75);
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
-  }
-  .bsf-row {
-    background: rgba(255, 255, 255, 0.96);
-    border-left: 8px solid #d97706;
-    border-radius: 8px;
-    padding: 8px 16px;
-    display: flex;
-    align-items: center;
-    gap: 16px;
-    min-height: 66px;
-  }
-  .bsf-row.r1 { border-left-color: #eab308; }
-  .bsf-row.r2 { border-left-color: #94a3b8; }
-  .bsf-row.r3 { border-left-color: #b45309; }
-
-  .bsf-badge {
-    width: 68px;
-    height: 44px;
-    border-radius: 8px;
-    font-size: 22px;
-    font-weight: 700;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    flex-shrink: 0;
-  }
-  .bsf-badge.b1 { background: #ffd700; color: #451a03; }
-  .bsf-badge.b2 { background: #e2e8f0; color: #0f172a; }
-  .bsf-badge.b3 { background: #d97706; color: #ffffff; }
-
-  /* শুধু টেক্সট অ্যানিমেশন (বাইরের ফ্রেম স্থির থাকবে) */
-  .bsf-text-wrap {
-    flex: 1;
-    text-align: left;
-    overflow: hidden;
-  }
-  .anim-text-item {
-    opacity: 0;
-    transform: translateY(14px);
-    transition: opacity 0.55s ease-out, transform 0.55s ease-out;
-  }
-  .anim-text-item.text-show {
-    opacity: 1;
-    transform: translateY(0);
-  }
-  .bsf-name {
-    font-size: 24px;
-    font-weight: 700;
-    color: #111827;
-    line-height: 1.15;
-  }
-  .bsf-sub {
-    font-size: 17px;
-    font-weight: 700;
-    color: #1d4ed8;
-    line-height: 1.15;
-    margin-top: 2px;
-  }
-  .bsf-sub span {
-    color: #b91c1c;
-    margin-left: 8px;
-  }
-
-
 </style>
-
 </head>
-<body>
+
+
+ <body>
 <div class="studio-wrapper">
   <div class="screen-column">
     <div class="live-screen" id="liveScreenContainer">
@@ -456,16 +239,14 @@
         <iframe id="defaultIframe" src="livepage.html" title="Default Live Screen"></iframe>
 
         <div class="graphics-layer" id="graphicsLayer">
-          <!-- টপ রিবন: শুধুমাত্র Mono Line -->
           <div class="header-stack">
             <div class="mono-line">শরীরমাদ্যং খলু ধর্মসাধনম্</div>
           </div>
 
-          <!-- মূল স্ক্রিনের ওপর Sports Title ও Group/Event -->
-          <div class="main-sub-header">
+          <div class="main-sub-header" id="mainSubHeader">
             <div class="bp-title-capsule" id="dispSportsTitle">LiSpo Live Sports</div>
             <div class="bp-mode-label" id="dispModeLabel">Recent Results</div>
-            <div class="bp-group-event-row">
+            <div class="bp-group-event-row" id="dispGroupEventRow">
               <span id="dispGroupText">Group - </span>
               <span id="dispEventText">Event - </span>
             </div>
@@ -480,9 +261,6 @@
             </div>
           </div>
         </div>
-
-
-       
       </div>
     </div>
   </div>
@@ -497,13 +275,12 @@
     <div class="selector-bar">
       <select id="selGroup" onchange="onGroupChange()"><option value="">Select Group</option></select>
       <select id="selEvent"><option value="">Select Event</option></select>
-     <select id="selOption">
+      <select id="selOption">
         <option value="">Select Option</option>
         <option value="COMP_LIST">Competitor List (Single Event)</option>
-        <option value="COMP_LOOP">🔄 Eventwise Competitor Loop</option>
+        <option value="COMP_LOOP">🔄 Eventwise Competitor Loop (12s)</option>
         <option value="RESULTS_123">Results (1st, 2nd, 3rd)</option>
       </select>
-     
       <button class="btn-show-ev" onclick="handleDropdownShow()">Show</button>
     </div>
 
@@ -556,6 +333,7 @@
     </div>
   </div>
 </div>
+
 <script>
 const DB_URL = "https://" + ["live-sports-49b3c-default-rtdb", "firebaseio", "com"].join(".");
 const RENDER_WS = "wss://" + ["lispo-rtmp-relay", "onrender", "com"].join(".");
@@ -573,14 +351,16 @@ window.addEventListener('load', rescaleStageToContainer);
 setTimeout(rescaleStageToContainer, 100);
 
 if (isPublicViewer) {
+  document.documentElement.classList.add('obs-transparent');
   document.body.classList.add('obs-transparent');
+  const obg = document.getElementById('orangeBgLayer');
+  if (obg) obg.remove();
   const ctrl = document.querySelector('.controls-container');
   if (ctrl) ctrl.style.display = 'none';
   const wrap = document.querySelector('.studio-wrapper');
   if (wrap) { wrap.style.margin = '0'; wrap.style.maxWidth = '100%'; }
   setTimeout(rescaleStageToContainer, 150);
 }
-
 
 let sportMeta = JSON.parse(localStorage.getItem('lispo_cache_meta') || '{"title":"LiSpo Live Sports","organiser":"Bamanhat Circle","venue":"Sports Ground"}');
 let rawEntriesList = JSON.parse(localStorage.getItem('lispo_cache_raw') || '[]');
@@ -596,7 +376,11 @@ let uploadedMediaUrl = null, uploadedMediaType = null, isMediaShowing = false;
 let studioWs = null;
 
 function updateHeaderMeta(modeTitle, groupStr, eventStr) {
-  document.getElementById('dispModeLabel').innerText = modeTitle;
+  const modeEl = document.getElementById('dispModeLabel');
+  const rowEl = document.getElementById('dispGroupEventRow');
+  modeEl.style.display = modeTitle ? 'block' : 'none';
+  modeEl.innerText = modeTitle || "";
+  rowEl.style.display = (groupStr || eventStr) ? 'flex' : 'none';
   document.getElementById('dispGroupText').innerText = groupStr ? `Group - ${groupStr}` : "";
   document.getElementById('dispEventText').innerText = eventStr ? `Event - ${eventStr}` : "";
 }
@@ -624,16 +408,12 @@ function setBroadcastState(st) {
 async function broadcastSyncCommand(payload) {
   if (isPublicViewer) return;
   const fullData = { type: 'sync', selectedCam, ts: Date.now(), ...payload };
-
   if (studioWs && studioWs.readyState === WebSocket.OPEN) {
     studioWs.send(JSON.stringify(fullData));
   }
   if (navigator.onLine) {
     try {
-      await fetch(`${DB_URL}/studio_state.json`, {
-        method: 'PUT',
-        body: JSON.stringify(fullData)
-      });
+      await fetch(`${DB_URL}/studio_state.json`, { method: 'PUT', body: JSON.stringify(fullData) });
     } catch (e) {}
   }
 }
@@ -651,9 +431,7 @@ async function fetchFirebaseOnce() {
   try {
     const sRes = await fetch(`${DB_URL}/sports_requests.json?t=${Date.now()}`);
     const sData = (await sRes.json()) || {};
-    const approved = Object.entries(sData)
-      .filter(p => p[1] && p[1].status === 'Approved')
-      .map(p => ({ id: p[1].sportsId || p[0], ...p[1] }));
+    const approved = Object.entries(sData).filter(p => p[1] && p[1].status === 'Approved').map(p => ({ id: p[1].sportsId || p[0], ...p[1] }));
     if (approved.length === 0) return;
 
     const urlSportId = new URLSearchParams(window.location.search).get('sportsId');
@@ -666,7 +444,7 @@ async function fetchFirebaseOnce() {
     rawEntriesList = Object.values(entriesObj).filter(Boolean);
     localStorage.setItem('lispo_cache_raw', JSON.stringify(rawEntriesList));
     processEntriesData();
-  } catch (e) { console.error(e); }
+  } catch (e) {}
 }
 
 function processEntriesData() {
@@ -698,16 +476,12 @@ function processEntriesData() {
   let newlyChanged = null;
   completedEvents.forEach(ev => {
     const sig = `${ev.first?.name||''}|${ev.second?.name||''}|${ev.third?.name||''}`;
-    if (knownSignatures[ev.key] !== sig) {
-      knownSignatures[ev.key] = sig;
-      newlyChanged = ev;
-    }
+    if (knownSignatures[ev.key] !== sig) { knownSignatures[ev.key] = sig; newlyChanged = ev; }
   });
   localStorage.setItem('lispo_known_sigs', JSON.stringify(knownSignatures));
 
-  if (newlyChanged) {
-    recentUpdatedEvent = newlyChanged;
-  } else if (completedEvents.length > 0) {
+  if (newlyChanged) recentUpdatedEvent = newlyChanged;
+  else if (completedEvents.length > 0) {
     const sorted = [...completedEvents].sort((a, b) => b.latestTs - a.latestTs);
     recentUpdatedEvent = sorted[0].latestTs > 0 ? sorted[0] : completedEvents[completedEvents.length - 1];
   }
@@ -740,55 +514,61 @@ timerWorker.onmessage = e => { if (pendingTimers[e.data.id]) { const fn = pendin
 function safeWait(ms, runId) { return new Promise(res => { const id = ++timerSeq; pendingTimers[id] = () => res(runId === activeLoopId); timerWorker.postMessage({ id, ms }); }); }
 function getPicHTML(p, cls) { return (p && (p.photo || p.image)) ? `<img src="${p.photo || p.image}" class="${cls}">` : `<div class="${cls}">🏃</div>`; }
 
-// === ব্লুপ্রিন্ট ১: Breaking Update (সিঙ্গেল কার্ড 6s/5s/4s -> ৩টি পেডেস্টাল কার্ড 15s/9s/4s -> একসাথে 6s) ===
+// === তৃতীয় ব্লুপ্রিন্ট: টিভি লোয়ার-থার্ড ব্রেকিং ফ্রেম (বাইরের ফ্রেম স্থির, ভেতরের টেক্সট অ্যানিমেট হবে) ===
 async function playBreakingPedestalAnim(ev, runId) {
   if (!ev || runId !== activeLoopId) return;
   document.getElementById('defaultIframe').style.display = 'none';
-  updateHeaderMeta("Breaking Update", ev.section, ev.eventName);
+  updateHeaderMeta("", "", ""); // মাঝখানের স্ক্রিন স্বচ্ছ ও খালি রাখার জন্য সাব-হেডার বন্ধ
+
   const stage = document.getElementById('stageArea');
+  const winners = [
+    { pos: "1st", data: ev.first, time: 6000 },
+    { pos: "2nd", data: ev.second, time: 5000 },
+    { pos: "3rd", data: ev.third, time: 5000 }
+  ].filter(w => w.data);
 
-  const formatRowText = (p) => {
-    if (!p) return `<div class="bsf-name">—</div>`;
-    const sch = p.originalSchool && p.originalSchool !== p.school ? `(${p.originalSchool})` : "";
-    return `
-      <div class="bsf-name">${p.name}</div>
-      <div class="bsf-sub">${p.school} <span>${sch}</span></div>`;
-  };
+  if (winners.length === 0) return;
 
-  // বাইরের ফ্রেমটি একবারে স্থির হয়ে বসবে
   stage.innerHTML = `
-    <div class="breaking-static-frame">
-      <div class="bsf-row r1">
-        <div class="bsf-badge b1">1st</div>
-        <div class="bsf-text-wrap"><div class="anim-text-item" id="brkTxt1">${formatRowText(ev.first)}</div></div>
-      </div>
-      <div class="bsf-row r2">
-        <div class="bsf-badge b2">2nd</div>
-        <div class="bsf-text-wrap"><div class="anim-text-item" id="brkTxt2">${formatRowText(ev.second)}</div></div>
-      </div>
-      <div class="bsf-row r3">
-        <div class="bsf-badge b3">3rd</div>
-        <div class="bsf-text-wrap"><div class="anim-text-item" id="brkTxt3">${formatRowText(ev.third)}</div></div>
+    <div class="tv-breaking-wrapper">
+      <div class="tv-event-pill">${ev.section} — ${ev.eventName}</div>
+      <div class="tv-lower-third-bar">
+        <div class="tv-side-red">Breaking</div>
+        <div class="tv-pos-purple"><div class="tv-pos-circle" id="tvPosBadge">1st</div></div>
+        <div class="tv-center-orange"><div class="tv-anim-content" id="tvAnimTextBox"></div></div>
+        <div class="tv-photo-lavender" id="tvPhotoBox">🏃</div>
+        <div class="tv-side-red">Update</div>
       </div>
     </div>`;
 
-  // শুধু ভেতরের টেক্সটগুলো ধাপে ধাপে অ্যানিমেট হবে
-  await safeWait(300, runId);
-  const t1 = document.getElementById('brkTxt1');
-  if (t1) t1.classList.add('text-show');
-  if (!(await safeWait(6000, runId))) return;
+  for (const item of winners) {
+    if (runId !== activeLoopId) return;
+    const p = item.data;
+    const subDiv = p.subDivision || p.subdivision || sportMeta.subDivision || "";
+    const circle = p.school || "";
+    const sch = p.originalSchool || "";
 
-  const t2 = document.getElementById('brkTxt2');
-  if (t2) t2.classList.add('text-show');
-  if (!(await safeWait(5000, runId))) return;
+    const badge = document.getElementById('tvPosBadge');
+    const txtBox = document.getElementById('tvAnimTextBox');
+    const picBox = document.getElementById('tvPhotoBox');
 
-  const t3 = document.getElementById('brkTxt3');
-  if (t3) t3.classList.add('text-show');
-  await safeWait(10000, runId);
+    if (txtBox) txtBox.classList.remove('show');
+    await safeWait(200, runId);
+
+    if (badge) badge.innerText = item.pos;
+    if (picBox) picBox.innerHTML = (p.photo || p.image) ? `<img src="${p.photo || p.image}">` : `🏃`;
+    if (txtBox) {
+      txtBox.innerHTML = `
+        <div class="tv-cand-name">${p.name}</div>
+        <div class="tv-mid-row"><span class="tv-subdiv">${subDiv}</span><span class="tv-circle-name">${circle}</span></div>
+        <div class="tv-school-name">${sch}</div>`;
+      txtBox.classList.add('show');
+    }
+    if (!(await safeWait(item.time, runId))) return;
+  }
 }
 
-
-// === ব্লুপ্রিন্ট ৩: Recent Results অনুভূমিক রো কার্ড (1st 15s, 2nd 10s, 3rd 6s) ===
+// === স্লিম অনুভূমিক Recent Results কার্ড ===
 async function playRecentHorizontalAnim(ev, runId) {
   if (!ev || runId !== activeLoopId) return;
   document.getElementById('defaultIframe').style.display = 'none';
@@ -872,43 +652,25 @@ async function showTopTeamsAnim() {
 }
 
 async function handleDropdownShow() {
-  const gVal = document.getElementById('selGroup').value;
-  const eVal = document.getElementById('selEvent').value;
-  const opt = document.getElementById('selOption').value;
-
+  const gVal = document.getElementById('selGroup').value, eVal = document.getElementById('selEvent').value, opt = document.getElementById('selOption').value;
   if (!opt) return alert("⚠️ অনুগ্রহ করে Select Option থেকে একটি অপশন বেছে নিন!");
-  if (opt !== 'COMP_LOOP' && (!gVal || !eVal)) {
-    return alert("⚠️ Group এবং Event সিলেক্ট করুন!");
-  }
+  if (opt !== 'COMP_LOOP' && (!gVal || !eVal)) return alert("⚠️ Group এবং Event সিলেক্ট করুন!");
 
-  activeLoopId++;
-  const runId = activeLoopId;
+  activeLoopId++; const runId = activeLoopId;
   await fetchFirebaseOnce();
   document.getElementById('defaultIframe').style.display = 'none';
   const stage = document.getElementById('stageArea');
 
-  // ১. নতুন অপশন: Eventwise Competitor List Loop (প্রতি ইভেন্ট ১২ সেকেন্ড করে)
   if (opt === 'COMP_LOOP') {
-    const filteredList = gVal
-      ? rawEntriesList.filter(it => (it.section || '').trim() === gVal)
-      : rawEntriesList;
-
-    // ইভেন্ট অনুযায়ী গ্রুপ তৈরি করা
+    const filteredList = gVal ? rawEntriesList.filter(it => (it.section || '').trim() === gVal) : rawEntriesList;
     const eventGroups = {};
     filteredList.forEach(it => {
-      const sec = (it.section || 'General').trim();
-      const ev = (it.eventName || 'Event').trim();
-      const key = `${sec}__${ev}`;
+      const sec = (it.section || 'General').trim(), ev = (it.eventName || 'Event').trim(), key = `${sec}__${ev}`;
       if (!eventGroups[key]) eventGroups[key] = { section: sec, eventName: ev, list: [] };
       eventGroups[key].list.push(it);
     });
-
     const allEvList = Object.values(eventGroups);
-    if (allEvList.length === 0) {
-      stage.innerHTML = `<div class="top-team-card">কোনো প্রতিযোগী পাওয়া যায়নি</div>`;
-      return;
-    }
-
+    if (allEvList.length === 0) { stage.innerHTML = `<div class="top-team-card">কোনো প্রতিযোগী পাওয়া যায়নি</div>`; return; }
     broadcastSyncCommand({ action: 'COMP_LOOP', gVal });
 
     let evIdx = 0;
@@ -916,21 +678,17 @@ async function handleDropdownShow() {
       if (evIdx >= allEvList.length) evIdx = 0;
       const curEv = allEvList[evIdx];
       updateHeaderMeta("Competitor List", curEv.section, curEv.eventName);
-
-      // প্রতি ইভেন্টের প্রথম ৮ জন প্রতিযোগীর ২-কলাম কার্ড দেখাবে ১২ সেকেন্ড ধরে
       const slice = curEv.list.slice(0, 8);
       stage.innerHTML = `<div class="comp-two-col-grid">${slice.map(c => `<div class="comp-item-card"><div class="comp-text-col"><div class="c-name">${c.name}</div><div class="c-circle">${c.school}</div><div class="c-school">${c.originalSchool || c.school || ""}</div></div>${getPicHTML(c, 'comp-pic-box')}</div>`).join('')}</div>`;
-
       evIdx++;
-      if (!(await safeWait(12000, runId))) return; // ১২ সেকেন্ড অপেক্ষা
+      if (!(await safeWait(12000, runId))) return;
     }
     return;
   }
 
-  // ২. নির্দিষ্ট ১টি ইভেন্টের Competitor List
   if (opt === 'COMP_LIST') {
     updateHeaderMeta("Competitor List", gVal, eVal);
-    const comps = rawEntriesList.filter(it => (it.section || '').trim() === gVal && (it.eventName || '').trim() === eVal);
+    const comps = rawEntriesList.filter(it => (it.section||'').trim() === gVal && (it.eventName||'').trim() === eVal);
     broadcastSyncCommand({ action: 'COMP_LIST', gVal, eVal, comps });
     if (comps.length === 0) { stage.innerHTML = `<div class="top-team-card">কোনো প্রতিযোগী পাওয়া যায়নি</div>`; return; }
     const pageSize = 8; let page = 0;
@@ -941,14 +699,12 @@ async function handleDropdownShow() {
       if (!(await safeWait(5000, runId))) return;
     }
   } else {
-    // ৩. নির্দিষ্ট ইভেন্টের Results (1st, 2nd, 3rd)
     const ev = completedEvents.find(x => x.section === gVal && x.eventName === eVal);
     if (!ev) { stage.innerHTML = `<div class="top-team-card"><div style="font-size:24px;font-weight:700;">রেজাল্ট এখনো প্রকাশিত হয়নি</div></div>`; return; }
     broadcastSyncCommand({ action: 'RECENT_SINGLE', event: ev });
     await playRecentHorizontalAnim(ev, runId);
   }
 }
-
 
 function showAboutSports(stop = true) {
   if (stop) { activeLoopId++; setActiveBtn('btnAbout'); broadcastSyncCommand({ action: 'ABOUT' }); }
@@ -969,9 +725,19 @@ function setVisualLayer(type) {
   document.getElementById('defaultIframe').style.display = 'none';
   broadcastSyncCommand({ action: 'VIS_LAYER', visType: type });
   const gLayer = document.getElementById('graphicsLayer'), bgImg = document.getElementById('bgCamImgEl'), oBg = document.getElementById('orangeBgLayer');
-  if (type === 'TEXT') { if(document.getElementById('btnVisText')) document.getElementById('btnVisText').classList.add('active'); gLayer.style.display = 'flex'; bgImg.style.display = 'none'; oBg.style.display = 'block'; if (isMediaShowing) toggleUploadedMedia(); }
-  else if (type === 'VIDEO') { if(document.getElementById('btnVisVid')) document.getElementById('btnVisVid').classList.add('active'); gLayer.style.display = 'none'; if (!isMediaShowing) { bgImg.style.display = 'block'; oBg.style.display = 'none'; } }
-  else if (type === 'BG') { if(document.getElementById('btnVisBg')) document.getElementById('btnVisBg').classList.add('active'); gLayer.style.display = 'flex'; bgImg.style.display = 'block'; oBg.style.display = 'none'; }
+  if (type === 'TEXT') {
+    if(document.getElementById('btnVisText')) document.getElementById('btnVisText').classList.add('active');
+    gLayer.style.display = 'flex'; bgImg.style.display = 'none';
+    if (oBg && !isPublicViewer) oBg.style.display = 'block';
+    if (isMediaShowing) toggleUploadedMedia();
+  } else if (type === 'VIDEO') {
+    if(document.getElementById('btnVisVid')) document.getElementById('btnVisVid').classList.add('active');
+    gLayer.style.display = 'none';
+    if (!isMediaShowing) { bgImg.style.display = 'block'; if(oBg) oBg.style.display = 'none'; }
+  } else if (type === 'BG') {
+    if(document.getElementById('btnVisBg')) document.getElementById('btnVisBg').classList.add('active');
+    gLayer.style.display = 'flex'; bgImg.style.display = 'block'; if(oBg) oBg.style.display = 'none';
+  }
 }
 
 function handleMediaSelect(inp) { if (inp.files[0]) { uploadedMediaUrl = URL.createObjectURL(inp.files[0]); uploadedMediaType = inp.files[0].type.startsWith('video') ? 'VIDEO' : 'IMAGE'; alert("✅ মিডিয়া সিলেক্ট হয়েছে!"); } }
@@ -1006,26 +772,18 @@ function applyIncomingSyncState(msg) {
   else if (msg.action === 'ABOUT') showAboutSports(false);
   else if (msg.action === 'OTHERS') showOthersThankYou();
   else if (msg.action === 'VIS_LAYER') setVisualLayer(msg.visType);
-  else if (msg.action === 'BREAKING' && msg.event) {
-    activeLoopId++;
-    playBreakingPedestalAnim(msg.event, activeLoopId);
-  } else if (msg.action === 'RECENT_SINGLE' && msg.event) {
-    activeLoopId++;
-    playRecentHorizontalAnim(msg.event, activeLoopId);
-
-     } else if (msg.action === 'COMP_LOOP') {
+  else if (msg.action === 'BREAKING' && msg.event) { activeLoopId++; playBreakingPedestalAnim(msg.event, activeLoopId); }
+  else if (msg.action === 'RECENT_SINGLE' && msg.event) { activeLoopId++; playRecentHorizontalAnim(msg.event, activeLoopId); }
+  else if (msg.action === 'COMP_LOOP') {
     if (msg.gVal) document.getElementById('selGroup').value = msg.gVal;
     document.getElementById('selOption').value = 'COMP_LOOP';
     handleDropdownShow();
-
   } else if (msg.action === 'COMP_LIST' && msg.comps) {
-    activeLoopId++;
-    const runId = activeLoopId;
+    activeLoopId++; const runId = activeLoopId;
     document.getElementById('defaultIframe').style.display = 'none';
     updateHeaderMeta("Competitor List", msg.gVal, msg.eVal);
     const stage = document.getElementById('stageArea');
-    const pageSize = 8;
-    let page = 0;
+    const pageSize = 8; let page = 0;
     (async () => {
       while (runId === activeLoopId) {
         const slice = msg.comps.slice(page * pageSize, (page + 1) * pageSize);
@@ -1040,32 +798,20 @@ function applyIncomingSyncState(msg) {
 function connectStudioSocket() {
   const role = isPublicViewer ? 'viewer' : 'director';
   studioWs = new WebSocket(`${RENDER_WS}?role=${role}`);
-
-  studioWs.onopen = () => {
-    if (!isPublicViewer) broadcastSyncCommand({ action: 'LOOP_2' });
-  };
-
+  studioWs.onopen = () => { if (!isPublicViewer) broadcastSyncCommand({ action: 'LOOP_2' }); };
   studioWs.onmessage = ev => {
     try {
       const msg = JSON.parse(ev.data);
       if (msg.type === 'cam') {
-        const stEl = document.getElementById('camSt-' + msg.camId);
-        const wrap = document.getElementById('wrap-' + msg.camId);
-        if (msg.offline) {
-          delete activeCamFrames[msg.camId];
-          if (stEl) { stEl.innerText = "Status: Offline"; stEl.classList.remove('ok'); }
-          return;
-        }
+        const stEl = document.getElementById('camSt-' + msg.camId), wrap = document.getElementById('wrap-' + msg.camId);
+        if (msg.offline) { delete activeCamFrames[msg.camId]; if (stEl) { stEl.innerText = "Status: Offline"; stEl.classList.remove('ok'); } return; }
         activeCamFrames[msg.camId] = msg.frame;
         if (stEl) { stEl.innerText = "Status: Online"; stEl.classList.add('ok'); }
         if (wrap) wrap.innerHTML = `<img src="${msg.frame}">`;
         if (selectedCam === msg.camId) document.getElementById('bgCamImgEl').src = msg.frame;
-      } else {
-        applyIncomingSyncState(msg);
-      }
+      } else { applyIncomingSyncState(msg); }
     } catch (e) {}
   };
-
   studioWs.onclose = () => setTimeout(connectStudioSocket, 3000);
 
   if (isPublicViewer) {
@@ -1096,3 +842,5 @@ if (!isPublicViewer) {
 </script>
 </body>
 </html>
+
+  
