@@ -84,8 +84,11 @@ tbody td{height:54px;max-height:54px}
   </div>
 </div>
 
+
+  <script src="firebase-config.js"></script>
+
 <script>
-const DB_URL = "https://live-sports-49b3c-default-rtdb.firebaseio.com";
+
 const adminData = JSON.parse(localStorage.getItem('lispoAdmin') || 'null');
 if (!adminData || !adminData.sportsId) window.location.href = 'index.html';
 
